@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>Ogive</AssemblyName>
     <RootNamespace>Ogive</RootNamespace>
-    <Version>13.22.0</Version>
+    <Version>13.23.0</Version>
     <Product>Ogive</Product>
     <!-- The Windows version resource (Properties > Details of Ogive.exe) comes from these and from Version above, the one
          version source: FileVersion and ProductVersion are Version, FileDescription is AssemblyTitle. No company or person

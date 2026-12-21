@@ -16,7 +16,14 @@ public enum PrefsProblem { None, Damaged, Unreadable }
 public sealed class Prefs
 {
     public string Theme { get; set; } = "dark";
+    /// <summary>The all-switch (the top bar's Imperial | Metric). Every unit row not in <see cref="UnitChoices"/> follows
+    /// it, so a file from before the rows shows what it always showed.</summary>
     public bool Imperial { get; set; } = true;
+    /// <summary>The Units panel: the rows (<see cref="Core.UnitRows"/>) set apart from the all-switch, row id to true for
+    /// imperial; the case capacity row is here only when it is cm³ (false). Empty: every row as the all-switch.
+    /// A null (a moved-in settings file's) reads as empty.</summary>
+    public Dictionary<string, bool> UnitChoices { get => _unitChoices; set => _unitChoices = value ?? []; }
+    Dictionary<string, bool> _unitChoices = [];
     /// <summary>Kolbe's model (GMP's Bnp1) instead of the model of Gordon's Reloading Tool, and its two options as GMP keeps them.</summary>
     /// <remarks>Ogive always starts in Gordon's model with Compare off, so neither switch is
     /// written to the file, and one an older Ogive wrote there is not read. Heat loss and covolume are kept.</remarks>
@@ -324,6 +331,12 @@ public sealed class Prefs
         }
         if (KeyOverrides == null || keys.Count != KeyOverrides.Count) good = false;
         KeyOverrides = keys;
+        // the unit rows this Ogive knows, each once; a row of a newer Ogive is left out (it shows as the all-switch)
+        var rows = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var (id, imperial) in UnitChoices)
+            if (id != null && Core.UnitRows.Known(id)) rows[id] = imperial;
+        if (rows.Count != UnitChoices.Count) good = false;
+        UnitChoices = rows;
         var powders = Favourites.Clean(FavPowders);
         var bullets = Favourites.Clean(FavBullets);
         if (FavPowders == null || FavBullets == null || powders.Count != FavPowders.Count || bullets.Count != FavBullets.Count) good = false;

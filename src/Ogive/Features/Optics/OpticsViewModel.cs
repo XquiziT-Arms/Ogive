@@ -145,10 +145,13 @@ public sealed partial class OpticsViewModel : ObservableObject
     partial void OnHelperResultChanged(string value) => OnPropertyChanged(nameof(HasHelperResult));
     partial void OnTestResultChanged(string value) => OnPropertyChanged(nameof(HasTestResult));
 
+    /// <summary>Distances: the range row.</summary>
     bool Imperial => RangeDays.Imperial(_units);
-    UnitDef SmallDef => Imperial ? UnitCatalog.Inch : UnitCatalog.Millimetre;
-    int SmallDecimals => Imperial ? 3 : 1;
-    int MoveDecimals => Imperial ? 2 : 1;
+    /// <summary>Sight height and point-of-impact moves: the length row.</summary>
+    bool SmallImperial => UnitRows.LengthImperial(_units);
+    UnitDef SmallDef => SmallImperial ? UnitCatalog.Inch : UnitCatalog.Millimetre;
+    int SmallDecimals => SmallImperial ? 3 : 1;
+    int MoveDecimals => SmallImperial ? 2 : 1;
     UnitDef RangeDef => Imperial ? Yard : Metre;
     UnitDef TempUnit => RangeDays.TemperatureUnit(_units);
     UnitDef PressUnit => RangeDays.PressureUnit(_units);

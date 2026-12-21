@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Grt.Core;
 using Grt.Engine;
 using Ogive.Core;
+using Ogive.Core.Store;
 
 namespace Ogive.Features.Calib;
 
@@ -282,14 +283,14 @@ public sealed partial class CalibViewModel : ObservableObject
     bool _showingDistance;
     [ObservableProperty] string _distanceText = "";
     [ObservableProperty] bool _distanceBad;
-    public string DistanceUnit => _units == UnitSet.Imperial ? "ft" : "m";
+    public string DistanceUnit => RangeDays.Imperial(_units) ? "ft" : "m";
     /// <summary>A distance is set, but no ticked load has a bullet BC to work its speeds back with.</summary>
     [ObservableProperty] bool _noBc;
 
     void ShowDistance()
     {
         _showingDistance = true;
-        DistanceText = _chrono is { } d ? (_units == UnitSet.Imperial ? d / Grt.Engine.Units.Foot : d).ToString("0.##", Loc.Culture) : "";
+        DistanceText = _chrono is { } d ? (RangeDays.Imperial(_units) ? d / Grt.Engine.Units.Foot : d).ToString("0.##", Loc.Culture) : "";
         _showingDistance = false;
         DistanceBad = false;
     }
@@ -300,9 +301,9 @@ public sealed partial class CalibViewModel : ObservableObject
         if (Busy) { ShowDistance(); return; }   // a running fit keeps the distance it started with, and the box shows it
         double typed = 0;
         DistanceBad = value.Trim().Length > 0 && !(Format.TryParse(value, out typed) && typed >= 0
-            && (_units == UnitSet.Imperial ? typed * Grt.Engine.Units.Foot : typed) <= Prefs.MaxChronoDistanceM);
+            && (RangeDays.Imperial(_units) ? typed * Grt.Engine.Units.Foot : typed) <= Prefs.MaxChronoDistanceM);
         if (DistanceBad) return;
-        double? metres = typed > 0 ? _units == UnitSet.Imperial ? typed * Grt.Engine.Units.Foot : typed : null;
+        double? metres = typed > 0 ? RangeDays.Imperial(_units) ? typed * Grt.Engine.Units.Foot : typed : null;
         if (metres == _chrono) return;
         _chrono = metres;
         KeepChronoDistance(metres);

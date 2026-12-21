@@ -124,7 +124,7 @@ public sealed partial class ShellViewModel
         var parts = new List<string>();
         if (s.Imperial is { } imperial)
         {
-            Imperial = imperial;
+            SetAllUnits(imperial);
             parts.Add(Loc.T(imperial ? "MoveIn.Part.Imperial" : "MoveIn.Part.Metric"));
         }
         if (s.Language is { } code)

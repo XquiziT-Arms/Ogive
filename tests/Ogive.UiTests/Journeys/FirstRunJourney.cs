@@ -38,7 +38,8 @@ public class FirstRunJourney
             Assert.Equal(Page.Canvas, shell.Page);
             Assert.True(shell.HasLoad);
 
-            // the tour, step by step with its own button, to its end, then back on the page it began on
+            // the tour, step by step with its own button, to its end, then Home ("Welcome to Ogive"): the empty load it
+            // opened to point at is closed again
             Button TourButton() => first.Find<Button>(b => b.Name == "Next" && b.Command == shell.TourNextCommand, "the tour's Next button");
             int seen = 1;
             while (!shell.TourLast)
@@ -51,7 +52,10 @@ public class FirstRunJourney
             first.Click(TourButton(), "the tour's last button");   // "I understand"
             Assert.False(shell.TourOpen);
             Assert.Equal(ShellViewModel.TourAll.Length, seen);
-            Assert.Equal(Page.Canvas, shell.Page);
+            Assert.Equal(Page.Library, shell.Page);
+            Assert.Empty(shell.Tabs);
+            Assert.False(shell.HasLoad);
+            Assert.Equal(Loc.T("Library.WelcomeToOgive"), shell.Library.Greeting);
             Assert.True(shell.Prefs.TourDone);
             Assert.True(Prefs.Load().TourDone);                    // written at once, not only at quitting
 
@@ -70,11 +74,10 @@ public class FirstRunJourney
             first.Press(PhysicalKey.Escape);
             Assert.False(shell.Entries.IsOpen);
 
-            // the sample is in the Loads folder on the Library page; the empty load the tour opened is closed with its ×
+            // the sample is in the Loads folder on the Library page; the tour's empty load is already gone
             Assert.Equal(Page.Library, shell.Page);
             Assert.Contains(shell.Library.Folder, f => f.Path == sample);
-            first.Click(first.Find<Button>(b => b.Classes.Contains("tabclose"), "the tab's close button"), "the tab's close button");
-            await first.Until(() => shell.Tabs.Count == 0, "the empty load to close");
+            Assert.Empty(shell.Tabs);
             first.Click(first.Find<Button>(b => b.Command == shell.OpenRecentCommand && Equals(b.CommandParameter, sample), "the sample in the Loads folder"), "the sample");
             await first.Until(() => shell.Session?.Path == sample, "the sample to open");
             await first.Computed();

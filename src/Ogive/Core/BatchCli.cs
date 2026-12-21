@@ -136,7 +136,9 @@ public static class BatchCli
                 error.WriteLine(Loc.T("Batch.Cli.SeeHelp"));
                 return Exit.Usage;
             }
-            var units = Format.Units(o.Imperial ?? prefs.Imperial);
+            // --units sets every row (the case capacity in grains of water, as the units always gave it); without it, the
+            // app's own rows (the Units panel)
+            var units = o.Imperial is { } all ? Format.Units(all) : UnitRows.Build(prefs.Imperial, prefs.UnitChoices);
             settings ??= new EngineModel().Build(o.Kolbe, EngineModel.HeatLoss(prefs.Bnp1HeatLoss), prefs.Bnp1Covolume, halfNodes: prefs.HalfNodes);
             return Work(o, units, settings, store ?? new SideStore(), error, output, ct, prefs.ChosenDatabase, prefs.ModelPerTab);
         }

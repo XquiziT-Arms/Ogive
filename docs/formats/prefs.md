@@ -29,7 +29,10 @@ damaged file is kept beside itself as `prefs.json.bad`.
     filters are read only with `DbFiltersRemember`, and a key or group that makes no sense is left out). `UpdateAuto`,
     `UpdateAsked`, `UpdateLastCheck`, `UpdateShownVersion` (13.21.0, the update check: on or off, whether the start
     has asked, the last check in Unix seconds, and the newer version last shown; a shown version over 40 characters or
-    with control characters reads as none).
+    with control characters reads as none). `UnitChoices` (each unit its own switch: unit rows `length`, `weight`,
+    `velocity`, `pressure`, `energy`, `temperature`, `capacity`, `gunweight`, `recoil`, `range`, true for imperial,
+    kept only where a row differs from `Imperial`; `capacity` is there only when false, cm³. Missing or empty: every
+    row as `Imperial`, with the case capacity in grains of water. A row Ogive does not know is left out).
   - No longer written or read since 13.5.1: `Bnp1Model` and `CompareGordon`. Ogive always starts in Gordon's model.
   - `SafetyAcknowledged` went in the final review before 0.1's release; an old file that has it still reads (the
     field is skipped).
@@ -45,6 +48,7 @@ damaged file is kept beside itself as `prefs.json.bad`.
 |---|---|
 | `Theme` | text |
 | `Imperial` | true or false |
+| `UnitChoices` | map of text to true or false |
 | `Bnp1HeatLoss` | number |
 | `Bnp1Covolume` | true or false |
 | `ModelAllTabs` | true or false |

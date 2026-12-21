@@ -45,6 +45,34 @@ public class Round9TourTests
     }
 
     [Fact]
+    public void A_tour_begun_with_nothing_open_ends_on_Home_and_closes_its_empty_load()
+    {
+        // After the tour, the "Welcome to Ogive" page
+        using var shell = TestHome.Shell();
+        Assert.Null(shell.Session);
+        shell.StartTour();
+        Assert.Single(shell.Tabs);                       // an empty load, so there is something to point at
+        while (shell.TourOpen) shell.TourNext();
+        Assert.Equal(Page.Library, shell.Page);
+        Assert.Empty(shell.Tabs);
+        Assert.False(shell.HasLoad);
+        Assert.True(shell.Prefs.TourDone);
+    }
+
+    [Fact]
+    public void A_tours_empty_load_that_was_changed_stays_open()
+    {
+        using var shell = TestHome.Shell();
+        shell.StartTour();
+        var session = shell.Session!;
+        session.SetBase(Fields.Charge, session.GetBase(Fields.Charge) + 1);
+        Assert.True(session.Changed);
+        while (shell.TourOpen) shell.TourNext();
+        Assert.Single(shell.Tabs);
+        Assert.Same(session, shell.Session);
+    }
+
+    [Fact]
     public void Escape_skips_to_the_note_then_ends_the_tour_and_returns_to_the_page_it_began_on()
     {
         using var shell = Shell();

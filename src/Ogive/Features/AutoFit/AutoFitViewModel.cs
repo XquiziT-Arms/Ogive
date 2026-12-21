@@ -6,6 +6,7 @@ using Grt.Core;
 using Grt.Engine;
 using Ogive.Controls;
 using Ogive.Core;
+using Ogive.Core.Store;
 
 namespace Ogive.Features.AutoFit;
 
@@ -155,7 +156,7 @@ public sealed partial class AutoFitViewModel : ObservableObject
     [ObservableProperty] string _g7Text = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasInputProblem))] string _inputProblem = "";
     public bool HasInputProblem => InputProblem.Length > 0;
-    public string DistanceUnit => _units == UnitSet.Imperial ? "ft" : "m";
+    public string DistanceUnit => RangeDays.Imperial(_units) ? "ft" : "m";
 
     UnitDef Vel => _units.Result(Quantity.Velocity);
     UnitDef Mass => Format.ChargeUnit(_units);
@@ -193,7 +194,7 @@ public sealed partial class AutoFitViewModel : ObservableObject
         return true;
     }
 
-    string Distance(double m) => (_units == UnitSet.Imperial ? m / Grt.Engine.Units.Foot : m).ToString("0.##", Loc.Culture);
+    string Distance(double m) => (RangeDays.Imperial(_units) ? m / Grt.Engine.Units.Foot : m).ToString("0.##", Loc.Culture);
 
     /// <summary>The distance as the user gave it, in metres: a units switch shows it again from this, never from the
     /// rounded text, so 10 ft stays 10 ft. Null while the box holds no number.</summary>
@@ -211,7 +212,7 @@ public sealed partial class AutoFitViewModel : ObservableObject
     partial void OnDistanceTextChanged(string value)
     {
         if (_showing) return;
-        _metres = Num(value) is { } d ? (_units == UnitSet.Imperial ? d * Grt.Engine.Units.Foot : d) : null;
+        _metres = Num(value) is { } d ? (RangeDays.Imperial(_units) ? d * Grt.Engine.Units.Foot : d) : null;
         if (IsOpen) Restart();
     }
     partial void OnG1TextChanged(string value) { if (IsOpen) Restart(); }

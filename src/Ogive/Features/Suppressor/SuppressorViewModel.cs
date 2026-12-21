@@ -230,7 +230,7 @@ public sealed partial class SuppressorViewModel : ObservableObject
     public bool NewRoundsBad => ShowsRounds && NewRounds.Trim().Length > 0 && ParseRounds(NewRounds) is not ( >= 1);
     public bool NewShiftBad => ShowsFirst && (Bad(NewVelocity, MaxVelocityShown) || Bad(NewUp, MaxAngleShown) || Bad(NewRight, MaxAngleShown));
 
-    bool Imperial => ReferenceEquals(_units, UnitSet.Imperial) || _units[Quantity.Length].Symbol == "in";
+    bool Imperial => UnitRows.LengthImperial(_units);
     UnitDef LengthUnitDef => _units[Quantity.Length];
     UnitDef WeightUnitDef => _units[Quantity.GunMass];
     UnitDef VelocityUnitDef => _units.Result(Quantity.Velocity);
@@ -403,7 +403,7 @@ public sealed partial class SuppressorViewModel : ObservableObject
         {
             _stored = (sel.Name, sel.Rifle, sel.Mount,
                 sel.LengthM is { } m ? Shown(m, LengthUnitDef, LengthUnitDef.Decimals) : "",
-                sel.WeightKg is { } w ? Shown(w, WeightUnitDef, Imperial ? 2 : 3) : "",
+                sel.WeightKg is { } w ? Shown(w, WeightUnitDef, WeightUnitDef == UnitCatalog.Pound ? 2 : 3) : "",
                 sel.RemindRounds is { } r ? r.ToString(Loc.Culture) : "", sel.Notes);
             (Name, Rifle, Mount, LengthText, WeightText, RemindText, NotesText) = _stored;
             int rounds = Suppressors.Rounds(sel), since = Suppressors.RoundsSinceCleaned(sel);

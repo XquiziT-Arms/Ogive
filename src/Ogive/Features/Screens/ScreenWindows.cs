@@ -258,7 +258,7 @@ public sealed partial class ScreenWindows : ObservableObject, IPopOuts, IDisposa
                 if (HasLadder) RefreshLadder();
                 if (_opinion != null) RunOpinion();
                 break;
-            case nameof(ShellViewModel.Imperial):
+            case nameof(ShellViewModel.Units):
                 _opinion?.SetUnits(_shell.Units);
                 break;
             case nameof(ShellViewModel.Bnp1) or nameof(ShellViewModel.HeatLoss) or nameof(ShellViewModel.Covolume):

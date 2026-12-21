@@ -170,8 +170,9 @@ public static class RangeDays
     public static readonly UnitDef Mps = new(Quantity.Velocity, "m/s", 1, 1);
     public static readonly UnitDef Mph = new(Quantity.Velocity, "mph", 0.44704, 1);
 
-    /// <summary>GMP's rule for the ballistic calculator's units: imperial when lengths are in inches.</summary>
-    public static bool Imperial(UnitSet units) => units[Quantity.Length] == UnitCatalog.Inch;
+    /// <summary>The range row of the Units panel (<see cref="UnitRows.RangeImperial"/>): distances, altitude, air
+    /// pressure and wind. Unless set on its own it follows the lengths, GMP's rule for the ballistic calculator.</summary>
+    public static bool Imperial(UnitSet units) => UnitRows.RangeImperial(units);
     public static UnitDef PressureUnit(UnitSet units) => Imperial(units) ? InHg : HectoPascal;
     public static UnitDef WindUnit(UnitSet units) => Imperial(units) ? Mph : Mps;
     /// <summary>The temperature unit: the powder temperature's, as GMP's calculator shows both temperatures in it.</summary>

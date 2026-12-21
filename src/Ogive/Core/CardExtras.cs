@@ -143,7 +143,14 @@ public static class CardExtras
 
     /// <summary>The first sheet ticked "Show in report" (GMP's tab box, which its report follows) with a picture and a
     /// group that has hits: its drawing (no group stands out) and the groups' figures.</summary>
-    public static CardShotGroup? ShotGroup(LoadDocument doc, bool imperial, CardPick? pick = null)
+    public static CardShotGroup? ShotGroup(LoadDocument doc, bool imperial, CardPick? pick = null) => ShotGroup(doc, imperial, imperial, pick);
+
+    /// <summary>As <see cref="ShotGroup(LoadDocument, bool, CardPick?)"/> in the units shown: the distance by the range
+    /// row, group sizes by the length row.</summary>
+    public static CardShotGroup? ShotGroup(LoadDocument doc, UnitSet units, CardPick? pick = null) =>
+        ShotGroup(doc, UnitRows.LengthImperial(units), Store.RangeDays.Imperial(units), pick);
+
+    static CardShotGroup? ShotGroup(LoadDocument doc, bool imperial, bool rangeImperial, CardPick? pick)
     {
         var boxes = new List<CardShotGroup>();
         int si = 0;
@@ -156,7 +163,7 @@ public static class CardExtras
             else if (boxes.Count > 0) break;                        // the default: the first sheet with hits only
             if (shown.Count == 0) continue;
             if (ShotGroups.Picture(sheet, -1) is not { } picture) continue;
-            string distance = imperial
+            string distance = rangeImperial
                 ? (sheet.ShootDistanceM / MPerYard).ToString("0.##", Loc.Culture) + " yd"
                 : sheet.ShootDistanceM.ToString("0.##", Loc.Culture) + " m";
             var take = pick?.Groups == null ? shown.Take(MaxGroups) : shown;

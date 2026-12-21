@@ -90,6 +90,7 @@ public sealed partial class SeasonViewModel : ObservableObject
     internal static readonly UnitDef Metre = new(Quantity.Length, "m", 1, 0);
     internal static readonly UnitDef Yard = new(Quantity.Length, "yd", Grt.Engine.Units.Yard, 0);
     UnitDef VelocityUnit => _units.Result(Quantity.Velocity);
+    /// <summary>Distances: the range row; group sizes go by the length row.</summary>
     bool Imperial => RangeDays.Imperial(_units);
 
     /// <summary>Opens the sheet on this year so far and reads it.</summary>
@@ -378,8 +379,8 @@ public sealed partial class SeasonViewModel : ObservableObject
         string[] heads = [Loc.T("Season.HeadGroup"), Loc.T("Season.HeadDate"), Loc.T("Season.HeadHits"), Loc.F("Season.HeadDistance", Format.Label(dist)),
             Loc.T("Season.HeadGroupEs"), Loc.T("Season.HeadAngle"), Loc.T("Season.HeadRadius")];
         var rows = r.SmallestGroups.Select(g => Row(heads, [$"{g.Load} · {g.Group}", Date(g.Date), N(g.Shots), Distance(g.DistanceM, dist),
-            ShotGroupText.Length(g.EsMm, Imperial), ShotGroupText.Moa(g.EsMm, g.DistanceM) + " · " + ShotGroupText.Mil(g.EsMm, g.DistanceM),
-            ShotGroupText.Length(g.MeanRadiusMm, Imperial)])).ToList();
+            ShotGroupText.Length(g.EsMm, UnitRows.LengthImperial(_units)), ShotGroupText.Moa(g.EsMm, g.DistanceM) + " · " + ShotGroupText.Mil(g.EsMm, g.DistanceM),
+            ShotGroupText.Length(g.MeanRadiusMm, UnitRows.LengthImperial(_units))])).ToList();
         var lines = new List<string> { Loc.F("Season.GroupsCount", N(r.Groups)) };
         if (r.UndatedGroups > 0) lines.Add(Loc.F("Season.UndatedGroups", N(r.UndatedGroups)));
         return new(Loc.T("Season.GroupsCaps"), Loc.F("Season.GroupsIntro", Core.Season.MinHits), heads, rows, lines, Loc.T("Season.GroupsNone"));

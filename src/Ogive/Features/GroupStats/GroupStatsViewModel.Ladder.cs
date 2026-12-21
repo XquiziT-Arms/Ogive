@@ -106,7 +106,7 @@ public sealed partial class GroupStatsViewModel
             box.ChargeUnit = unit;
             box.Label = NameOf(g.Group);
             box.Unit = Format.Label(unit);
-            box.Placeholder = GroupLadder.ChargeFromName(g.Group, loadKg, Imperial) is { } guess ? Format.Charge(guess, _units) : "";
+            box.Placeholder = GroupLadder.ChargeFromName(g.Group, loadKg, UnitRows.Shows(_units, UnitRows.Weight)) is { } guess ? Format.Charge(guess, _units) : "";
             box.Fill(GroupStatsStore.ChargeOf(r, g.Sheet, g.Group) is { } kg ? Format.Editable(Format.Charge(kg, _units)) : "", force);
             Charges.Add(box);
         }
@@ -132,7 +132,7 @@ public sealed partial class GroupStatsViewModel
         var r = Shown;
         double loadKg = CurrentLoad() is { } s ? LoadCharge(s) : 0;
         return LadderSheet is not { } sheet ? [] : Groups.Where(g => g.Sheet == sheet.Sheet).Select(g => new GroupStep(
-            GroupStatsStore.ChargeOf(r, g.Sheet, g.Group) ?? GroupLadder.ChargeFromName(g.Group, loadKg, Imperial) ?? 0, g.Shots)).ToList();
+            GroupStatsStore.ChargeOf(r, g.Sheet, g.Group) ?? GroupLadder.ChargeFromName(g.Group, loadKg, UnitRows.Shows(_units, UnitRows.Weight)) ?? 0, g.Shots)).ToList();
     }
 
     /// <summary>A position in the read's unit, as the chart draws it: inches when the sheet is imperial.</summary>

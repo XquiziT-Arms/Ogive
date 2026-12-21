@@ -272,6 +272,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         foreach (double step in EngineModel.HeatLossSteps) HeatChoices.Add(new(HeatLabel(step), step, v => HeatLoss = v) { On = step == HeatLoss });
         RefreshTags();   // The tags' words
         foreach (var t in Tabs) t.Refresh();
+        foreach (var r in UnitRowChoices) r.Refresh();
         Canvas.Relocalize();
         Ladder.Relocalize();
         RelocalizeFit();
@@ -386,7 +387,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The load shown: the active tab's.</summary>
     public LoadSession? Session => ActiveTab?.Session;
     public bool AnyChanged => Tabs.Any(t => t.Session.Changed);
-    public UnitSet Units => Format.Units(Imperial);
+    /// <summary>The display units: the all-switch and the Units panel's rows (<see cref="UnitRows.Build"/>).</summary>
+    public UnitSet Units => _unitSet ??= UnitRows.Build(Imperial, Prefs.UnitChoices);
+    UnitSet? _unitSet;
     /// <summary>GMP's engine settings every load is run with.</summary>
     public Grt.Engine.Settings Settings { get; private set; }
     /// <summary>Which of GMP's models the loads run with, and GMP's BNP1 powder store.</summary>
@@ -562,11 +565,24 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (value == Page.Library) { ShowLibrary(); ShowOwnCounts(); }
     }
 
+    /// <summary>The all-switch changed: every row but the case capacity follows it.</summary>
     partial void OnImperialChanged(bool value)
     {
-        OnPropertyChanged(nameof(Metric));
         Prefs.Imperial = value;
+        Prefs.UnitChoices = Prefs.UnitChoices.Where(p => p.Key == UnitRows.Capacity).ToDictionary(p => p.Key, p => p.Value);
         Prefs.Save();
+        UnitsChanged();
+    }
+
+    /// <summary>The units shown changed (the all-switch or one row): every place shows the new units.</summary>
+    void UnitsChanged()
+    {
+        _unitSet = null;
+        OnPropertyChanged(nameof(Metric));
+        OnPropertyChanged(nameof(AllImperial));
+        OnPropertyChanged(nameof(AllMetric));
+        foreach (var r in UnitRowChoices) r.Refresh();
+        OnPropertyChanged(nameof(Units));
         Canvas.SetUnits(Units);
         Ladder.SetUnits(Units);
         Brass.SetUnits(Units);
@@ -634,8 +650,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// the top bar's places, About and the model pill do nothing (the search box is a way to them, so it does not
     /// count). Units and theme still work, as their keys do over a sheet.</summary>
     public bool PlacesShut => AnyOverlay && !Palette.IsOpen;
-    [RelayCommand] void UseImperial() => Imperial = true;
-    [RelayCommand] void UseMetric() => Imperial = false;
+    [RelayCommand] void UseImperial() => SetAllUnits(true);
+    [RelayCommand] void UseMetric() => SetAllUnits(false);
     [RelayCommand] public void ToggleUnits() => RunCommand("units");
     [RelayCommand] public void ToggleTheme() => RunCommand("theme");
     [RelayCommand] public void ToggleReduceMotion() => ReduceMotion = !ReduceMotion;
@@ -743,7 +759,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (ConfirmOpen || SheetHoldsLoad) return;
         Palette.Close();
         AboutOpen = ModelOpen = ShortcutsOpen = false;
-        if (Session == null) AddTab(LoadSession.New(Settings, Post));
+        _tourTab = null;
+        if (Session == null) { AddTab(LoadSession.New(Settings, Post)); _tourTab = ActiveTab; }
         _tourPlan = [..TourAll];
         _tourDir = 1;
         _tourFrom = Page == Page.Library ? Page.Canvas : Page;
@@ -790,9 +807,21 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         if (!TourOpen) return;
         TourStep = 0;
-        if (Session != null) Page = _tourFrom;
+        // A tour that began with nothing open ends on Home ("Welcome to Ogive"); the empty load
+        // it opened to point at goes again, unless it was changed
+        var own = _tourTab;
+        _tourTab = null;
+        if (own != null && Tabs.Contains(own) && !own.Session.Changed)
+        {
+            _ = CloseTabAsync(own);
+            Page = Page.Library;
+        }
+        else if (Session != null) Page = _tourFrom;
         if (!Prefs.TourDone) { Prefs.TourDone = true; Prefs.Save(); }
     }
+
+    /// <summary>The empty load the tour opened because nothing was open, or null.</summary>
+    TabViewModel? _tourTab;
 
     /// <summary>The window found nothing on screen for the current step: it is left out, and the tour goes on in the
     /// direction it was going (the steps are renumbered, so "3 of 7" stays true).</summary>
@@ -1216,7 +1245,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             MadeLine = "Ogive " + Version + "  ·  " + EngineText,
             DateText = DateTime.Now.ToString("d", Loc.Culture),
             Measurements = measurements ? CardExtras.Measurements(s.Doc, Units, pick) : null,
-            ShotGroup = shotGroup ? CardExtras.ShotGroup(s.Doc, Imperial, pick) : null,
+            ShotGroup = shotGroup ? CardExtras.ShotGroup(s.Doc, Units, pick) : null,
             Notes = pick?.Notes == true ? CardExtras.NotesFor(s.Doc) : null,
         };
     }
@@ -1829,7 +1858,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Palette.Close();
         AboutOpen = ModelOpen = false;
         Page = Page.Canvas;
-        Group.Open(s, Imperial);
+        Group.Open(s, Units);
     }
 
     /// <summary>Opens the load's notes: the notes GMP keeps as note tabs, kept the same way.</summary>

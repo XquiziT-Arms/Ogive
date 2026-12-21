@@ -43,7 +43,8 @@ public sealed partial class GroupViewModel : ObservableObject
 
     LoadSession? _session;
     long _id;
-    bool _imperial, _showing, _writing;
+    /// <summary>Group sizes and rings by the length row; the shooting distance by the range row.</summary>
+    bool _imperial, _rangeImperial, _showing, _writing;
     string? _shownDistance;
     int _epoch;   // counts opens and closes: a photo read finishing late must not write into a sheet shown since
     readonly List<(double X, double Y)> _refPoints = [];
@@ -98,7 +99,7 @@ public sealed partial class GroupViewModel : ObservableObject
     public bool HasProblem => Problem.Length > 0;
     public bool ManySheets => Sheets.Count > 1;
     public string LengthUnit => _imperial ? "in" : "mm";
-    public string DistanceUnit => _imperial ? "yd" : "m";
+    public string DistanceUnit => _rangeImperial ? "yd" : "m";
 
     public ObservableCollection<GroupTab> Sheets { get; } = [];
     public ObservableCollection<GroupTab> Groups { get; } = [];
@@ -193,13 +194,19 @@ public sealed partial class GroupViewModel : ObservableObject
     [RelayCommand] void UseReference() => ReferenceMode = true;
 
     /// <summary>Opens on the load's first sheet (or the one shown last, when it is still there).</summary>
-    public void Open(LoadSession session, bool imperial)
+    public void Open(LoadSession session, bool imperial) => Open(session, imperial, imperial);
+
+    /// <summary>Opens in the units shown (lengths by the length row, the distance by the range row).</summary>
+    public void Open(LoadSession session, UnitSet units) => Open(session, UnitRows.LengthImperial(units), Core.Store.RangeDays.Imperial(units));
+
+    void Open(LoadSession session, bool imperial, bool rangeImperial)
     {
         if (!ReferenceEquals(session, _session)) { _id = 0; GroupIndex = 0; }
         if (_session != null) _session.InputsChanged -= OnInputsChanged;
         _session = session;
         session.InputsChanged += OnInputsChanged;
         _imperial = imperial;
+        _rangeImperial = rangeImperial;
         _epoch++;
         Problem = "";
         PoaMode = ReferenceMode = false;
@@ -352,7 +359,7 @@ public sealed partial class GroupViewModel : ObservableObject
     string Length(double mm) => ShotGroupText.Length(mm, _imperial, unit: false);
     string Signed(double mm) => Format.Signed((mm >= 0 ? "+" : "") + Length(mm));
     // GMP's "0.##" (ShotGroupViewModel)
-    string Distance(double m) => (_imperial ? m / MPerYard : m).ToString("0.##", Loc.Culture);
+    string Distance(double m) => (_rangeImperial ? m / MPerYard : m).ToString("0.##", Loc.Culture);
 
     /// <summary>Writes a changed sheet to the load (one undo step) and shows it. False when nothing was written.</summary>
     bool Commit(ShotGroupSheet sheet)
@@ -387,7 +394,7 @@ public sealed partial class GroupViewModel : ObservableObject
         Reload();
     }
 
-    ShotGroupSheet Fresh() => ShotGroups.NewSheet(Loc.T("Group.NewSheet"), Loc.F("Group.GroupName", 1), _imperial ? 100 * MPerYard : 100);
+    ShotGroupSheet Fresh() => ShotGroups.NewSheet(Loc.T("Group.NewSheet"), Loc.F("Group.GroupName", 1), _rangeImperial ? 100 * MPerYard : 100);
 
     /// <summary>A sheet GMP made without a picture gets Ogive's plain target and its scale; its shots stay.</summary>
     [RelayCommand]
@@ -501,7 +508,7 @@ public sealed partial class GroupViewModel : ObservableObject
             _showing = false;
             return;
         }
-        double m = _imperial ? d * MPerYard : d;
+        double m = _rangeImperial ? d * MPerYard : d;
         // the text as shown already stands for the stored distance: nothing to write (no drift from rounding)
         if (value.Trim() == Distance(sheet.ShootDistanceM) || Math.Abs(m - sheet.ShootDistanceM) <= 1e-9) return;
         Commit(sheet with { ShootDistanceM = m });

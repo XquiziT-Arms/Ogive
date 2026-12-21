@@ -202,11 +202,12 @@ public sealed partial class ShellViewModel
         Add("ubcsChart", "Entries.Action.UbcsChart", "library", () => _ = OpenEntries("projectile"), "Entries.Action.UbcsChartDetail");
         Add("newEntry", "Entry.NewEntry", "plus", () => _ = NewEntryAsync(), "Entry.NewEntryDetail", aliases: ["new entry", "add powder", "add bullet"]);
         Add("chooseDatabase", "Library.Choose", "library", () => _ = ChooseDatabaseAsync(), "Library.ChooseDetail", enabled: () => Host != null, aliases: ["database"]);
-        Commands.Add(new AppCommand("units", "Keys.SwitchUnits", "ruler", () => Imperial = !Imperial)
+        Commands.Add(new AppCommand("units", "Keys.SwitchUnits", "ruler", () => SetAllUnits(!Imperial))
         {
             Title = () => Imperial ? Loc.T("Shell.SwitchToMetricUnits") : Loc.T("Shell.SwitchToImperialUnits"),
             Aliases = ["units", "metric", "imperial"],
         });
+        Add("unitsEach", "Units.Button", "ruler", OpenUnitsPanel, "Units.Note", aliases: ["each unit", "units one by one", "case capacity unit"]);
         Commands.Add(new AppCommand("theme", "Keys.SwitchTheme", "moon", () => Dark = !Dark)
         {
             Title = () => Dark ? Loc.T("Shell.SwitchToTheLightTheme") : Loc.T("Shell.SwitchToTheDarkTheme"),

@@ -101,7 +101,8 @@ public sealed partial class GroupStatsViewModel : ObservableObject
     public GroupSpread? Spread { get; private set; }
     /// <summary>The size ranges shown (tests).</summary>
     public IReadOnlyList<SizeRange> Sizes { get; private set; } = [];
-    bool Imperial => RangeDays.Imperial(_units);
+    /// <summary>Group sizes: the length row.</summary>
+    bool Imperial => UnitRows.LengthImperial(_units);
     public UnitSet Units => _units;
 
     // ── opening and closing ──────────────────────────────────────────────────────────────────────────────────────

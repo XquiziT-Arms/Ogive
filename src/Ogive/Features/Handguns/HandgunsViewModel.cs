@@ -169,7 +169,8 @@ public sealed partial class HandgunsViewModel : ObservableObject
     public ObservableCollection<CrimpRow> Crimps { get; } = [];
     public ObservableCollection<CheckRow> Checks { get; } = [];
 
-    bool Imperial => RangeDays.Imperial(_units);
+    /// <summary>Barrel, gap and diameter: the length row.</summary>
+    bool Imperial => UnitRows.LengthImperial(_units);
     UnitDef LengthDef => Imperial ? UnitCatalog.Inch : UnitCatalog.Millimetre;
     public string LengthUnit => Format.Label(LengthDef);
     public string DateHint => Loc.F("Handguns.DateHint", EntryDates.Example(Loc.Culture));

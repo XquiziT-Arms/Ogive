@@ -108,12 +108,41 @@
               <Border x:Name="SearchKey" Grid.Column="2" Classes="key" VerticalAlignment="Center"><TextBlock Text="{Binding PaletteKey}" /></Border>
             </Grid>
           </Button>
-          <c:SegGroup Classes="segments" VerticalAlignment="Center" AutomationProperties.Name="{l:T Shell.Units}">
+          <c:SegGroup x:Name="UnitsSwitch" Classes="segments" VerticalAlignment="Center" AutomationProperties.Name="{l:T Shell.Units}">
             <StackPanel Orientation="Horizontal">
-              <c:SegButton Classes="o seg" IsOn="{Binding Imperial}" Command="{Binding UseImperialCommand}" Content="{l:T Shell.Imperial}" ToolTip.Tip="{l:T Shell.InchesGrainsPsiFtS}" />
-              <c:SegButton Classes="o seg" IsOn="{Binding Metric}" Command="{Binding UseMetricCommand}" Content="{l:T Shell.Metric}" ToolTip.Tip="{l:T Shell.MillimetresGramsBarMS}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding AllImperial}" Command="{Binding UseImperialCommand}" Content="{l:T Shell.Imperial}" ToolTip.Tip="{l:T Shell.InchesGrainsPsiFtS}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding AllMetric}" Command="{Binding UseMetricCommand}" Content="{l:T Shell.Metric}" ToolTip.Tip="{l:T Shell.MillimetresGramsBarMS}" />
             </StackPanel>
           </c:SegGroup>
+          <!-- each unit its own switch, as in Gordon's Reloading Tool: the all-buttons above set every row but the case capacity -->
+          <Button x:Name="UnitsButton" Classes="o icon" ToolTip.Tip="{l:T Units.Button}" AutomationProperties.Name="{l:T Units.Button}">
+            <c:Icon Kind="ruler" Size="16" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel x:Name="UnitsPanel" Spacing="6" MinWidth="320">
+                  <TextBlock Classes="heading" Text="{l:T Shell.Units}" />
+                  <TextBlock Classes="small muted" Text="{l:T Units.Note}" TextWrapping="Wrap" MaxWidth="340" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding UnitRowChoices}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="s:UnitRowChoice">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                          <c:SegGroup Grid.Column="1" Classes="segments" AutomationProperties.Name="{Binding Name}">
+                            <StackPanel Orientation="Horizontal">
+                              <c:SegButton Classes="o seg" IsOn="{Binding IsImperial}" Command="{Binding UseImperialCommand}" Content="{Binding ImperialText}"
+                                           AutomationProperties.Name="{Binding ImperialSpoken}" />
+                              <c:SegButton Classes="o seg" IsOn="{Binding IsMetric}" Command="{Binding UseMetricCommand}" Content="{Binding MetricText}"
+                                           AutomationProperties.Name="{Binding MetricSpoken}" />
+                            </StackPanel>
+                          </c:SegGroup>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <Button Classes="o icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="{l:T Shell.LightOrDark}" AutomationProperties.Name="{l:T Shell.LightOrDark}">
             <c:Icon Kind="{Binding ThemeIcon}" Size="16" />
           </Button>

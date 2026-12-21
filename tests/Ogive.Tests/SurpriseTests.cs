@@ -284,10 +284,13 @@ public class SurpriseTests
         shell.TourNext();                        // "I understand"
         Assert.False(shell.TourOpen);
         Assert.True(shell.Prefs.TourDone);
+        Assert.Equal(Page.Library, shell.Page);   // Home, and the empty load the tour opened is gone
+        Assert.Empty(shell.Tabs);
 
         // seen once: not again by itself, but again when asked, on the load that is open
         shell.FirstRun();
         Assert.False(shell.TourOpen);
+        Assert.True(shell.OpenPath(GmpLoads.Path_(GmpLoads.Examples[0])));
         int tabs = shell.Tabs.Count;
         shell.StartTour();
         Assert.True(shell.TourOpen);

@@ -331,9 +331,17 @@ public sealed partial class MainWindow : Window, IShellHost
         if (!_placesNarrow) _placesWide = Places.Bounds.Width;
         double Room(double places) => BarTools.Bounds.Right - others - ((BarGrid.Bounds.Width - places) / 2 + places + 12);
         double Slack(double places) => Math.Max(0, (BarGrid.Bounds.Width - places) / 2 - (Brand.Bounds.Right + 12));
-        bool narrow = Room(_placesWide) + Slack(_placesWide) < bare
+        // the ruler (each unit its own switch) counts as there while hidden, so the places go to icons before it goes
+        if (UnitsButton.IsVisible && UnitsButton.Bounds.Width > 0) _unitsWidth = UnitsButton.Bounds.Width + BarTools.Spacing;
+        double ruler = UnitsButton.IsVisible ? 0 : _unitsWidth;
+        bool narrow = Room(_placesWide) - ruler + Slack(_placesWide) < bare
             || (BarGrid.Bounds.Width - _placesWide) / 2 < Brand.Bounds.Right + 12;   // centred, they would reach the name
         if (narrow != _placesNarrow) { NarrowPlaces(narrow); return; }
+        // the least windows in the longest languages: no room for the ruler beside the bare search box; the Units
+        // panel is then opened from the search box ("Choose each unit") and shows under the units switch
+        double spare = Room(Places.Bounds.Width) + Slack(Places.Bounds.Width) - bare;
+        bool rulerFits = UnitsButton.IsVisible ? spare >= -0.5 : spare >= _unitsWidth;
+        if (rulerFits != UnitsButton.IsVisible) { UnitsButton.IsVisible = rulerFits; return; }
         double centred = (BarGrid.Bounds.Width - Places.Bounds.Width) / 2;
         double slack = Slack(Places.Bounds.Width);   // how far the places may move left
         double room = Room(Places.Bounds.Width);
@@ -357,7 +365,19 @@ public sealed partial class MainWindow : Window, IShellHost
     /// <summary>How the search box fits the bar (tests): its words shown, its key chip shown, how far left the places
     /// moved from the centre.</summary>
     bool _placesNarrow;
-    double _placesWide;
+    double _placesWide, _unitsWidth;
+
+    /// <summary>The Units panel, from the ruler or from the search box: under the ruler, or under the units switch when
+    /// the bar has no room for the ruler.</summary>
+    void OpenUnitsPanel()
+    {
+        if (UnitsButton.Flyout is not { } panel) return;
+        Control at = UnitsButton.IsEffectivelyVisible ? UnitsButton : UnitsSwitch;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => panel.ShowAt(at), Avalonia.Threading.DispatcherPriority.Input);   // after the search box has closed
+    }
+
+    /// <summary>Whether the ruler shows in the bar (tests).</summary>
+    internal bool RulerShown => UnitsButton.IsVisible;
     readonly Dictionary<Button, IDisposable> _placeTips = [];
 
     /// <summary>The places with their icons only (their words move to the tooltip), or with their words again.</summary>
@@ -385,7 +405,7 @@ public sealed partial class MainWindow : Window, IShellHost
     {
         base.OnDataContextChanged(e);
         // one listener on the shell shown: a new DataContext drops the old one's, which kept this window alive from it
-        if (_heard != null) _heard.PropertyChanged -= OnShellChanged;
+        if (_heard != null) { _heard.PropertyChanged -= OnShellChanged; _heard.UnitsPanelAsked -= OpenUnitsPanel; }
         _heard = Shell;
         if (Shell is { } shell)
         {
@@ -393,6 +413,7 @@ public sealed partial class MainWindow : Window, IShellHost
             ApplyMotion(shell.MotionOn);
             ApplyAccess(shell.Access.Look);
             shell.PropertyChanged += OnShellChanged;
+            shell.UnitsPanelAsked += OpenUnitsPanel;
             ApplyTextScale();
             shell.KeysHome = GiveKeysHome;
         }

@@ -137,7 +137,7 @@ public sealed partial class DownrangeViewModel : ObservableObject
     public DownrangeViewModel()
     {
         UnitDef? Range() => Imperial ? Yard : Metre;
-        UnitDef? Drop() => Imperial ? UnitCatalog.Inch : UnitCatalog.Millimetre;
+        UnitDef? Drop() => SmallImperial ? UnitCatalog.Inch : UnitCatalog.Millimetre;
         static int Whole(UnitDef? _) => 0;
         static int One(UnitDef? _) => 1;
         Sight = new("Sight", Drop, v => v >= 0 && v <= 1, u => Math.Max(0, (u?.Decimals ?? 1) - 1), r => r.SightHeightM, (r, v) => r.SightHeightM = v);
@@ -174,7 +174,10 @@ public sealed partial class DownrangeViewModel : ObservableObject
     public IReadOnlyList<DownrangeChoice> DragChoices { get; }
     public System.Collections.ObjectModel.ObservableCollection<DownrangeChoice> DayChoices { get; } = [];
 
+    /// <summary>Ranges and altitude (and air pressure and wind, through RangeDays): the range row.</summary>
     bool Imperial => RangeDays.Imperial(_units);
+    /// <summary>Sight height and drop: the length row.</summary>
+    bool SmallImperial => UnitRows.LengthImperial(_units);
     public UnitSet Units => _units;
 
     [ObservableProperty] bool _isOpen;
@@ -295,8 +298,8 @@ public sealed partial class DownrangeViewModel : ObservableObject
     internal static string Whole(string unit) => Format.Whole(unit);
 
     UnitDef RangeDef => Imperial ? Yard : Metre;
-    UnitDef DropDef => Imperial ? UnitCatalog.Inch : UnitCatalog.Millimetre;
-    int DropDecimals => Imperial ? 1 : 0;
+    UnitDef DropDef => SmallImperial ? UnitCatalog.Inch : UnitCatalog.Millimetre;
+    int DropDecimals => SmallImperial ? 1 : 0;
     public string RangeUnit => Format.Label(RangeDef);
     public string DropUnit => Format.Label(DropDef);
     public string SpeedUnit => Format.Label(_units.Result(Quantity.Velocity));

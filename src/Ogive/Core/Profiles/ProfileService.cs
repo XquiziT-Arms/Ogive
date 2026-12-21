@@ -125,7 +125,7 @@ public sealed class ProfileService(string root)
     /// <summary>A new profile's settings: the look and units of the one it was made from, nothing of its data.</summary>
     public static Prefs StartPrefs(Prefs from) => new()
     {
-        Theme = from.Theme, Imperial = from.Imperial, Language = from.Language, ReduceMotion = from.ReduceMotion,
+        Theme = from.Theme, Imperial = from.Imperial, UnitChoices = new(from.UnitChoices), Language = from.Language, ReduceMotion = from.ReduceMotion,
         ChosenDatabase = from.ChosenDatabase, CardPaper = from.CardPaper, MoneyRegion = from.MoneyRegion,
         Bnp1HeatLoss = from.Bnp1HeatLoss, Bnp1Covolume = from.Bnp1Covolume,
         ModelPerTab = from.ModelPerTab,
