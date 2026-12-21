@@ -26,8 +26,6 @@ Get the zip for your system from the [latest release](../../releases/latest):
 | macOS 12 and later, Intel | `Ogive-<version>-osx-x64.zip` |
 | Linux (64-bit, x86_64) | `Ogive-<version>-linux-x64.zip` |
 
-Each release also has `Ogive-<version>-source.zip`, the source of that build.
-
 Unzip it anywhere and keep the `Ogive` folder together: the program needs the files beside it, and the `Database`
 folder in the zip is GMP's database (the same one GMP ships). The `READ ME.txt` in the zip, in 27 languages, has the
 details. **Check for updates** in About Ogive tells you when a new release is out (Ogive asks once whether to check
