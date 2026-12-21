@@ -15,9 +15,9 @@ Reloading Tool team for help with it.
 
 This is the first public release, and it is a beta: please tell us what you find (see below).
 
-![Ogive's Canvas: a load's muzzle velocity, peak pressure, pressure and velocity curves, and the charge slider](docs/readme/canvas.png)
+![Welcome to Ogive: start a new load, open a load file, search everything, and your database by topic](docs/readme/welcome.png)
 
-![Ogive's Ladder: a charge ladder's velocity and pressure against the limit, with measured shots and barrel nodes](docs/readme/ladder.png)
+![Ogive's Canvas: a load's muzzle velocity, peak pressure, pressure and velocity curves, and the charge slider](docs/readme/canvas.png)
 
 ## Download
 
