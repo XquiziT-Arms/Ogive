@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.FlatSpots"
+             x:Class="Ogive.Features.FlatSpots.FlatSpotsView"
+             x:DataType="n:FlatSpotsViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T FlatSpots.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T FlatSpots.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o" Height="32" Padding="12,0" Command="{Binding LadderCommand}" IsVisible="{Binding CanShowOnLadder}"
+                    ToolTip.Tip="{l:T FlatSpots.ShowOnLadderTip}" AutomationProperties.Name="{l:T FlatSpots.ShowOnLadder}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Kind="target" Size="14" />
+                <TextBlock Text="{l:T FlatSpots.ShowOnLadder}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T FlatSpots.Close}" AutomationProperties.Name="{l:T FlatSpots.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- which measured sheet -->
+        <StackPanel Grid.Row="1" Spacing="6" Margin="0,0,0,10">
+          <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSheets}">
+            <TextBlock Classes="micro" Text="{l:T FlatSpots.SheetCaps}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="560" HorizontalAlignment="Left" ItemsSource="{Binding Sheets}" SelectedItem="{Binding Selected}"
+                      AutomationProperties.Name="{l:T FlatSpots.SheetCaps}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="n:FlatSheet"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !HasSheets}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding NoSheetText}" />
+          </Grid>
+        </StackPanel>
+
+        <ScrollViewer x:Name="FlatSpotsRegion" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- the read: what the shots can tell -->
+            <Border Classes="card" Padding="16,14" IsVisible="{Binding HasRead}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T FlatSpots.ReadCaps}" />
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="info" Size="15" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" IsVisible="{Binding Thin}" />
+                  <TextBlock Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding Verdict}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding StretchLines}" IsVisible="{Binding Found}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                        <Border Width="12" Height="10" Margin="2,4,10,0" VerticalAlignment="Top" CornerRadius="2" Background="{DynamicResource Ogive.AccentSoft}" />
+                        <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding LadderLine}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding SpreadLine}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
+              </StackPanel>
+            </Border>
+
+            <!-- the chart and the charges -->
+            <Border Classes="card" Padding="16,14" IsVisible="{Binding HasRead}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T FlatSpots.ChartCaps}" />
+                <c:FlatSpotChart Height="320" Model="{Binding Chart}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding ModelLine}" />
+                  <StackPanel x:Name="ChargeTable">
+                    <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                      <ItemsControl ItemsSource="{Binding ChargeHeaders}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding ChargeLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:FlatChargeLine">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                            <ItemsControl ItemsSource="{Binding Cells}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- every neighbour step -->
+            <Border Classes="card" Padding="16,14" IsVisible="{Binding HasRead}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T FlatSpots.StepsCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T FlatSpots.StepsIntro}" />
+                  <StackPanel x:Name="StepTable">
+                    <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                      <ItemsControl ItemsSource="{Binding StepHeaders}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding StepLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:FlatStepLine">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                            <ItemsControl ItemsSource="{Binding Cells}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T FlatSpots.Method}" IsVisible="{Binding HasRead}" />
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T FlatSpots.NotAdvice}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

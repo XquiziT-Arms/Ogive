@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Access"
+             x:Class="Ogive.Features.Access.AccessView"
+             x:DataType="n:AccessViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="760" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Access.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Access.Detail}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Access.Close}" AutomationProperties.Name="{l:T Access.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <ScrollViewer x:Name="AccessScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="18" Margin="0,0,6,0">
+            <!-- reading -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T Access.Reading}" />
+              <CheckBox x:Name="EasyReadBox" IsChecked="{Binding EasyRead}" AutomationProperties.Name="{l:T Access.EasyRead}" AutomationProperties.HelpText="{l:T Access.EasyReadDetail}">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{l:T Access.EasyRead}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{l:T Access.EasyReadDetail}" TextWrapping="Wrap" />
+                </StackPanel>
+              </CheckBox>
+              <CheckBox IsChecked="{Binding WideSpacing}" AutomationProperties.Name="{l:T Access.WideSpacing}" AutomationProperties.HelpText="{l:T Access.WideSpacingDetail}">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{l:T Access.WideSpacing}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{l:T Access.WideSpacingDetail}" TextWrapping="Wrap" />
+                </StackPanel>
+              </CheckBox>
+              <CheckBox IsChecked="{Binding BigTargets}" AutomationProperties.Name="{l:T Access.BigTargets}" AutomationProperties.HelpText="{l:T Access.BigTargetsDetail}">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{l:T Access.BigTargets}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{l:T Access.BigTargetsDetail}" TextWrapping="Wrap" />
+                </StackPanel>
+              </CheckBox>
+            </StackPanel>
+
+            <!-- charts and motion -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T Access.Charts}" />
+              <CheckBox IsChecked="{Binding ChartTables}" AutomationProperties.Name="{l:T Access.ChartTables}" AutomationProperties.HelpText="{l:T Access.ChartTablesDetail}">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{l:T Access.ChartTables}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{l:T Access.ChartTablesDetail}" TextWrapping="Wrap" />
+                </StackPanel>
+              </CheckBox>
+              <CheckBox IsChecked="{Binding ReduceMotion}" AutomationProperties.Name="{l:T Shell.ReduceMotion}" AutomationProperties.HelpText="{l:T Shell.ReduceMotionDetail}">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{l:T Shell.ReduceMotion}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{l:T Shell.ReduceMotionDetail}" TextWrapping="Wrap" />
+                </StackPanel>
+              </CheckBox>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Access.Words}" />
+            </StackPanel>
+
+            <!-- chart colours -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T Access.Colours}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Access.ColoursDetail}" />
+              <TextBlock Classes="small" Text="{l:T Access.PreviewAs}" />
+              <c:SegGroup x:Name="VisionGroup" Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Access.PreviewAs}">
+                <ItemsControl ItemsSource="{Binding Visions}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:VisionChoice">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="74" AutomationProperties.Name="{Binding Spoken}"
+                                   Command="{Binding $parent[UserControl].((n:AccessViewModel)DataContext).ChoosePreviewCommand}" CommandParameter="{Binding}">
+                        <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                      </c:SegButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </c:SegGroup>
+              <ItemsControl x:Name="InkList" ItemsSource="{Binding Inks}" AutomationProperties.Name="{l:T Access.Colours}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:AccessInk">
+                    <Grid ColumnDefinitions="Auto,*" Margin="0,3,12,3">
+                      <c:InkSwatch Index="{Binding Index}" Vision="{Binding $parent[UserControl].((n:AccessViewModel)DataContext).Preview}" Width="72" Height="20"
+                                   VerticalAlignment="Center" AutomationProperties.Name="{Binding Spoken}" />
+                      <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                        <TextBlock Classes="small muted" Text="{Binding Line}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Line}" />
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- keyboard -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T Access.Keyboard}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Access.KeyboardDetail}" />
+              <Button Classes="o" HorizontalAlignment="Left" Command="{Binding KeysCommand}" AutomationProperties.Name="{l:T Keys.Title}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="info" Size="13" VerticalAlignment="Center" />
+                  <TextBlock Text="{l:T Keys.Title}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

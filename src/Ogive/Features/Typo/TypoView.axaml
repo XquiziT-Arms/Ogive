@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:t="using:Ogive.Features.Typo"
+             x:Class="Ogive.Features.Typo.TypoView"
+             x:DataType="t:TypoViewModel">
+  <!-- The typo check -->
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="760" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Typo.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Typo.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <!-- Undo and Redo take back a "checked" mark (the load is never touched) -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Editing.UndoHere}" AutomationProperties.Name="{l:T Editing.UndoHere}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Editing.RedoHere}" AutomationProperties.Name="{l:T Editing.RedoHere}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Typo.Close}" AutomationProperties.Name="{l:T Typo.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <ScrollViewer x:Name="TypoRegion" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Typo.Unsaved}" IsVisible="{Binding Unsaved}" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{Binding FileNote}" IsVisible="{Binding HasFileNote}" />
+
+            <!-- the flags still to look at -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasOpen}">
+              <TextBlock Classes="micro" Text="{Binding OpenText}" />
+              <ItemsControl x:Name="OpenList" ItemsSource="{Binding Open}" AutomationProperties.Name="{l:T Typo.OpenListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="t:TypoItem">
+                    <Border Classes="card" Padding="14,12" Margin="0,0,0,8">
+                      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                        <StackPanel d:Ui.Tone="{Binding Tone}" VerticalAlignment="Top" Margin="0,2,10,0"><c:Icon Kind="alert" Size="14" /></StackPanel>
+                        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="small" Text="{Binding Why}" TextWrapping="Wrap" LineHeight="18" Margin="0,4,0,0" />
+                        <WrapPanel Grid.Row="2" Grid.Column="1" Margin="0,8,0,0">
+                          <Button Classes="o soft" Height="28" Padding="10,0" Margin="0,0,8,4" Command="{Binding ShowCommand}"
+                                  ToolTip.Tip="{Binding ShowName}" AutomationProperties.Name="{Binding ShowName}">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="arrow" Size="12" /><TextBlock Text="{l:T Typo.ShowField}" /></StackPanel>
+                          </Button>
+                          <Button Classes="o" Height="28" Padding="10,0" Margin="0,0,8,4" Command="{Binding MarkCommand}" IsEnabled="{Binding CanMark}"
+                                  ToolTip.Tip="{Binding MarkName}" AutomationProperties.Name="{Binding MarkName}">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="check" Size="12" /><TextBlock Text="{Binding MarkText}" /></StackPanel>
+                          </Button>
+                        </WrapPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- the flags marked checked: quiet until their value changes -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasChecked}">
+              <TextBlock Classes="micro" Text="{Binding CheckedText}" />
+              <ItemsControl x:Name="CheckedList" ItemsSource="{Binding Checked}" AutomationProperties.Name="{l:T Typo.CheckedListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="t:TypoItem">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                      <StackPanel d:Ui.Tone="ok" VerticalAlignment="Top" Margin="0,2,10,0"><c:Icon Kind="check" Size="14" /></StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small muted" Text="{Binding Why}" TextWrapping="Wrap" LineHeight="17" />
+                        <TextBlock Classes="small faint" Text="{Binding CheckedOn}" IsVisible="{Binding HasCheckedOn}" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="o soft" Height="26" Padding="9,0" Margin="10,0,0,0" VerticalAlignment="Top" Command="{Binding MarkCommand}"
+                              IsEnabled="{Binding CanMark}" ToolTip.Tip="{Binding MarkName}" AutomationProperties.Name="{Binding MarkName}">
+                        <TextBlock Text="{Binding MarkText}" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- what it is not -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="7" Margin="0,12,0,0">
+          <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,0,0" />
+          <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="17" MaxWidth="680" Text="{l:T Typo.NotAdvice}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

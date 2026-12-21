@@ -1,0 +1,229 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:k="using:Ogive.Features.Calib"
+             xmlns:t="using:Ogive.Features.TextAsk"
+             x:Class="Ogive.Features.Calib.CalibView"
+             x:DataType="k:CalibViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="920" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static k:CalibView.Inset}}"
+            HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <Panel>
+      <Grid RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !TextAsk.IsOpen}">
+        <StackPanel Spacing="6" Margin="0,0,0,16">
+          <TextBlock Classes="micro" Text="{l:T Calib.PowderCalibrationCaps}" />
+          <TextBlock Classes="heading" Text="{Binding PowderName}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{Binding LoadsText}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+          <Grid ColumnDefinitions="330,20,*">
+            <!-- the model: Gordon's values with a lock each, or BNP1's Ba -->
+            <StackPanel Spacing="12">
+              <!-- GMP's load files: the open loads with this powder and files added from disk, each with a tick -->
+              <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                    <TextBlock Classes="micro" Text="{l:T Calib.FilesCaps}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="o soft" Height="24" Padding="10,0" FontSize="12" Content="{l:T Calib.AddFilesButton}" Command="{Binding AddFilesCommand}"
+                            ToolTip.Tip="{l:T Calib.AddFilesTip}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Loads}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="k:CalibLoad">
+                        <CheckBox IsChecked="{Binding Included}" IsEnabled="{Binding CanTick}" Margin="0,1" ToolTip.Tip="{l:T Calib.FileTickTip}"
+                                  AutomationProperties.Name="{Binding Name}">
+                          <StackPanel>
+                            <TextBlock Classes="small" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="micro faint" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </CheckBox>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+              <!-- The models Fit fits, and the one the table and warnings show -->
+              <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                <StackPanel Spacing="8">
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                    <TextBlock Classes="small muted" Text="{l:T AutoFit.ModelsToFit}" VerticalAlignment="Center" />
+                    <CheckBox IsChecked="{Binding FitGordons}" IsEnabled="{Binding Idle}" Content="{l:T W79Model.Gordons}" AutomationProperties.Name="{l:T W79Model.GordonsModel}" />
+                    <CheckBox IsChecked="{Binding KolbeTicked}" IsEnabled="{Binding CanTickKolbe}" Content="{l:T W79Model.Kolbes}" AutomationProperties.Name="{l:T W79Model.KolbesModel}"
+                              ToolTip.Tip="{Binding KolbeNote}" ToolTip.ShowOnDisabled="True" />
+                  </WrapPanel>
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" IsVisible="{Binding CanShowBoth}">
+                    <TextBlock Classes="small muted" Text="{l:T AutoFit.TableShows}" VerticalAlignment="Center" />
+                    <c:SegGroup Classes="segments" VerticalAlignment="Center" AutomationProperties.Name="{l:T AutoFit.TableShows}">
+                      <StackPanel Orientation="Horizontal">
+                        <c:SegButton Classes="o seg" IsOn="{Binding ShowGordons}" Command="{Binding ShowGordonsModelCommand}" Content="{l:T W79Model.Gordons}" AutomationProperties.Name="{l:T W79Model.GordonsModel}" />
+                        <c:SegButton Classes="o seg" IsOn="{Binding ShowKolbe}" Command="{Binding ShowKolbesModelCommand}" Content="{l:T W79Model.Kolbes}" AutomationProperties.Name="{l:T W79Model.KolbesModel}" />
+                      </StackPanel>
+                    </c:SegGroup>
+                  </WrapPanel>
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding KolbeNote}" IsVisible="{Binding HasKolbeNote}" />
+                  <TextBlock Classes="small tone-warn" TextWrapping="Wrap" Text="{Binding ModelWarning}" IsVisible="{Binding HasModelWarning}" />
+                </StackPanel>
+              </Border>
+              <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,10"
+                      IsVisible="{Binding ShowGordons}">
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                    <TextBlock Classes="micro" Text="{l:T Calib.PowderModelCaps}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="o soft" Height="24" Padding="10,0" FontSize="12" Content="{l:T Calib.BaOnly}" Command="{Binding BaOnlyCommand}"
+                            ToolTip.Tip="{l:T Calib.LocksEveryValueButBa}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Params}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="k:CalibParam">
+                        <Grid ColumnDefinitions="*,90,44,26" Margin="0,1" ToolTip.Tip="{Binding Tip}">
+                          <TextBlock Classes="small" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                     Classes.tone-ok="{Binding Moved}" />
+                          <TextBox Grid.Column="1" Classes="field num" Height="26" MinHeight="26" Padding="6,2" FontSize="12"
+                                   Text="{Binding Text, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding CanEdit}"
+                                   AutomationProperties.Name="{Binding Label}" />
+                          <TextBlock Grid.Column="2" Classes="micro faint" Text="{Binding Unit}" VerticalAlignment="Center" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" />
+                          <Button Grid.Column="3" Classes="o row" Width="24" Height="24" Padding="0" Command="{Binding ToggleLockCommand}"
+                                  ToolTip.Tip="{Binding LockTip}" AutomationProperties.Name="{Binding LockTip}">
+                            <c:Icon Kind="lock" Size="13" Classes.tone-faint="{Binding !Locked}" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+              <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,10"
+                      IsVisible="{Binding ShowKolbe}">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="micro" Text="{l:T Calib.Bnp1BurnRateCaps}" />
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding BnpText}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Calib.Bnp1FitMovesBaOnly}" />
+                  <!-- The chronograph's distance, as in OBT Auto Fit -->
+                  <Grid ColumnDefinitions="*,70,Auto" ToolTip.Tip="{l:T AutoFit.TheSpeedsAreTakenBack}" Background="Transparent">
+                    <TextBlock Classes="small muted" Text="{l:T AutoFit.ChronographDistance}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="ChronoBox" Grid.Column="1" Classes="field num" Height="26" MinHeight="26" Padding="6,2" FontSize="12" IsEnabled="{Binding Idle}"
+                             Text="{Binding DistanceText, UpdateSourceTrigger=LostFocus}" Classes.bad="{Binding DistanceBad}"
+                             AutomationProperties.Name="{l:T AutoFit.ChronographDistance}" />
+                    <TextBlock Grid.Column="2" Classes="micro faint" Text="{Binding DistanceUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                  </Grid>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Calib.Bnp1NoBc}" IsVisible="{Binding NoBc}" />
+                </StackPanel>
+              </Border>
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Calib.PressureWeightCaps}" />
+                <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Calib.PressureWeight}">
+                  <ItemsControl ItemsSource="{Binding Weights}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="k:WeightChoice">
+                        <c:SegButton Classes="o seg" IsOn="{Binding On}" Command="{Binding PickCommand}" Content="{Binding Label}" MinWidth="52" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:SegGroup>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Calib.HowMuchTheFitMinds}" />
+              </StackPanel>
+            </StackPanel>
+
+            <!-- the measured charges against the model -->
+            <StackPanel Grid.Column="2" Spacing="10">
+              <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
+                  <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" MinWidth="66" SharedSizeGroup="cb0" /><ColumnDefinition Width="Auto" MinWidth="66" SharedSizeGroup="cb1" /><ColumnDefinition Width="Auto" MinWidth="58" SharedSizeGroup="cb2" /><ColumnDefinition Width="Auto" MinWidth="112" SharedSizeGroup="cb3" /><ColumnDefinition Width="Auto" MinWidth="58" SharedSizeGroup="cb4" /><ColumnDefinition Width="18" /></Grid.ColumnDefinitions>
+                    <!-- The charge's heading starts over the tick, which has none of its own (German's was cut at 960 x 540
+                         once the sheet's scroll bar took its own room) -->
+                    <TextBlock Grid.ColumnSpan="2" Classes="micro faint" Text="{l:T Ladder.Charge}" VerticalAlignment="Bottom" />
+                    <c:HyphenText Grid.Column="2" Classes="micro faint" Text="{Binding VelocityHeader}" MaxWidth="68" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" />
+                    <c:HyphenText Grid.Column="3" Classes="micro faint" Text="{Binding PredictedHeader}" MaxWidth="68" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="4" Classes="micro faint" Text="{l:T Calib.Off}" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="5" Classes="micro faint" Text="{Binding PressureHeader}" MaxWidth="68" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="6" Classes="micro faint" Text="{l:T Calib.Off}" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+                  </Grid>
+                  <Border Classes="rule" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="k:CalibRow">
+                        <Grid ColumnDefinitions="26,*" Margin="0,3">
+                        <CheckBox VerticalAlignment="Center" MinWidth="0" IsChecked="{Binding Ticked}" IsEnabled="{Binding CanToggle}"
+                                  ToolTip.Tip="{l:T Calib.ChargeTickTip}" AutomationProperties.Name="{Binding Load}" AutomationProperties.HelpText="{l:T Calib.ChargeTickTip}" />
+                        <StackPanel Grid.Column="1" Spacing="1" Opacity="{Binding Shade}">
+                        <TextBlock Classes="micro faint" Text="{Binding Load}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Load}" />
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" MinWidth="66" SharedSizeGroup="cb0" /><ColumnDefinition Width="Auto" MinWidth="66" SharedSizeGroup="cb1" /><ColumnDefinition Width="Auto" MinWidth="58" SharedSizeGroup="cb2" /><ColumnDefinition Width="Auto" MinWidth="112" SharedSizeGroup="cb3" /><ColumnDefinition Width="Auto" MinWidth="58" SharedSizeGroup="cb4" /><ColumnDefinition Width="18" /></Grid.ColumnDefinitions>
+                          <TextBlock Classes="small" Text="{Binding Charge}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Classes="small" Text="{Binding Measured}" HorizontalAlignment="Right" />
+                          <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding Predicted}" HorizontalAlignment="Right" />
+                          <TextBlock Grid.Column="3" Classes="small" Text="{Binding Deviation}" HorizontalAlignment="Right"
+                                     Classes.tone-ok="{Binding Tone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=ok}"
+                                     Classes.tone-warn="{Binding Tone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
+                                     Classes.tone-danger="{Binding Tone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=danger}" />
+                          <TextBlock Grid.Column="4" Classes="small muted" Text="{Binding Pressure}" HorizontalAlignment="Right" />
+                          <TextBlock Grid.Column="5" Classes="small muted" Text="{Binding PressureDeviation}" HorizontalAlignment="Right" />
+                          <c:Icon Grid.Column="6" Kind="alert" Size="12" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="tone-warn"
+                                  IsVisible="{Binding HasWarnings}" ToolTip.Tip="{Binding Warnings}" />
+                        </Grid>
+                        </StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Border Classes="rule" Margin="0,4,0,2" />
+                  <TextBlock Classes="small" Text="{Binding VelocityStats}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{Binding PressureStats}" TextWrapping="Wrap" IsVisible="{Binding PressureStats, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Grid ColumnDefinitions="Auto,*" Margin="0,1">
+                      <c:Icon Kind="alert" Size="13" Classes="tone-warn" VerticalAlignment="Top" Margin="0,2,8,0" />
+                      <TextBlock Grid.Column="1" Classes="small tone-warn" TextWrapping="Wrap" Text="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Spacing="6" IsVisible="{Binding Busy}">
+                <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Calib.PowderCalibration}" />
+              </StackPanel>
+              <TextBlock Classes="small muted" Text="{Binding Status}" TextWrapping="Wrap" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+
+        <!-- the buttons -->
+        <StackPanel Grid.Row="2" Spacing="14" Margin="0,16,0,0">
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" Text="{l:T BurnRate.ASimulationNotLoadData}" />
+          </Grid>
+          <Border Classes="rule" />
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Calib.Reset}" Command="{Binding ResetCommand}"
+                      ToolTip.Tip="{l:T Calib.BackToTheValuesThe}" />
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Calib.UseInThisLoad}" Command="{Binding UseCommand}" IsVisible="{Binding ShowGordons}"
+                      ToolTip.Tip="{l:T Calib.PutsTheValuesShownInto}" />
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Calib.Undo}" Command="{Binding UndoCommand}"
+                      ToolTip.Tip="{l:T Calib.UndoTip}" ToolTip.ShowOnDisabled="True" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T About.Close}" Command="{Binding CloseCommand}" />
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Calib.Save}" Command="{Binding SaveCommand}"
+                      ToolTip.Tip="{l:T Calib.SavesTheValuesShownTo}" />
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Calib.Stop}" Command="{Binding StopCommand}" IsVisible="{Binding Busy}" />
+              <Button Classes="o primary" Content="{l:T Calib.Fit}" Command="{Binding FitCommand}" IsVisible="{Binding Idle}" IsDefault="True"
+                      ToolTip.Tip="{l:T Calib.MovesTheFreeValuesUntil}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Grid>
+      <t:TextAskView DataContext="{Binding TextAsk}" />
+      </Panel>
+    </Border>
+  </Panel>
+</UserControl>

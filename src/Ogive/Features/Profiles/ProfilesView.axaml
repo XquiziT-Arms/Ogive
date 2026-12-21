@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:p="using:Ogive.Features.Profiles"
+             x:Class="Ogive.Features.Profiles.ProfilesView"
+             x:DataType="p:ProfilesViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1040" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Profiles.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Profiles.Intro}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Profiles.Close}" AutomationProperties.Name="{l:T Profiles.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- what was just done, or why it was not -->
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8" IsVisible="{Binding HasUnlockNote}">
+            <c:Icon Kind="lock" Size="14" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding UnlockNote}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8" IsVisible="{Binding HasNotice}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding Notice}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Spacing="16" Margin="0,0,10,0">
+            <Grid ColumnDefinitions="260,*">
+              <!-- the profiles -->
+              <StackPanel Spacing="6" Margin="0,0,20,0">
+                <TextBlock Classes="micro" Text="{l:T Profiles.ListCaps}" />
+                <ItemsControl x:Name="ProfileList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:T Profiles.ListName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="p:ProfileRow">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                   Command="{Binding $parent[UserControl].((p:ProfilesViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                   AutomationProperties.Name="{Binding Spoken}">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <c:Icon Grid.Column="1" Kind="lock" Size="13" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding Sealed}" />
+                          <c:Icon Grid.Column="1" Kind="alert" Size="13" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding NotSealed}" />
+                        </Grid>
+                      </c:SegButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="micro" Margin="0,8,0,0" Text="{l:T Profiles.NewCaps}" />
+                <TextBox x:Name="NewNameBox" Classes="field" Text="{Binding NewName}" MaxLength="40" PlaceholderText="{l:T Profiles.NewName}" AutomationProperties.Name="{l:T Profiles.NewName}">
+                  <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding MakeProfileCommand}" /></TextBox.KeyBindings>
+                </TextBox>
+                <Button Classes="o primary" HorizontalAlignment="Stretch" Command="{Binding MakeProfileCommand}" AutomationProperties.Name="{l:T Profiles.Make}">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Profiles.Make}" /></StackPanel>
+                </Button>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.NewNote}" />
+
+                <!-- Deleted profiles, kept 30 days -->
+                <StackPanel Spacing="6" Margin="0,8,0,0" IsVisible="{Binding HasBin}">
+                  <TextBlock Classes="micro" Text="{l:T Profiles.BinCaps}" />
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.BinIntro}" />
+                  <ItemsControl x:Name="BinList" ItemsSource="{Binding Bin}" AutomationProperties.Name="{l:T Profiles.BinName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="p:BinRow">
+                        <Border Classes="card" Padding="10,6" Margin="0,0,0,4">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="1" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="120" />
+                                <c:Icon Kind="lock" Size="12" VerticalAlignment="Center" IsVisible="{Binding Locked}" />
+                              </StackPanel>
+                              <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="o soft" Margin="8,0,0,0" VerticalAlignment="Center" Content="{l:T Profiles.BringBack}"
+                                    Command="{Binding $parent[UserControl].((p:ProfilesViewModel)DataContext).BringBackCommand}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Spoken}" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <!-- its name is taken: a new one is asked for, nothing is overwritten -->
+                  <StackPanel Spacing="6" IsVisible="{Binding HasRestoring}">
+                    <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding RestoreText}" />
+                    <TextBox x:Name="RestoreNameBox" Classes="field" Text="{Binding RestoreName}" MaxLength="40" PlaceholderText="{l:T Profiles.BringBackName}"
+                             AutomationProperties.Name="{l:T Profiles.BringBackName}" AutomationProperties.HelpText="{Binding RestoreText}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding BringBackRenamedCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Classes="o primary" HorizontalAlignment="Stretch" Command="{Binding BringBackRenamedCommand}" AutomationProperties.Name="{Binding RestoreButtonText}">
+                      <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="undo" Size="14" /><TextBlock Text="{l:T Profiles.BringBack}" /></StackPanel>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- the chosen profile -->
+              <StackPanel Grid.Column="1" Spacing="14" IsVisible="{Binding HasSelected}">
+                <TextBlock Classes="title" Text="{Binding SelHeading}" TextTrimming="CharacterEllipsis" />
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Profiles.NameCaps}" />
+                  <Grid ColumnDefinitions="*,8,Auto">
+                    <TextBox Classes="field" Text="{Binding Name}" MaxLength="40" AutomationProperties.Name="{l:T Profiles.Name}" />
+                    <Button Grid.Column="2" Classes="o soft" Content="{l:T Profiles.Rename}" Command="{Binding RenameCommand}" />
+                  </Grid>
+                </StackPanel>
+
+                <!-- a locked profile's actions need its password -->
+                <StackPanel Spacing="5" IsVisible="{Binding NeedsPassword}">
+                  <TextBlock Classes="micro" Text="{l:T Profiles.PasswordCaps}" />
+                  <c:PasswordBox x:Name="CurrentPasswordBox" Classes="field" Text="{Binding Password}" PlaceholderText="{l:T Privacy.Lock.Password}" AutomationProperties.Name="{l:T Profiles.CurrentPassword}"
+                                 AutomationProperties.HelpText="{Binding UnlockNote}" />
+                </StackPanel>
+
+                <WrapPanel>
+                  <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding SwitchCommand}" IsEnabled="{Binding CanSwitch}" AutomationProperties.Name="{l:T Profiles.Switch}">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="swap" Size="14" /><TextBlock Text="{l:T Profiles.Switch}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" AutomationProperties.Name="{l:T Profiles.Delete}">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Profiles.Delete}" /></StackPanel>
+                  </Button>
+                </WrapPanel>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.SwitchNote}" />
+
+                <!-- password -->
+                <Border Classes="card" Padding="14,12">
+                  <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="lock" Size="14" /><TextBlock FontWeight="SemiBold" Text="{l:T Profiles.PasswordHeading}" /></StackPanel>
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.DefaultNoLock}" IsVisible="{Binding SelIsDefault}" />
+                    <StackPanel Spacing="8" IsVisible="{Binding CanLock}">
+                      <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.PasswordIntro}" />
+                      <Grid ColumnDefinitions="*,8,*">
+                        <c:PasswordBox Classes="field" Text="{Binding NewPassword}" PlaceholderText="{l:T Profiles.NewPassword}" AutomationProperties.Name="{l:T Profiles.NewPassword}" />
+                        <c:PasswordBox Grid.Column="2" Classes="field" Text="{Binding NewPasswordAgain}" PlaceholderText="{l:T Privacy.Lock.Again}" AutomationProperties.Name="{l:T Privacy.Lock.Again}" />
+                      </Grid>
+                      <TextBlock Classes="small faint" Text="{Binding MinLengthText}" />
+                      <WrapPanel>
+                        <Button Classes="o soft" Margin="0,0,8,6" Content="{Binding SetPasswordText}" Command="{Binding SetPasswordCommand}" />
+                        <Button Classes="o soft" Margin="0,0,8,6" Content="{l:T Profiles.RemovePassword}" Command="{Binding RemovePasswordCommand}" IsVisible="{Binding SelLocked}" />
+                      </WrapPanel>
+                      <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.Lost}" />
+                      <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.SealSlowNote}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Grid>
+
+            <!-- copy between profiles -->
+            <Border Classes="card" Padding="14,12">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="copy" Size="14" /><TextBlock FontWeight="SemiBold" Text="{l:T Profiles.CopyHeading}" /></StackPanel>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.CopyIntro}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Profiles.NoOthers}" IsVisible="{Binding NoOthers}" />
+                <StackPanel Spacing="8" IsVisible="{Binding HasShareWith}">
+                  <WrapPanel>
+                    <c:SegGroup Classes="segments" Margin="0,0,12,6" AutomationProperties.Name="{l:T Profiles.Direction}">
+                      <StackPanel Orientation="Horizontal">
+                        <c:SegButton Classes="o seg" IsOn="{Binding Pull}" Padding="14,0" Command="{Binding PullFromCommand}" Content="{l:T Profiles.PullFrom}" />
+                        <c:SegButton Classes="o seg" IsOn="{Binding Push}" Padding="14,0" Command="{Binding PushToCommand}" Content="{l:T Profiles.PushTo}" />
+                      </StackPanel>
+                    </c:SegGroup>
+                    <ComboBox MinWidth="220" Margin="0,0,12,6" ItemsSource="{Binding Others}" SelectedItem="{Binding ShareWith}" AutomationProperties.Name="{l:T Profiles.OtherProfile}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="p:ProfileRow"><TextBlock Text="{Binding Title}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </WrapPanel>
+                  <TextBlock Classes="small muted" Text="{l:T Profiles.NothingToCopy}" IsVisible="{Binding !ShareItems.Count}" />
+                  <ItemsControl ItemsSource="{Binding ShareItems}" AutomationProperties.Name="{l:T Profiles.CopyItems}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="p:ShareRow">
+                        <CheckBox IsChecked="{Binding Chosen}" Margin="0,1" AutomationProperties.Name="{Binding Spoken}">
+                          <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding Title}" MaxWidth="420" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                            <TextBlock Classes="small muted" Text="{Binding Detail}" MaxWidth="420" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </CheckBox>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <WrapPanel>
+                    <Button Classes="o soft" Margin="0,0,8,6" Content="{l:T Profiles.ChooseAll}" Command="{Binding ChooseAllCommand}" IsEnabled="{Binding !!ShareItems.Count}" />
+                    <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding CopyCommand}" AutomationProperties.Name="{l:T Profiles.CopyChosen}">
+                      <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="copy" Size="14" /><TextBlock Text="{l:T Profiles.CopyChosen}" /></StackPanel>
+                    </Button>
+                    <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding UndoCopyCommand}" IsEnabled="{Binding CanUndoCopy}" AutomationProperties.Name="{l:T Profiles.UndoCopy}">
+                      <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="undo" Size="14" /><TextBlock Text="{l:T Profiles.UndoCopy}" /></StackPanel>
+                    </Button>
+                    <TextBlock Classes="small muted" VerticalAlignment="Center" Margin="4,0,0,6" Text="{Binding ChosenText}" />
+                  </WrapPanel>
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding ShareText}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

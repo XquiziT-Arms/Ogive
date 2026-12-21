@@ -1,0 +1,225 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.BarrelPlanner"
+             x:Class="Ogive.Features.BarrelPlanner.BarrelView"
+             x:DataType="n:BarrelViewModel">
+  <!-- The barrel length planner -->
+  <UserControl.Styles>
+    <Style Selector="Border.row.load">
+      <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1040" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T BarrelPlan.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T BarrelPlan.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <!-- Undo and Redo take back this sheet's own steps -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Editing.UndoHere}" AutomationProperties.Name="{l:T Editing.UndoHere}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Editing.RedoHere}" AutomationProperties.Name="{l:T Editing.RedoHere}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T BarrelPlan.Close}" AutomationProperties.Name="{l:T BarrelPlan.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <ScrollViewer x:Name="BarrelRegion" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- the powders: up to three, each at its charge -->
+            <StackPanel Spacing="6">
+              <TextBlock Classes="micro" Text="{l:T BarrelPlan.LinesCaps}" />
+              <ItemsControl x:Name="LineList" ItemsSource="{Binding Lines}" AutomationProperties.Name="{l:T BarrelPlan.Lines}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:BarrelLineItem">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="0,0,0,6">
+                      <c:TradeSwatch Ink="{Binding Ink}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding Name}" VerticalAlignment="Center" Margin="8,0,12,0"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Grid.Column="2" Classes="small muted" Text="{l:T BarrelPlan.Charge}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                      <TextBox Grid.Column="3" Width="90" Classes="field" Classes.bad="{Binding Bad}" Text="{Binding ChargeText}" IsReadOnly="{Binding Own}"
+                               IsEnabled="{Binding !$parent[UserControl].((n:BarrelViewModel)DataContext).Running}"
+                               AutomationProperties.Name="{Binding ChargeName}" ToolTip.Tip="{l:T BarrelPlan.ChargeTip}" />
+                      <TextBlock Grid.Column="4" Classes="small muted" Text="{Binding ChargeUnit}" VerticalAlignment="Center" Margin="6,0,10,0" />
+                      <Button Grid.Column="5" Classes="o icon" Width="24" Height="24" Padding="0" Command="{Binding RemoveCommand}"
+                              IsEnabled="{Binding !$parent[UserControl].((n:BarrelViewModel)DataContext).Running}"
+                              ToolTip.Tip="{Binding RemoveName}" AutomationProperties.Name="{Binding RemoveName}">
+                        <c:Icon Kind="close" Size="11" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="Auto,10,*,6,Auto">
+                <Button Classes="o soft" Height="30" Padding="10,0" Command="{Binding AddOwnCommand}" IsEnabled="{Binding CanAddOwn}" AutomationProperties.Name="{l:T BarrelPlan.AddOwn}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="12" /><TextBlock Text="{l:T BarrelPlan.AddOwn}" /></StackPanel>
+                </Button>
+                <TextBox x:Name="TypedBox" Grid.Column="2" Classes="field" Text="{Binding TypedPowder}" PlaceholderText="{l:T BarrelPlan.TypePowder}" IsEnabled="{Binding CanAdd}"
+                         AutomationProperties.Name="{l:T BarrelPlan.TypePowder}" />
+                <Button Grid.Column="4" Classes="o soft" Height="30" Padding="10,0" Command="{Binding AddTypedCommand}" IsEnabled="{Binding CanAdd}" AutomationProperties.Name="{l:T BarrelPlan.AddTyped}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="12" /><TextBlock Text="{l:T BarrelPlan.Add}" /></StackPanel>
+                </Button>
+              </Grid>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T BarrelPlan.ChargeNote}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LineNote}" IsVisible="{Binding HasLineNote}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+
+            <!-- the lengths and the axes -->
+            <StackPanel Spacing="6">
+              <TextBlock Classes="micro" Text="{l:T BarrelPlan.RangeCaps}" />
+              <WrapPanel Orientation="Horizontal">
+                <TextBlock Classes="small muted" Text="{l:T BarrelPlan.From}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                <TextBox Width="90" Classes="field" Margin="0,0,4,6" Text="{Binding FromText}" IsEnabled="{Binding CanType}" AutomationProperties.Name="{l:T BarrelPlan.From}" />
+                <TextBlock Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="0,0,14,6" />
+                <TextBlock Classes="small muted" Text="{l:T BarrelPlan.To}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                <TextBox Width="90" Classes="field" Margin="0,0,4,6" Text="{Binding ToText}" IsEnabled="{Binding CanType}" AutomationProperties.Name="{l:T BarrelPlan.To}" />
+                <TextBlock Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="0,0,14,6" />
+                <TextBlock Classes="small muted" Text="{l:T BarrelPlan.Steps}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                <TextBox Width="60" Classes="field" Margin="0,0,0,6" Text="{Binding StepsText}" IsEnabled="{Binding CanType}" AutomationProperties.Name="{l:T BarrelPlan.Steps}"
+                         ToolTip.Tip="{l:T BarrelPlan.StepsTip}" />
+              </WrapPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T BarrelPlan.RangeHint}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RangeNote}" IsVisible="{Binding HasRangeNote}" AutomationProperties.LiveSetting="Polite" />
+              <WrapPanel Orientation="Horizontal">
+                <TextBlock Classes="small muted" Text="{l:T BarrelPlan.Axis}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                <ComboBox Width="210" Margin="0,0,16,6" ItemsSource="{Binding AxisChoices}" SelectedItem="{Binding AxisPick}" AutomationProperties.Name="{l:T BarrelPlan.Axis}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="n:BarrelAxisChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="small muted" Text="{l:T BarrelPlan.Axis2}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                <ComboBox Width="210" Margin="0,0,0,6" ItemsSource="{Binding Axis2Choices}" SelectedItem="{Binding Axis2Pick}" AutomationProperties.Name="{l:T BarrelPlan.Axis2}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="n:BarrelAxisChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </WrapPanel>
+            </StackPanel>
+
+            <!-- run -->
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="BarrelRunButton" Classes="o primary" Command="{Binding RunPlanCommand}" IsEnabled="{Binding CanRun}" AutomationProperties.Name="{l:T BarrelPlan.Run}">
+                <TextBlock Text="{l:T BarrelPlan.Run}" />
+              </Button>
+              <Button Classes="o" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T BarrelPlan.Cancel}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T BarrelPlan.Cancel}" /></StackPanel>
+              </Button>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding Running}">
+              <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T BarrelPlan.Running}" />
+              <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RunNote}" IsVisible="{Binding HasRunNote}" AutomationProperties.LiveSetting="Polite" />
+
+            <!-- the not-advice line -->
+            <Border Classes="card" Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T BarrelPlan.NotAdvice}" />
+              </Grid>
+            </Border>
+
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T BarrelPlan.NoRunYet}" IsVisible="{Binding !HasResult}" />
+
+            <!-- the chart -->
+            <StackPanel Spacing="10" IsVisible="{Binding HasResult}">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T BarrelPlan.ModelEstimate}" /></Border>
+                <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ResultHeader}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+              </Grid>
+              <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding CountsText}" />
+              <c:TradeoffChart x:Name="Chart" Height="320" Model="{Binding Chart}" AutomationProperties.Name="{Binding ChartName}" />
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T BarrelPlan.ChartHint}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding FootText}" IsVisible="{Binding HasFootText}" />
+              <ItemsControl ItemsSource="{Binding Legend}" AutomationProperties.Name="{l:T BarrelPlan.LegendName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:BarrelLegend">
+                    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,1,0,1">
+                      <c:TradeSwatch Ink="{Binding Ink}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding Name}" Margin="8,0,10,0" MaxWidth="420" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <c:HyphenText Classes="small muted" TextWrapping="Wrap" Text="{Binding AxisKey}" IsVisible="{Binding AxisKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+              <!-- what a shorter barrel costs -->
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T BarrelPlan.LossCaps}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T BarrelPlan.LossIntro}" />
+                  <ItemsControl ItemsSource="{Binding Summaries}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:BarrelSummary">
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                          <c:TradeSwatch Ink="{Binding Ink}" VerticalAlignment="Top" Margin="0,3,0,0" />
+                          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding Text}" Margin="8,0,0,0" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+              <!-- the table, one powder at a time -->
+              <StackPanel Spacing="6">
+                <WrapPanel Orientation="Horizontal">
+                  <TextBlock Classes="micro" Text="{l:T BarrelPlan.TableCaps}" VerticalAlignment="Center" Margin="0,0,12,6" />
+                  <ComboBox MinWidth="240" Margin="0,0,0,6" ItemsSource="{Binding TableChoices}" SelectedItem="{Binding TablePick}" AutomationProperties.Name="{l:T BarrelPlan.TableFor}">
+                    <ComboBox.ItemTemplate><DataTemplate x:DataType="n:BarrelLineItem"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                </WrapPanel>
+                <StackPanel x:Name="BarrelTable">
+                  <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                    <ItemsControl ItemsSource="{Binding Headers}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="10" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <c:HyphenText Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:BarrelRow">
+                        <Border Classes="row" Classes.load="{Binding IsLoad}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4"
+                                AutomationProperties.Name="{Binding Spoken}">
+                          <ItemsControl ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="10" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" Margin="2,0,6,0" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T BarrelPlan.TableNote}" Margin="0,6,0,0" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T BarrelPlan.ModelNote}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

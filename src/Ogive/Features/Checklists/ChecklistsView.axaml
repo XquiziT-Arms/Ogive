@@ -1,0 +1,293 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Checklists"
+             x:Class="Ogive.Features.Checklists.ChecklistsView"
+             x:DataType="n:ChecklistsViewModel">
+  <UserControl.Styles>
+    <!-- a heading line of a list reads as one in its box -->
+    <Style Selector="TextBox.heading-step"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1040" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Checklists.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Checklists.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Checklists.Undo}" AutomationProperties.Name="{l:T Checklists.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Checklists.Redo}" AutomationProperties.Name="{l:T Checklists.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Checklists.Close}" AutomationProperties.Name="{l:T Checklists.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="230,*,Auto">
+          <!-- lists or runs -->
+          <Grid RowDefinitions="Auto,*,Auto" Margin="0,0,20,0">
+            <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,10" AutomationProperties.Name="{l:T Checklists.ShowName}">
+              <StackPanel Orientation="Horizontal">
+                <c:SegButton x:Name="ListsTab" Classes="o seg" IsOn="{Binding ShowLists}" Padding="14,0" Command="{Binding ShowListsTabCommand}" Content="{l:T Checklists.ListsTab}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding ShowRuns}" Padding="14,0" Command="{Binding ShowRunsTabCommand}" Content="{l:T Checklists.RunsTab}" />
+              </StackPanel>
+            </c:SegGroup>
+            <TextBlock Grid.Row="1" Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Checklists.NoLists}" IsVisible="{Binding NoListsShown}" VerticalAlignment="Top" />
+            <TextBlock Grid.Row="1" Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Checklists.NoRuns}" IsVisible="{Binding NoRunsShown}" VerticalAlignment="Top" />
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ListsShown}">
+              <ItemsControl x:Name="ListList" ItemsSource="{Binding Lists}" AutomationProperties.Name="{l:T Checklists.ListsName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:ChecklistRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:ChecklistsViewModel)DataContext).SelectListCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding RunsShown}">
+              <ItemsControl x:Name="RunList" ItemsSource="{Binding Runs}" AutomationProperties.Name="{l:T Checklists.RunsName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:ChecklistRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:ChecklistsViewModel)DataContext).SelectRunCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Grid.Row="2" Margin="0,10,0,0" Spacing="6" IsVisible="{Binding ShowLists}">
+              <Button x:Name="AddButton" Classes="o primary" HorizontalAlignment="Stretch" Command="{Binding NewListCommand}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Checklists.NewList}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Checklists.NewList}" /></StackPanel>
+              </Button>
+              <TextBlock Classes="micro" Margin="0,4,0,0" Text="{l:T Checklists.StartersCaps}" />
+              <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddLoadingStarterCommand}" IsEnabled="{Binding CanEdit}"
+                      ToolTip.Tip="{l:T Checklists.StarterTip}" AutomationProperties.Name="{l:T Checklists.StarterLoading}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="powder" Size="14" /><TextBlock Text="{l:T Checklists.StarterLoading}" TextTrimming="CharacterEllipsis" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddRangeStarterCommand}" IsEnabled="{Binding CanEdit}"
+                      ToolTip.Tip="{l:T Checklists.StarterTip}" AutomationProperties.Name="{l:T Checklists.StarterRange}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="target" Size="14" /><TextBlock Text="{l:T Checklists.StarterRange}" TextTrimming="CharacterEllipsis" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- the chosen list: its name, kind and steps to change -->
+          <!-- The buttons stay under what scrolls, always in view -->
+          <Grid RowDefinitions="*,Auto" Grid.Column="1" IsVisible="{Binding ListShown}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+            <StackPanel Spacing="14" Margin="0,0,10,0">
+              <StackPanel x:Name="ListBoxes" Spacing="12" IsEnabled="{Binding CanEdit}">
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Checklists.NameCaps}" />
+                  <TextBox Classes="field" Text="{Binding Name}" MaxLength="120" AutomationProperties.Name="{l:T Checklists.Name}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="micro" Text="{l:T Checklists.KindCaps}" />
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Checklists.KindName}">
+                    <StackPanel Orientation="Horizontal">
+                      <c:SegButton Classes="o seg" IsOn="{Binding IsLoading}" Padding="14,0" Command="{Binding UseLoadingKindCommand}" Content="{l:T Checklists.KindLoading}" />
+                      <c:SegButton Classes="o seg" IsOn="{Binding IsRange}" Padding="14,0" Command="{Binding UseRangeKindCommand}" Content="{l:T Checklists.KindRange}" />
+                    </StackPanel>
+                  </c:SegGroup>
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="micro" Text="{l:T Checklists.StepsCaps}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding StepCountText}" />
+                  </Grid>
+                  <ItemsControl x:Name="StepList" ItemsSource="{Binding Steps}" AutomationProperties.Name="{l:T Checklists.StepsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:StepRow">
+                        <Grid ColumnDefinitions="22,*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,5">
+                          <c:Icon Kind="check" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" IsVisible="{Binding IsStep}" />
+                          <TextBox Grid.Column="1" Classes="field" Text="{Binding Text}" MaxLength="300"
+                                   Classes.heading-step="{Binding IsHeading}" PlaceholderText="{Binding Spoken}" AutomationProperties.Name="{Binding Spoken}" />
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0">
+                            <Button Classes="o icon" Width="28" Height="28" Padding="0" IsEnabled="{Binding CanUp}"
+                                    Command="{Binding $parent[UserControl].((n:ChecklistsViewModel)DataContext).MoveUpCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T Checklists.MoveUp}" AutomationProperties.Name="{l:T Checklists.MoveUp}">
+                              <c:Icon Kind="up" Size="13" />
+                            </Button>
+                            <Button Classes="o icon" Width="28" Height="28" Padding="0" IsEnabled="{Binding CanDown}"
+                                    Command="{Binding $parent[UserControl].((n:ChecklistsViewModel)DataContext).MoveDownCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T Checklists.MoveDown}" AutomationProperties.Name="{l:T Checklists.MoveDown}">
+                              <c:Icon Kind="down" Size="13" />
+                            </Button>
+                            <Button Classes="o icon" Width="28" Height="28" Padding="0"
+                                    Command="{Binding $parent[UserControl].((n:ChecklistsViewModel)DataContext).RemoveStepCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T Checklists.RemoveStep}" AutomationProperties.Name="{l:T Checklists.RemoveStep}">
+                              <c:Icon Kind="trash" Size="13" />
+                            </Button>
+                          </StackPanel>
+                          <TextBlock Grid.Column="1" Grid.Row="1" Classes="small faint" IsVisible="{Binding IsPowder}" Margin="0,3,0,0" Text="{l:T Checklists.PowderStepNote}" TextWrapping="Wrap" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding AddStepCommand}" AutomationProperties.Name="{l:T Checklists.AddStep}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Checklists.AddStep}" /></StackPanel>
+                    </Button>
+                    <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding AddHeadingCommand}" Content="{l:T Checklists.AddHeading}" ToolTip.Tip="{l:T Checklists.AddHeadingTip}" />
+                    <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding AddPowderCheckCommand}" ToolTip.Tip="{l:T Checklists.AddPowderTip}" AutomationProperties.Name="{l:T Checklists.AddPowder}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="powder" Size="14" /><TextBlock Text="{l:T Checklists.AddPowder}" /></StackPanel>
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </StackPanel>
+
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Checklists.RemindersOnly}" />
+            </StackPanel>
+          </ScrollViewer>
+            <WrapPanel Grid.Row="1" Margin="0,12,0,0" Orientation="Horizontal">
+              <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding StartRunCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Checklists.StartRunTip}" AutomationProperties.Name="{l:T Checklists.StartRun}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="check" Size="14" /><TextBlock Text="{l:T Checklists.StartRun}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteListCommand}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Checklists.DeleteList}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Checklists.DeleteList}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the chosen run: when, which batch, and the steps to tick -->
+          <!-- The buttons stay under what scrolls, always in view -->
+          <Grid RowDefinitions="*,Auto" Grid.Column="1" IsVisible="{Binding RunShown}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+            <StackPanel Spacing="14" Margin="0,0,10,0">
+              <StackPanel Spacing="3">
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding RunTitle}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding DoneText}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+              <StackPanel x:Name="RunBoxes" Spacing="12" IsEnabled="{Binding CanEdit}">
+                <Grid ColumnDefinitions="150,12,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Checklists.DateCaps}" />
+                    <TextBox Classes="field" Text="{Binding RunDate}" PlaceholderText="{Binding DateHint}" MaxLength="40" AutomationProperties.Name="{l:T Checklists.Date}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Checklists.BatchCaps}" />
+                    <TextBox Classes="field" Text="{Binding Batch}" MaxLength="120" PlaceholderText="{l:T Checklists.BatchHint}" AutomationProperties.Name="{l:T Checklists.Batch}" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel Spacing="5">
+                  <c:HyphenText Classes="micro" Text="{l:T Checklists.LoadCaps}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="small" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding RunLoadText}" />
+                    <Button Grid.Column="1" Classes="o soft" Margin="10,0,0,0" Command="{Binding UseOpenLoadCommand}" IsEnabled="{Binding HasLoad}"
+                            ToolTip.Tip="{l:T Checklists.UseOpenLoadTip}" AutomationProperties.Name="{l:T Checklists.UseOpenLoad}" Content="{l:T Checklists.UseOpenLoad}" />
+                  </Grid>
+                </StackPanel>
+                <StackPanel Spacing="5" IsVisible="{Binding HasPowderStep}">
+                  <TextBlock Classes="micro" Text="{l:T Checklists.PowderCaps}" />
+                  <TextBox Classes="field" Text="{Binding Powder}" MaxLength="120" AutomationProperties.Name="{l:T Checklists.Powder}" ToolTip.Tip="{l:T Checklists.PowderTip}" />
+                  <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasPowderNote}">
+                    <c:Icon Kind="info" Size="13" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,6,0" />
+                    <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding PowderNote}" />
+                  </Grid>
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="micro" Text="{l:T Checklists.StepsCaps}" />
+                  <ItemsControl x:Name="RunStepList" ItemsSource="{Binding RunSteps}" AutomationProperties.Name="{l:T Checklists.RunStepsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:RunStepRow">
+                        <Panel>
+                          <TextBlock FontWeight="SemiBold" Margin="0,10,0,4" TextWrapping="Wrap" Text="{Binding Text}" IsVisible="{Binding IsHeading}" />
+                          <StackPanel IsVisible="{Binding IsTickable}" Margin="0,1">
+                            <CheckBox IsChecked="{Binding Done}" MinWidth="0" AutomationProperties.Name="{Binding Text}">
+                              <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
+                            </CheckBox>
+                            <TextBlock Classes="small muted" Margin="30,0,0,4" TextWrapping="Wrap" Text="{Binding PowderText}" IsVisible="{Binding IsPowder}" />
+                          </StackPanel>
+                        </Panel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Checklists.NotesCaps}" />
+                  <TextBox Classes="field" Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxLength="4000" AutomationProperties.Name="{l:T Checklists.Notes}" />
+                </StackPanel>
+              </StackPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Checklists.RemindersOnly}" />
+            </StackPanel>
+          </ScrollViewer>
+            <WrapPanel Grid.Row="1" Margin="0,12,0,0" Orientation="Horizontal">
+              <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteRunCommand}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Checklists.DeleteRun}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Checklists.DeleteRun}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the PDF's pages as they will print, drawn by the PDF's own painter; paper, save and print -->
+          <!-- late merge: it scrolls, for the least window (960 x 540) -->
+          <!-- The buttons stay under what scrolls, always in view -->
+          <Grid RowDefinitions="*,Auto" Grid.Column="2" IsVisible="{Binding HasPreview}" Margin="20,2,0,0">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Width="222" Spacing="8">
+            <TextBlock Classes="micro" Text="{l:T Sturdy.PreviewCaps}" />
+            <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="1" Width="222" Height="{Binding PreviewHeight}" HorizontalAlignment="Left" ClipToBounds="True">
+              <c:BytesImage Data="{Binding PagePicture}" Stretch="Uniform" VerticalAlignment="Top" AutomationProperties.Name="{Binding PageText}" />
+            </Border>
+            <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding CanPage}">
+              <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoBack}"
+                      ToolTip.Tip="{l:T Sturdy.PreviousPage}" AutomationProperties.Name="{l:T Sturdy.PreviousPage}">
+                <c:Icon Kind="back" Size="15" />
+              </Button>
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PageText}" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="2" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoOn}"
+                      ToolTip.Tip="{l:T Sturdy.NextPage}" AutomationProperties.Name="{l:T Sturdy.NextPage}">
+                <c:Icon Kind="chevron" Size="15" />
+              </Button>
+            </Grid>
+            <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.Name="{l:T Card.Paper}">
+              <StackPanel Orientation="Horizontal">
+                <c:SegButton Classes="o seg" IsOn="{Binding IsA4}" Padding="14,0" Command="{Binding UseA4Command}" Content="A4" />
+                <c:SegButton Classes="o seg" IsOn="{Binding IsLetter}" Padding="14,0" Command="{Binding UseLetterCommand}" Content="{l:T Card.Letter}" />
+              </StackPanel>
+            </c:SegGroup>
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Checklists.PrintNote}" />
+          </StackPanel>
+          </ScrollViewer>
+            <WrapPanel Grid.Row="1" Margin="0,12,0,0" Orientation="Horizontal" MaxWidth="222" HorizontalAlignment="Left">
+              <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding SavePdfCommand}" AutomationProperties.Name="{l:T Checklists.SavePdf}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="save" Size="14" /><TextBlock Text="{l:T Checklists.SavePdf}" /></StackPanel>
+              </Button>
+              <Button Classes="o" Margin="0,0,0,6" Command="{Binding PrintCommand}" Content="{l:T Card.PrintButton}" ToolTip.Tip="{l:T Card.PrintHint}" />
+            </WrapPanel>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

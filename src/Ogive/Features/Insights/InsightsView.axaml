@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Insights"
+             x:Class="Ogive.Features.Insights.InsightsView"
+             x:DataType="n:InsightsViewModel">
+  <!-- Patterns across the user's own measured data -->
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="n:InsightCard">
+      <Border Classes="card" Padding="14,12" Margin="0,0,0,8">
+        <StackPanel Spacing="4" AutomationProperties.Name="{Binding Spoken}">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="chip" VerticalAlignment="Center" Margin="0,0,8,0">
+              <TextBlock Classes="small" Text="{Binding Kind}" />
+            </Border>
+            <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </Grid>
+          <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Value}" />
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Interval}" IsVisible="{Binding HasInterval}" />
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+          <TextBlock Classes="small muted" Text="{Binding Backing}" />
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="alert" Size="12" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,6,0" IsVisible="{Binding TooFew}" />
+            <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Classes.faint="{Binding TooFew}" TextWrapping="Wrap" Text="{Binding Verdict}" />
+          </Grid>
+          <TextBlock Classes="micro" Margin="0,4,0,0" Text="{l:T Insights.LoadsCaps}" />
+          <ItemsControl ItemsSource="{Binding Loads}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="n:InsightLoadItem">
+                <Button Classes="o soft" Height="26" Padding="8,0" Margin="0,0,6,6" Command="{Binding OpenCommand}"
+                        ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding OpenName}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="file" Size="11" />
+                    <TextBlock Classes="small" Text="{Binding Name}" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="880" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Insights.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Insights.Intro}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Insights.Close}" AutomationProperties.Name="{l:T Insights.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <ScrollViewer x:Name="InsightsRegion" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- reading -->
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="InsightsRefresh" Classes="o" Command="{Binding RefreshCommand}" IsEnabled="{Binding !Running}" AutomationProperties.Name="{l:T Insights.Refresh}">
+                <TextBlock Text="{l:T Insights.Refresh}" />
+              </Button>
+              <Button x:Name="InsightsCancel" Classes="o" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T Insights.Cancel}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Insights.Cancel}" /></StackPanel>
+              </Button>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding Running}">
+              <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Insights.Running}" />
+              <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding HasNote}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Summary}" IsVisible="{Binding HasResult}" AutomationProperties.LiveSetting="Polite" />
+
+            <!-- the not-advice line -->
+            <Border Classes="card" Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Insights.NotAdvice}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding ThinRule}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- measured against the model -->
+            <StackPanel x:Name="OffsetSection" Spacing="6" IsVisible="{Binding HasResult}">
+              <TextBlock Classes="micro" Text="{l:T Insights.OffsetCaps}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Insights.OffsetIntro}" />
+              <ItemsControl ItemsSource="{Binding Offsets}" AutomationProperties.Name="{l:T Insights.OffsetName}" />
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Insights.OffsetNone}" IsVisible="{Binding !HasOffsets}" />
+            </StackPanel>
+
+            <!-- temperature -->
+            <StackPanel x:Name="TemperatureSection" Spacing="6" IsVisible="{Binding HasResult}">
+              <TextBlock Classes="micro" Text="{l:T Insights.TempCaps}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Insights.TempIntro}" />
+              <ItemsControl ItemsSource="{Binding Temperature}" AutomationProperties.Name="{l:T Insights.TempName}" />
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Insights.TempNone}" IsVisible="{Binding !HasTemperature}" />
+            </StackPanel>
+
+            <!-- barrel wear -->
+            <StackPanel x:Name="WearSection" Spacing="6" IsVisible="{Binding HasResult}">
+              <TextBlock Classes="micro" Text="{l:T Insights.WearCaps}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Insights.WearIntro}" />
+              <ItemsControl ItemsSource="{Binding Wear}" AutomationProperties.Name="{l:T Insights.WearName}" />
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Insights.WearNone}" IsVisible="{Binding !HasWear}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

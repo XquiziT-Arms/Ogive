@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:v="using:Ogive.Features.Canvas"
+             x:Class="Ogive.Features.Screens.SenseTile"
+             x:DataType="v:CanvasViewModel">
+  <!-- The canvas's "what moves the result", each input alone, the same lines as the canvas -->
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <TextBlock Classes="heading" Text="{l:T Sense.WhatMovesTheResult}" TextWrapping="Wrap" Margin="20,16,20,0" />
+    <WrapPanel Grid.Row="1" Margin="20,8,20,0" ItemSpacing="10" LineSpacing="6">
+      <c:SegGroup Classes="segments" AutomationProperties.Name="{l:T Sense.WhichResult}">
+        <StackPanel Orientation="Horizontal">
+          <c:SegButton Classes="o seg" IsOn="{Binding SenseOfPressure}" Command="{Binding SensePressureCommand}" Content="{l:T Canvas.Pressure}" />
+          <c:SegButton Classes="o seg" IsOn="{Binding SenseOfVelocity}" Command="{Binding SenseVelocityCommand}" Content="{l:T Canvas.Velocity}" />
+          <c:SegButton Classes="o seg" IsOn="{Binding SenseOfBarrelTime}" Command="{Binding SenseBarrelTimeCommand}" Content="{l:T Canvas.BarrelTimeBt}" />
+        </StackPanel>
+      </c:SegGroup>
+    </WrapPanel>
+    <WrapPanel Grid.Row="2" Margin="20,8,20,4">
+      <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,18,0">
+        <Border Width="10" Height="5" CornerRadius="2" Background="{DynamicResource Ogive.SenseUp}" VerticalAlignment="Center" />
+        <TextBlock Classes="small muted" Text="{l:T Sense.OnePercentMore}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="7">
+        <Border Width="10" Height="5" CornerRadius="2" Background="{DynamicResource Ogive.SenseDownFill}" BorderBrush="{DynamicResource Ogive.SenseDown}" BorderThickness="1" VerticalAlignment="Center" />
+        <TextBlock Classes="small muted" Text="{l:T Sense.OnePercentLess}" />
+      </StackPanel>
+    </WrapPanel>
+    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Margin="20,4,20,12">
+      <ItemsControl ItemsSource="{Binding SenseLines}" AutomationProperties.Name="{l:T Sense.WhatMovesTheResult}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="v:CanvasViewModel+SenseLine">
+            <Grid ColumnDefinitions="0.9*,*,64" MinHeight="30" AutomationProperties.Name="{Binding Spoken}">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+              <c:SenseBar Grid.Column="1" Up="{Binding Up}" Down="{Binding Down}" Scale="{Binding Scale}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Spoken}" />
+              <TextBlock Grid.Column="2" Text="{Binding Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

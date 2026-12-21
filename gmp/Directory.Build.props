@@ -1,0 +1,16 @@
+<Project>
+  <!-- GMP's engine, database codec and core, compiled here from GMP's own source files (never copied, never changed),
+       so the build writes into Ogive's bin and obj and nothing into GMP's checkout. The three projects mirror GMP's
+       src/Grt.Engine, src/Grt.DbCodec and src/Grt.Core project files; keep them in step when those change. -->
+  <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <GmpSrc>$(GmpRoot)src/$(MSBuildProjectName)/</GmpSrc>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(GmpSrc)**/*.cs" Exclude="$(GmpSrc)bin/**;$(GmpSrc)obj/**" LinkBase="src" />
+  </ItemGroup>
+</Project>

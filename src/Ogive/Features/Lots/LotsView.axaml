@@ -1,0 +1,229 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Lots"
+             x:Class="Ogive.Features.Lots.LotsView"
+             x:DataType="n:LotsViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="980" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Lots.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Lots.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Lots.Undo}" AutomationProperties.Name="{l:T Lots.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Lots.Redo}" AutomationProperties.Name="{l:T Lots.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Lots.Close}" AutomationProperties.Name="{l:T Lots.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="250,*">
+          <!-- the lots -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Lots.Empty}" IsVisible="{Binding NoLots}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasLots}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Lots}" AutomationProperties.Name="{l:T Lots.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:LotRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:LotsViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <Panel Width="22" VerticalAlignment="Center">
+                          <c:Icon Kind="powder" Size="14" IsVisible="{Binding !IsPrimer}" />
+                          <c:Icon Kind="target" Size="14" IsVisible="{Binding IsPrimer}" />
+                        </Panel>
+                        <StackPanel Grid.Column="1" Spacing="1">
+                          <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </Grid>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewPowderLotCommand}" AutomationProperties.Name="{l:T Lots.NewPowderLot}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Lots.NewPowderLot}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding NewPrimerLotCommand}" AutomationProperties.Name="{l:T Lots.NewPrimerLot}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Lots.NewPrimerLot}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the chosen lot -->
+          <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasSelected}" Margin="0,0,-10,0">
+            <StackPanel Spacing="16" Margin="0,0,10,0">
+              <TextBlock Classes="micro" Text="{Binding KindText}" />
+              <StackPanel x:Name="LotBoxes" Spacing="10" IsEnabled="{Binding CanEdit}">
+                <Grid ColumnDefinitions="*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Lots.ProductCaps}" />
+                    <TextBox Classes="field" Text="{Binding Product}" PlaceholderText="{l:T Lots.ProductHint}" AutomationProperties.Name="{l:T Lots.Product}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Lots.NumberCaps}" />
+                    <TextBox Classes="field" Text="{Binding Number}" AutomationProperties.Name="{l:T Lots.Number}" ToolTip.Tip="{l:T Lots.NumberTip}" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,10,*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Lots.BoughtCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding BoughtBad}" Text="{Binding BoughtText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Lots.Bought}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Lots.OpenedCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding OpenedBad}" Text="{Binding OpenedText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Lots.Opened}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Lots.FinishedCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding FinishedBad}" Text="{Binding FinishedText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Lots.Finished}" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{Binding AmountLabel}" />
+                    <TextBox Classes="field" Classes.bad="{Binding AmountBad}" Text="{Binding AmountText}" AutomationProperties.Name="{Binding AmountName}" ToolTip.Tip="{l:T Lots.AmountTip}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Lots.StockCaps}" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding StockChoices}" SelectedItem="{Binding StockPick}" AutomationProperties.Name="{l:T Lots.Stock}" ToolTip.Tip="{l:T Lots.StockTip}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="n:LotChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="small muted" Text="{Binding StockText}" IsVisible="{Binding StockText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Lots.NotesCaps}" />
+                  <TextBox Classes="field" Text="{Binding NotesText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" VerticalContentAlignment="Top" AutomationProperties.Name="{l:T Lots.Notes}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- the open load's strings and their lots -->
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Lots.StringsCaps}" />
+                <TextBlock Classes="small muted" Text="{Binding OpenLoadText}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Strings}" AutomationProperties.Name="{l:T Lots.StringsName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:LotStringRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                        <Grid ColumnDefinitions="Auto,*,8,170,8,170">
+                          <c:Icon Kind="check" Size="13" Margin="0,0,6,0" VerticalAlignment="Center" IsVisible="{Binding Mine}" Foreground="{DynamicResource Ogive.Velocity}" />
+                          <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" />
+                            <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                          </StackPanel>
+                          <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding PowderChoices}" SelectedItem="{Binding PowderPick}" IsEnabled="{Binding CanPick}"
+                                    AutomationProperties.Name="{Binding PowderName}" ToolTip.Tip="{l:T Lots.PowderLot}">
+                            <ComboBox.ItemTemplate><DataTemplate x:DataType="n:LotChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                            <ComboBox.SelectionBoxItemTemplate><DataTemplate x:DataType="n:LotChoice"><TextBlock Text="{Binding Short}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate></ComboBox.SelectionBoxItemTemplate>
+                          </ComboBox>
+                          <ComboBox Grid.Column="5" HorizontalAlignment="Stretch" ItemsSource="{Binding PrimerChoices}" SelectedItem="{Binding PrimerPick}" IsEnabled="{Binding CanPick}"
+                                    AutomationProperties.Name="{Binding PrimerName}" ToolTip.Tip="{l:T Lots.PrimerLot}">
+                            <ComboBox.ItemTemplate><DataTemplate x:DataType="n:LotChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                            <ComboBox.SelectionBoxItemTemplate><DataTemplate x:DataType="n:LotChoice"><TextBlock Text="{Binding Short}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate></ComboBox.SelectionBoxItemTemplate>
+                          </ComboBox>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock FontWeight="SemiBold" Text="{Binding OffsetText}" TextWrapping="Wrap" IsVisible="{Binding OffsetText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+
+              <!-- the new-lot check -->
+              <Border x:Name="CheckSection" Padding="14,12" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="8">
+                <StackPanel Spacing="9">
+                  <TextBlock Classes="micro" Text="{l:T Lots.CheckCaps}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Lots.CheckIntro}" />
+                  <Grid ColumnDefinitions="Auto,8,240,*,Auto">
+                    <TextBlock Classes="small" Text="{l:T Lots.Against}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding AgainstChoices}" SelectedItem="{Binding AgainstPick}" AutomationProperties.Name="{l:T Lots.Against}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="n:LotChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="4" Classes="o primary" Command="{Binding RunCheckCommand}" IsEnabled="{Binding CanCheck}" AutomationProperties.Name="{l:T Lots.RunCheck}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="sliders" Size="14" /><TextBlock Text="{l:T Lots.RunCheck}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <StackPanel Spacing="4" IsVisible="{Binding HasResult}">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding ResultText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Classes="small muted" Text="{Binding ResultDetail}" TextWrapping="Wrap" LineHeight="18" />
+                    <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+                      <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding KeepCheckCommand}" IsEnabled="{Binding CanKeep}" ToolTip.Tip="{l:T Lots.KeepTip}" AutomationProperties.Name="{l:T Lots.Keep}">
+                        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="save" Size="14" /><TextBlock Text="{l:T Lots.Keep}" /></StackPanel>
+                      </Button>
+                      <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding ShowInCalibrationCommand}" ToolTip.Tip="{l:T Lots.CalibrationTip}" AutomationProperties.Name="{l:T Lots.Calibration}">
+                        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="sliders" Size="14" /><TextBlock Text="{l:T Lots.Calibration}" /></StackPanel>
+                      </Button>
+                    </WrapPanel>
+                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <c:Icon Kind="info" Size="13" Margin="0,1,7,0" VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{l:T Lots.NeverChanges}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <!-- the history -->
+              <StackPanel x:Name="HistorySection" Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Lots.HistoryCaps}" />
+                <TextBlock Classes="small muted" Text="{l:T Lots.NoHistory}" IsVisible="{Binding !HasChecks}" TextWrapping="Wrap" />
+                <c:LotHistoryChart Height="190" Model="{Binding History}" IsVisible="{Binding HasHistory}" AutomationProperties.Name="{Binding HistoryName}" />
+                <ItemsControl ItemsSource="{Binding Checks}" IsVisible="{Binding HasChecks}" AutomationProperties.Name="{l:T Lots.HistoryName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:LotCheckRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                        <Grid ColumnDefinitions="110,*,Auto">
+                          <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Detail}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          <Button Grid.Column="2" Classes="o icon" Width="28" Height="28" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:LotsViewModel)DataContext).CanEdit}"
+                                  Command="{Binding $parent[UserControl].((n:LotsViewModel)DataContext).DeleteCheckCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="{l:T Lots.DeleteCheck}" AutomationProperties.Name="{l:T Lots.DeleteCheck}">
+                            <c:Icon Kind="trash" Size="13" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <WrapPanel Orientation="Horizontal">
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Lots.ShowFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Lots.ShowFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteLotCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Lots.DeleteLotTip}" AutomationProperties.Name="{l:T Lots.DeleteLot}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Lots.DeleteLot}" /></StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

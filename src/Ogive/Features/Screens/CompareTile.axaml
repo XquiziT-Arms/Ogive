@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:y="using:Ogive.Features.YourData"
+             x:Class="Ogive.Features.Screens.CompareTile"
+             x:DataType="y:YourDataViewModel">
+  <!-- Your data's compare, as last run there (it changes when a comparison is run again) -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20,16,20,16" Spacing="12">
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Screens.CompareEmpty}" IsVisible="{Binding !HasCompare}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding CompareNote}" IsVisible="{Binding HasCompareNote}" />
+      <StackPanel Spacing="12" IsVisible="{Binding HasCompare}">
+        <Grid ColumnDefinitions="200,*">
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding CompareHeads}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="y:CompareHead">
+                <StackPanel Margin="0,0,8,0" ToolTip.Tip="{Binding Title}">
+                  <StackPanel Orientation="Horizontal" Spacing="6" d:Ui.Tone="{Binding Tone}">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Letter}" />
+                    <TextBlock Classes="small" Text="{Binding Line}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T YourData.Compare.ModelEstimate}" /></Border>
+          <TextBlock Grid.Column="1" Classes="micro" Text="{l:T YourData.Compare.ResultsCaps}" VerticalAlignment="Center" Margin="10,0,0,0" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding CompareResults}" AutomationProperties.Name="{l:T YourData.Compare.Results}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="y:CompareLine">
+              <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,5" AutomationProperties.Name="{Binding Spoken}">
+                <Grid ColumnDefinitions="200,*">
+                  <TextBlock Classes="small" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                  <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:CompareCell">
+                        <TextBlock Classes="stat" FontSize="16" Text="{Binding Text}" Margin="0,0,8,0" TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding HasCurves}">
+          <Border Classes="card" Padding="0">
+            <Grid RowDefinitions="Auto,240">
+              <TextBlock Classes="small muted" Text="{Binding ComparePressureCaption}" Margin="12,8,12,0" />
+              <c:CurveChart Grid.Row="1" Model="{Binding ComparePressure}" Margin="8,8,12,8" AutomationProperties.Name="{Binding ComparePressureCaption}" />
+            </Grid>
+          </Border>
+          <Border Grid.Column="2" Classes="card" Padding="0">
+            <Grid RowDefinitions="Auto,240">
+              <TextBlock Classes="small muted" Text="{Binding CompareVelocityCaption}" Margin="12,8,12,0" />
+              <c:CurveChart Grid.Row="1" Model="{Binding CompareVelocity}" Margin="8,8,12,8" AutomationProperties.Name="{Binding CompareVelocityCaption}" />
+            </Grid>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

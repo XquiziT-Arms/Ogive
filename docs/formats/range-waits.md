@@ -1,0 +1,77 @@
+# range-waits.json
+
+Format version: 1
+
+A side file in Ogive's data folder, first written in round 41. The time between shots and the barrel's temperature, kept per load next to each shot.
+
+It follows the rules every side file shares (see [side-files.md](side-files.md)): UTF-8 JSON, field names in camelCase, a `schema` number, unknown fields kept as they are.
+
+- In the Your data backups: yes.
+- In a load bundle (.ogivebundle): yes, the records of the bundled load.
+- In the open-data export: yes, byte for byte as `data/range-waits.json`, and as CSV tables under `tables/range-waits/`.
+
+## Version history
+
+- Version 1 (round 41): first written.
+  - No field has been added or removed since.
+
+## Fields
+
+Every record may also hold fields a newer Ogive wrote; they are kept as they are. A number left blank is absent or null.
+
+<!-- fields:begin -->
+
+### `RangeWaitsFile` (the file)
+
+| Field | Type |
+|---|---|
+| `loads` | list of `LoadWaits` |
+| `schema` | whole number |
+
+A field not listed here is kept as it is.
+
+### `LoadWaits`
+
+| Field | Type |
+|---|---|
+| `load` | `LoadLink` |
+| `strings` | list of `WaitString` |
+
+A field not listed here is kept as it is.
+
+### `LoadLink`
+
+| Field | Type |
+|---|---|
+| `path` | text |
+| `caliber` | text |
+| `bullet` | text |
+| `powder` | text |
+| `fileName` | text |
+| `fingerprint` | text |
+
+A field not listed here is kept as it is.
+
+### `WaitString`
+
+| Field | Type |
+|---|---|
+| `key` | text |
+| `title` | text |
+| `shots` | list of `WaitShot` |
+
+A field not listed here is kept as it is.
+
+### `WaitShot`
+
+| Field | Type |
+|---|---|
+| `n` | whole number |
+| `at` | date and time (ISO 8601) or null |
+| `waitS` | number or null |
+| `barrelC` | number or null |
+| `velocityMs` | number or null |
+
+A field not listed here is kept as it is.
+
+<!-- fields:end -->

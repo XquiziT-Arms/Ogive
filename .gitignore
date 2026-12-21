@@ -1,0 +1,34 @@
+# Build output
+bin/
+obj/
+dist/
+TestResults/
+__pycache__/
+*.pyc
+
+# Gordon's Reloading Tool's database belongs to its rights holders: never commit it
+*.db
+*.dbempty
+*.db-journal
+/Database/
+grt-db.secret
+*.secret
+.env
+.env.*
+
+# Your own loads
+*.grtload
+*.gmpload
+
+# Signing certificates and private keys
+*.cer
+*.key
+*.pfx
+*.p12
+*.priv
+
+# Editors and the OS
+*.user
+.vs/
+.idea/
+.DS_Store

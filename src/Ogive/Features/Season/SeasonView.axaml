@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Season"
+             x:Class="Ogive.Features.Season.SeasonView"
+             x:DataType="n:SeasonViewModel">
+  <!-- A year or season from the user's own records, printable -->
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="n:SeasonRow">
+      <Border Classes="card" Padding="12,9" Margin="0,0,0,6">
+        <StackPanel Spacing="3" AutomationProperties.Name="{Binding Spoken}">
+          <TextBlock FontWeight="SemiBold" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Line}" IsVisible="{Binding HasLine}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:DataType="n:SeasonSection">
+      <StackPanel Spacing="6" Margin="0,10,0,6">
+        <TextBlock Classes="micro" Text="{Binding Heading}" />
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Intro}" />
+        <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}" AutomationProperties.Name="{Binding Heading}" />
+        <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding Empty}" IsVisible="{Binding IsEmpty}" />
+        <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="19" Text="{Binding LinesText}" IsVisible="{Binding HasLines}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="880" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Season.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Season.Intro}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Season.Close}" AutomationProperties.Name="{l:T Season.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <ScrollViewer x:Name="SeasonRegion" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- the dates -->
+            <WrapPanel Orientation="Horizontal">
+              <StackPanel Spacing="4" Margin="0,0,10,6">
+                <TextBlock Classes="micro" Text="{l:T Season.FromCaps}" />
+                <TextBox x:Name="SeasonFrom" Width="140" Text="{Binding FromText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Season.From}" />
+              </StackPanel>
+              <StackPanel Spacing="4" Margin="0,0,10,6">
+                <TextBlock Classes="micro" Text="{l:T Season.ToCaps}" />
+                <TextBox Width="140" Text="{Binding ToText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Season.To}" />
+              </StackPanel>
+              <Button x:Name="SeasonRefresh" Classes="o primary" VerticalAlignment="Bottom" Margin="0,0,8,6" Command="{Binding RefreshCommand}" IsEnabled="{Binding !Running}"
+                      Content="{l:T Season.Refresh}" AutomationProperties.Name="{l:T Season.Refresh}" />
+              <Button Classes="o" VerticalAlignment="Bottom" Margin="0,0,8,6" Command="{Binding ThisYearCommand}" IsEnabled="{Binding !Running}" Content="{l:T Season.ThisYear}" />
+              <Button Classes="o" VerticalAlignment="Bottom" Margin="0,0,8,6" Command="{Binding LastYearCommand}" IsEnabled="{Binding !Running}" Content="{l:T Season.LastYear}" />
+              <Button x:Name="SeasonCancel" Classes="o" VerticalAlignment="Bottom" Margin="0,0,8,6" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T Season.Cancel}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Season.Cancel}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Warn}" TextWrapping="Wrap" Text="{Binding DateNote}" IsVisible="{Binding HasDateNote}" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel Spacing="6" IsVisible="{Binding Running}">
+              <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Season.Running}" />
+              <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding HasNote}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Summary}" IsVisible="{Binding HasResult}" AutomationProperties.LiveSetting="Polite" />
+
+            <!-- the not-advice line -->
+            <Border Classes="card" Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Season.NotAdvice}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Season.StaysHere}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- print -->
+            <WrapPanel Orientation="Horizontal" IsVisible="{Binding HasResult}">
+              <StackPanel Orientation="Horizontal" Spacing="0" Margin="0,0,12,6">
+                <c:SegButton Classes="o seg" IsOn="{Binding IsA4}" Padding="14,0" Command="{Binding UseA4Command}" Content="A4" AutomationProperties.Name="A4" />
+                <c:SegButton Classes="o seg" IsOn="{Binding IsLetter}" Padding="14,0" Command="{Binding UseLetterCommand}" Content="{l:T Card.Letter}" AutomationProperties.Name="{l:T Card.Letter}" />
+              </StackPanel>
+              <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding SavePdfCommand}" AutomationProperties.Name="{l:T Season.SavePdf}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="save" Size="14" /><TextBlock Text="{l:T Season.SavePdf}" /></StackPanel>
+              </Button>
+              <Button Classes="o" Margin="0,0,8,6" Command="{Binding PrintCommand}" Content="{l:T Card.PrintButton}" ToolTip.Tip="{l:T Card.PrintHint}" />
+            </WrapPanel>
+
+            <!-- the summary -->
+            <ItemsControl x:Name="SeasonSections" ItemsSource="{Binding Sections}" IsVisible="{Binding HasResult}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

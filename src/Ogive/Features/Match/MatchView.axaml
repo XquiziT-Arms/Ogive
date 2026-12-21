@@ -1,0 +1,378 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Match"
+             x:Class="Ogive.Features.Match.MatchView"
+             x:DataType="n:MatchViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="960" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Match.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Match.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Match.Undo}" AutomationProperties.Name="{l:T Match.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Match.Redo}" AutomationProperties.Name="{l:T Match.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Match.Close}" AutomationProperties.Name="{l:T Match.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <!-- matches or ammo lots -->
+        <c:SegGroup Grid.Row="2" Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="{l:T Match.Show}">
+          <StackPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding ShowMatches}" MinWidth="120" Command="{Binding ShowMatchListCommand}" AutomationProperties.Name="{Binding MatchCount}">
+              <TextBlock Text="{Binding MatchCount}" />
+            </c:SegButton>
+            <c:SegButton Classes="o seg" IsOn="{Binding ShowLots}" MinWidth="120" Command="{Binding ShowLotListCommand}" AutomationProperties.Name="{Binding LotCount}">
+              <TextBlock Text="{Binding LotCount}" />
+            </c:SegButton>
+          </StackPanel>
+        </c:SegGroup>
+
+        <!-- ── matches ── -->
+        <Grid Grid.Row="3" ColumnDefinitions="240,*" IsVisible="{Binding ShowMatches}">
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Match.Empty}" IsVisible="{Binding NoMatches}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasMatches}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Matches}" AutomationProperties.Name="{l:T Match.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:MatchRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:MatchViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewMatchCommand}" AutomationProperties.Name="{l:T Match.NewMatch}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Match.NewMatch}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <ScrollViewer x:Name="MatchPane" Grid.Column="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasSelected}" Margin="0,0,-10,0">
+            <StackPanel Spacing="14" Margin="0,0,10,0">
+              <StackPanel Spacing="10" IsEnabled="{Binding CanEdit}">
+                <Grid ColumnDefinitions="150,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Match.DateCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding DateBad}" Text="{Binding DateText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Match.Date}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Match.PlaceCaps}" />
+                    <TextBox Classes="field" Text="{Binding Place}" PlaceholderText="{l:T Match.PlaceHint}" AutomationProperties.Name="{l:T Match.Place}" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,10,*,10,Auto">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Match.DisciplineCaps}" />
+                    <TextBox Classes="field" Text="{Binding Discipline}" PlaceholderText="{l:T Match.DisciplineHint}" AutomationProperties.Name="{l:T Match.Discipline}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Match.RifleCaps}" />
+                    <TextBox Classes="field" Text="{Binding Rifle}" PlaceholderText="{l:T Match.RifleHint}" AutomationProperties.Name="{l:T Match.Rifle}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="5" MinWidth="130">
+                    <TextBlock Classes="micro" Text="{l:T Match.RoundsCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding RoundsBad}" Text="{Binding RoundsText}" AutomationProperties.Name="{l:T Match.Rounds}" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RifleRounds}" IsVisible="{Binding RifleRounds, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding MatchCost}" IsVisible="{Binding MatchCost, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <!-- the ammo lot -->
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="micro" Text="{l:T Match.LotCaps}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LotText}" />
+                  <ItemsControl ItemsSource="{Binding LotChoices}" IsVisible="{Binding HasLotChoices}" AutomationProperties.Name="{l:T Match.Lot}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:MatchChoice">
+                        <c:SegButton Classes="o seg" IsOn="{Binding On}" Margin="0,0,6,6" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                     Command="{Binding $parent[UserControl].((n:MatchViewModel)DataContext).ChooseLotCommand}" CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- the conditions, as typed -->
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="micro" Text="{l:T Match.ConditionsCaps}" VerticalAlignment="Center" />
+                    <!-- The weather logs over the match's date fill the empty boxes -->
+                    <Button Grid.Column="1" Classes="o soft" Margin="12,0,0,0" Command="{Binding FillFromLogsCommand}" IsEnabled="{Binding CanEdit}"
+                            AutomationProperties.Name="{l:T Match.FromLog}" ToolTip.Tip="{l:T Match.FromLogTip}">
+                      <TextBlock Text="{l:T Match.FromLog}" />
+                    </Button>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,10,*,10,*,10,*">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="small muted" Text="{l:T Match.Air}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding AirBad}" Text="{Binding AirText}" AutomationProperties.Name="{l:T Match.Air}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding TemperatureUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="small muted" Text="{l:T Match.Humidity}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding HumidityBad}" Text="{Binding HumidityText}" AutomationProperties.Name="{l:T Match.Humidity}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="%" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <TextBlock Classes="small muted" Text="{l:T Match.Wind}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding WindBad}" Text="{Binding WindText}" AutomationProperties.Name="{l:T Match.Wind}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding WindUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="6" Spacing="5">
+                      <TextBlock Classes="small muted" Text="{l:T Match.From}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding FromBad}" Text="{Binding FromText}" AutomationProperties.Name="{l:T Match.From}" ToolTip.Tip="{l:T Match.FromTip}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="°" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                  <TextBox Classes="field" Text="{Binding ConditionsNote}" PlaceholderText="{l:T Match.ConditionsHint}" AutomationProperties.Name="{l:T Match.ConditionsNote}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Match.ConditionsKept}" />
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Match.ScoreCaps}" />
+                  <TextBox Classes="field" Text="{Binding Score}" PlaceholderText="{l:T Match.ScoreHint}" AutomationProperties.Name="{l:T Match.Score}" />
+                </StackPanel>
+
+                <!-- the stages -->
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Classes="micro" Text="{l:T Match.StagesCaps}" />
+                      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding MissText}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="o soft" Margin="12,0,0,0" Command="{Binding AddStageCommand}" AutomationProperties.Name="{l:T Match.AddStage}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Match.AddStage}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Match.NoStages}" IsVisible="{Binding !HasStages}" />
+                  <ItemsControl ItemsSource="{Binding Stages}" AutomationProperties.Name="{l:T Match.Stages}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:StageRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                          <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="Auto,10,*,10,150,Auto">
+                              <TextBlock Classes="small muted" Text="{Binding Heading}" VerticalAlignment="Center" />
+                              <TextBox Grid.Column="2" Classes="field" Text="{Binding Name}" PlaceholderText="{l:T Match.StageNameHint}" AutomationProperties.Name="{l:T Match.StageName}" />
+                              <TextBox Grid.Column="4" Classes="field" Text="{Binding Score}" PlaceholderText="{l:T Match.StageScoreHint}" AutomationProperties.Name="{l:T Match.StageScore}" />
+                              <Button Grid.Column="5" Classes="o icon" Width="28" Height="28" Padding="0" Margin="8,0,0,0" Command="{Binding RemoveCommand}"
+                                      ToolTip.Tip="{l:T Match.RemoveStage}" AutomationProperties.Name="{l:T Match.RemoveStage}">
+                                <c:Icon Kind="trash" Size="12" />
+                              </Button>
+                            </Grid>
+                            <WrapPanel Orientation="Horizontal">
+                              <TextBlock Classes="small muted" Text="{l:T Match.MissesCaps}" VerticalAlignment="Center" Margin="0,0,10,4" />
+                              <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,14,4">
+                                <Button Classes="o icon" Width="26" Height="26" Padding="0" Command="{Binding WindDownCommand}" IsEnabled="{Binding HasWind}"
+                                        ToolTip.Tip="{l:T Match.MissWindDown}" AutomationProperties.Name="{l:T Match.MissWindDown}"><TextBlock Text="−" /></Button>
+                                <TextBlock Classes="small" Text="{Binding WindText}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
+                                <Button Classes="o icon" Width="26" Height="26" Padding="0" Command="{Binding WindUpCommand}"
+                                        ToolTip.Tip="{l:T Match.MissWindUp}" AutomationProperties.Name="{l:T Match.MissWindUp}"><c:Icon Kind="plus" Size="11" /></Button>
+                              </StackPanel>
+                              <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,14,4">
+                                <Button Classes="o icon" Width="26" Height="26" Padding="0" Command="{Binding MeDownCommand}" IsEnabled="{Binding HasMe}"
+                                        ToolTip.Tip="{l:T Match.MissMeDown}" AutomationProperties.Name="{l:T Match.MissMeDown}"><TextBlock Text="−" /></Button>
+                                <TextBlock Classes="small" Text="{Binding MeText}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
+                                <Button Classes="o icon" Width="26" Height="26" Padding="0" Command="{Binding MeUpCommand}"
+                                        ToolTip.Tip="{l:T Match.MissMeUp}" AutomationProperties.Name="{l:T Match.MissMeUp}"><c:Icon Kind="plus" Size="11" /></Button>
+                              </StackPanel>
+                              <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4">
+                                <Button Classes="o icon" Width="26" Height="26" Padding="0" Command="{Binding AmmoDownCommand}" IsEnabled="{Binding HasAmmo}"
+                                        ToolTip.Tip="{l:T Match.MissAmmoDown}" AutomationProperties.Name="{l:T Match.MissAmmoDown}"><TextBlock Text="−" /></Button>
+                                <TextBlock Classes="small" Text="{Binding AmmoText}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
+                                <Button Classes="o icon" Width="26" Height="26" Padding="0" Command="{Binding AmmoUpCommand}"
+                                        ToolTip.Tip="{l:T Match.MissAmmoUp}" AutomationProperties.Name="{l:T Match.MissAmmoUp}"><c:Icon Kind="plus" Size="11" /></Button>
+                              </StackPanel>
+                            </WrapPanel>
+                            <TextBox Classes="field" Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="{l:T Match.StageNotesHint}" AutomationProperties.Name="{l:T Match.StageNotes}" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Match.NotesCaps}" />
+                  <TextBox Classes="field" Text="{Binding NotesText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" VerticalContentAlignment="Top" AutomationProperties.Name="{l:T Match.Notes}" />
+                </StackPanel>
+              </StackPanel>
+
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Match.PrivateNote}" />
+
+              <WrapPanel Orientation="Horizontal">
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Match.ShowFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Match.ShowFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteMatchCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Match.DeleteMatchTip}" AutomationProperties.Name="{l:T Match.DeleteMatch}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Match.DeleteMatch}" /></StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- ── ammo lots ── -->
+        <Grid Grid.Row="3" ColumnDefinitions="240,*" IsVisible="{Binding ShowLots}">
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Match.LotsEmpty}" IsVisible="{Binding NoLots}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasLots}">
+              <ItemsControl x:Name="LotList" ItemsSource="{Binding Lots}" AutomationProperties.Name="{l:T Match.LotListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:MatchRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:MatchViewModel)DataContext).SelectLotCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddLotButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewLotCommand}" AutomationProperties.Name="{l:T Match.NewLot}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Match.NewLot}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <ScrollViewer x:Name="LotPane" Grid.Column="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasLot}" Margin="0,0,-10,0">
+            <StackPanel Spacing="14" Margin="0,0,10,0">
+              <StackPanel Spacing="10" IsEnabled="{Binding CanEdit}">
+                <Grid ColumnDefinitions="*,10,150,10,Auto">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Match.LotNameCaps}" />
+                    <TextBox Classes="field" Text="{Binding LotName}" PlaceholderText="{l:T Match.LotNameHint}" AutomationProperties.Name="{l:T Match.LotName}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Match.LoadedCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding LotLoadedBad}" Text="{Binding LotLoadedText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Match.Loaded}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="5" MinWidth="130">
+                    <TextBlock Classes="micro" Text="{l:T Match.LotRoundsCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding LotRoundsBad}" Text="{Binding LotRoundsText}" AutomationProperties.Name="{l:T Match.LotRounds}" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Match.NotesCaps}" />
+                  <TextBox Classes="field" Text="{Binding LotNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="40" VerticalContentAlignment="Top" AutomationProperties.Name="{l:T Match.LotNotes}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- the load it was loaded to -->
+              <StackPanel Spacing="8">
+                <c:HyphenText Classes="micro" Text="{l:T Match.LoadCaps}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding LoadText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LoadText}" />
+                    <TextBlock Classes="small muted" Text="{Binding LoadStateText}" TextWrapping="Wrap" IsVisible="{Binding HasLoad}" />
+                  </StackPanel>
+                  <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" IsEnabled="{Binding CanEdit}">
+                    <Button Classes="o soft" Margin="8,0,0,0" IsVisible="{Binding CanFindLoad}" Content="{l:T Match.FindAgain}" ToolTip.Tip="{l:T Match.FindAgainTip}" Command="{Binding FindLoadCommand}" />
+                    <Button Classes="o soft" Margin="8,0,0,0" IsVisible="{Binding CanKeepLoad}" Content="{l:T Match.KeepLink}" ToolTip.Tip="{l:T Match.KeepLinkTip}" Command="{Binding KeepLoadCommand}" />
+                    <Button Classes="o soft" Margin="8,0,0,0" IsVisible="{Binding CanLinkOpenLoad}" Command="{Binding LinkOpenLoadCommand}" ToolTip.Tip="{l:T Match.LinkOpenLoadTip}" AutomationProperties.Name="{l:T Match.LinkOpenLoad}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="cartridge" Size="14" /><TextBlock Text="{l:T Match.LinkOpenLoad}" /></StackPanel>
+                    </Button>
+                    <Button Classes="o icon" Width="28" Height="28" Padding="0" Margin="8,0,0,0" IsVisible="{Binding HasLoad}" Command="{Binding UnlinkLoadCommand}"
+                            ToolTip.Tip="{l:T Match.UnlinkLoad}" AutomationProperties.Name="{l:T Match.UnlinkLoad}">
+                      <c:Icon Kind="close" Size="12" />
+                    </Button>
+                  </WrapPanel>
+                </Grid>
+              </StackPanel>
+
+              <!-- its cases -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Match.BrassCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding BrassText}" />
+                <ItemsControl ItemsSource="{Binding BrassChoices}" IsVisible="{Binding HasBrassChoices}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Match.Brass}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:MatchChoice">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" Margin="0,0,6,6" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                   Command="{Binding $parent[UserControl].((n:MatchViewModel)DataContext).ChooseBrassCommand}" CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- across its matches -->
+              <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="micro" Text="{l:T Match.ResultsCaps}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding ResultMatches}" Margin="0,0,18,4" />
+                    <TextBlock FontWeight="SemiBold" Text="{Binding ResultFired}" Margin="0,0,18,4" />
+                    <TextBlock FontWeight="SemiBold" Text="{Binding ResultLeft}" Margin="0,0,18,4" />
+                  </WrapPanel>
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding ResultMisses}" />
+                  <ItemsControl ItemsSource="{Binding LotMatches}" IsVisible="{Binding HasLotMatches}" AutomationProperties.Name="{l:T Match.LotMatchesName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:MatchLine">
+                        <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4" AutomationProperties.Name="{Binding Text}"
+                                Command="{Binding $parent[UserControl].((n:MatchViewModel)DataContext).OpenMatchCommand}" CommandParameter="{Binding}">
+                          <TextBlock Classes="small" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Match.ResultsNote}" />
+                </StackPanel>
+              </Border>
+
+              <WrapPanel Orientation="Horizontal">
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Match.ShowFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Match.ShowFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteLotCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Match.DeleteLotTip}" AutomationProperties.Name="{l:T Match.DeleteLot}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Match.DeleteLot}" /></StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

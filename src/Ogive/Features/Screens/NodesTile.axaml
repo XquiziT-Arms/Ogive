@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:v="using:Ogive.Features.Canvas"
+             x:Class="Ogive.Features.Screens.NodesTile"
+             x:DataType="v:CanvasViewModel">
+  <!-- The canvas's barrel-time table (bullet lead time and the nodes), the same rows as the canvas -->
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <Grid ColumnDefinitions="Auto,*" Margin="20,16,20,0">
+      <TextBlock Classes="heading" Text="{l:T Canvas.BulletLeadTime}" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T Canvas.From10OfPeakPressure}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" Margin="8,2,0,0" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="20,10,20,0">
+      <TextBlock Classes="stat" Text="{Binding TimingHeadline}" VerticalAlignment="Bottom" />
+      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding TimingDetail}" VerticalAlignment="Bottom" Margin="10,0,0,3" TextWrapping="Wrap" />
+    </Grid>
+    <Grid Grid.Row="2" ColumnDefinitions="78,0.9*,1.15*,1.5*" Margin="22,14,22,4">
+      <TextBlock Classes="micro" Text="{l:T Canvas.NodeCaps}" />
+      <c:HyphenText Grid.Column="1" Classes="micro" Text="{l:T Canvas.TimeMsCaps}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" Margin="6,0,0,0" />
+      <c:HyphenText Grid.Column="2" Classes="micro" Text="{l:T Canvas.ThisLoadCaps}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" Margin="6,0,0,0" />
+      <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Canvas.ToReachItCaps}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" Margin="6,0,0,0" />
+    </Grid>
+    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Margin="12,0,12,10">
+      <ItemsControl ItemsSource="{Binding TimingRows}" AutomationProperties.Name="{l:T Canvas.Nodes}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="v:TimingRowViewModel">
+            <Border Classes="line" Classes.sel="{Binding Nearest}" MinHeight="30" Padding="10,4">
+              <Grid ColumnDefinitions="78,0.9*,1.15*,1.5*" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding Time}" HorizontalAlignment="Right" FontFeatures="tnum" />
+                <TextBlock Grid.Column="2" Text="{Binding Deviation}" Classes="muted" HorizontalAlignment="Right" FontFeatures="tnum" />
+                <Grid Grid.Column="3" ColumnDefinitions="Auto,*" d:Ui.Tone="{Binding Tone}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="{Binding Tip}" Margin="6,0,0,0">
+                  <c:Icon Kind="{Binding Icon}" Size="12" IsVisible="{Binding HasIcon}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Hint}" Classes="small" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Right" />
+                </Grid>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

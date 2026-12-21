@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:v="using:Ogive.Features.Canvas"
+             x:Class="Ogive.Features.Screens.NumbersTile"
+             x:DataType="v:CanvasViewModel">
+  <!-- The canvas's hero numbers, large, for a screen across the room. Laid out at their own width and
+       shrunk as one to a window or wall cell narrower than that, instead of cutting the units off -->
+  <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="18,16,18,16">
+  <Grid ColumnDefinitions="Auto,24,Auto,24,Auto" MinWidth="640">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="Auto,*">
+        <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Canvas.MuzzleVelocityCaps}" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.MuzzleVelocityCaps}" />
+      </Grid>
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,6,0,2">
+        <TextBlock Classes="display" Classes.blank="{Binding !HasResult}" Text="{Binding VelocityText}" />
+        <TextBlock Classes="muted" Text="{Binding VelocityUnit}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,9" />
+      </StackPanel>
+      <TextBlock Grid.Row="2" Classes="small muted" Text="{Binding EnergyText}" TextTrimming="CharacterEllipsis" />
+    </Grid>
+    <Grid Grid.Column="2" ColumnDefinitions="*,Auto">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*">
+          <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Accent}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Canvas.PeakPressureCaps}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.PeakPressureCaps}" />
+        </Grid>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,6,0,2">
+          <TextBlock Classes="display" Classes.blank="{Binding !HasResult}" Text="{Binding PressureText}" />
+          <TextBlock Classes="muted" Text="{Binding PressureUnit}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,9" />
+        </StackPanel>
+        <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="10" LineSpacing="3">
+          <Border Classes="chip" d:Ui.Tone="{Binding LevelTone}" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="{Binding LevelIcon}" Size="13" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding LevelText}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="small muted" Text="{Binding LimitText}" VerticalAlignment="Center" />
+        </WrapPanel>
+      </Grid>
+      <Panel Grid.Column="1" Width="104" Height="104" VerticalAlignment="Center" Margin="10,0,0,0">
+        <c:PressureGauge Ratio="{Binding PressureRatio}" Level="{Binding Level}" Thickness="9" AutomationProperties.Name="{Binding PressureSpoken}" />
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding PercentText}" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" Text="{l:T Canvas.OfLimit}" FontSize="12" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Panel>
+    </Grid>
+    <Grid Grid.Column="4" RowDefinitions="Auto,Auto,Auto,Auto" VerticalAlignment="Center">
+      <TextBlock Classes="micro" Text="{l:T Canvas.CaseFillCaps}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.CaseFillCaps}" />
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" Margin="0,2,0,10">
+        <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding FillText}" />
+        <TextBlock Classes="muted small" Text="%" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+      </StackPanel>
+      <TextBlock Grid.Row="2" Classes="micro" Text="{l:T Canvas.BurntCaps}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.BurntCaps}" />
+      <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="4" Margin="0,2,0,0">
+        <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding BurntText}" />
+        <TextBlock Classes="muted small" Text="%" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+  </Viewbox>
+</UserControl>

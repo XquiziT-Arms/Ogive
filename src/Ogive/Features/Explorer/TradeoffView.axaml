@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Explorer"
+             x:Class="Ogive.Features.Explorer.TradeoffView"
+             x:DataType="n:TradeoffViewModel">
+  <!-- The Explorer sheet's Trade-off region -->
+  <StackPanel Spacing="12">
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Explorer.Trade.Intro}" />
+
+    <!-- the lines: up to six powders -->
+    <StackPanel Spacing="6">
+      <TextBlock Classes="micro" Text="{l:T Explorer.Trade.LinesCaps}" />
+      <ItemsControl x:Name="LineList" ItemsSource="{Binding Lines}" AutomationProperties.Name="{l:T Explorer.Trade.Lines}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="n:TradeLineItem">
+            <Border Classes="chip" Margin="0,0,8,6" Padding="8,2,2,2">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:TradeSwatch Ink="{Binding Ink}" VerticalAlignment="Center" />
+                <TextBlock Classes="small" Text="{Binding Name}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                <Button Classes="o icon" Width="24" Height="24" Padding="0" Command="{Binding RemoveCommand}"
+                        IsEnabled="{Binding !$parent[UserControl].((n:TradeoffViewModel)DataContext).Running}"
+                        ToolTip.Tip="{Binding RemoveName}" AutomationProperties.Name="{Binding RemoveName}">
+                  <c:Icon Kind="close" Size="11" />
+                </Button>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid ColumnDefinitions="Auto,10,240,6,Auto,10,*,6,Auto">
+        <Button Classes="o soft" Height="30" Padding="10,0" Command="{Binding AddOwnCommand}" IsEnabled="{Binding CanAddOwn}" AutomationProperties.Name="{l:T Explorer.Trade.AddOwn}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="12" /><TextBlock Text="{l:T Explorer.Trade.AddOwn}" /></StackPanel>
+        </Button>
+        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding FinderPicks}" SelectedItem="{Binding FinderPick}" IsEnabled="{Binding HasFinderPicks}"
+                  PlaceholderText="{l:T Explorer.Trade.FromFinderEmpty}" AutomationProperties.Name="{l:T Explorer.Trade.FromFinder}" ToolTip.Tip="{l:T Explorer.Trade.FromFinderTip}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="n:TradeFinderPick"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Grid.Column="4" Classes="o soft" Height="30" Padding="10,0" Command="{Binding AddFromFinderCommand}" IsEnabled="{Binding CanAdd}" AutomationProperties.Name="{l:T Explorer.Trade.AddFromFinder}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="12" /><TextBlock Text="{l:T Explorer.Trade.Add}" /></StackPanel>
+        </Button>
+        <TextBox x:Name="TypedBox" Grid.Column="6" Classes="field" Text="{Binding TypedPowder}" PlaceholderText="{l:T Explorer.Trade.TypePowder}" IsEnabled="{Binding CanAdd}"
+                 AutomationProperties.Name="{l:T Explorer.Trade.TypePowder}" />
+        <Button Grid.Column="8" Classes="o soft" Height="30" Padding="10,0" Command="{Binding AddTypedCommand}" IsEnabled="{Binding CanAdd}" AutomationProperties.Name="{l:T Explorer.Trade.AddTyped}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="12" /><TextBlock Text="{l:T Explorer.Trade.Add}" /></StackPanel>
+        </Button>
+      </Grid>
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LineNote}" IsVisible="{Binding HasLineNote}" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+
+    <!-- the charges and the axes -->
+    <StackPanel Spacing="6">
+      <TextBlock Classes="micro" Text="{l:T Explorer.Trade.RangeCaps}" />
+      <WrapPanel Orientation="Horizontal">
+        <CheckBox Margin="0,0,16,6" IsChecked="{Binding UseLadder}" IsEnabled="{Binding HasLadder}" Content="{l:T Explorer.Trade.UseLadder}"
+                  ToolTip.Tip="{l:T Explorer.Trade.UseLadderTip}" AutomationProperties.Name="{l:T Explorer.Trade.UseLadder}" />
+        <TextBlock Margin="0,0,16,6" Classes="small faint" VerticalAlignment="Center" Text="{Binding LadderText}" TextWrapping="Wrap" />
+      </WrapPanel>
+      <WrapPanel x:Name="RangeBox" Orientation="Horizontal" IsVisible="{Binding !UseLadder}">
+        <TextBlock Classes="small muted" Text="{l:T Explorer.Trade.From}" VerticalAlignment="Center" Margin="0,0,6,6" />
+        <TextBox Width="90" Classes="field" Margin="0,0,4,6" Text="{Binding FromText}" IsEnabled="{Binding CanType}" AutomationProperties.Name="{l:T Explorer.Trade.From}" />
+        <TextBlock Classes="small muted" Text="{Binding ChargeUnit}" VerticalAlignment="Center" Margin="0,0,14,6" />
+        <TextBlock Classes="small muted" Text="{l:T Explorer.Trade.To}" VerticalAlignment="Center" Margin="0,0,6,6" />
+        <TextBox Width="90" Classes="field" Margin="0,0,4,6" Text="{Binding ToText}" IsEnabled="{Binding CanType}" AutomationProperties.Name="{l:T Explorer.Trade.To}" />
+        <TextBlock Classes="small muted" Text="{Binding ChargeUnit}" VerticalAlignment="Center" Margin="0,0,14,6" />
+        <TextBlock Classes="small muted" Text="{l:T Explorer.Trade.Steps}" VerticalAlignment="Center" Margin="0,0,6,6" />
+        <TextBox Width="60" Classes="field" Margin="0,0,0,6" Text="{Binding StepsText}" IsEnabled="{Binding CanType}" AutomationProperties.Name="{l:T Explorer.Trade.Steps}"
+                 ToolTip.Tip="{l:T Explorer.Trade.StepsTip}" />
+      </WrapPanel>
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RangeNote}" IsVisible="{Binding HasRangeNote}" AutomationProperties.LiveSetting="Polite" />
+      <WrapPanel Orientation="Horizontal">
+        <TextBlock Classes="small muted" Text="{l:T Explorer.Trade.Axis}" VerticalAlignment="Center" Margin="0,0,6,6" />
+        <ComboBox Width="170" Margin="0,0,16,6" ItemsSource="{Binding AxisChoices}" SelectedItem="{Binding AxisPick}" AutomationProperties.Name="{l:T Explorer.Trade.Axis}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="n:TradeAxisChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Classes="small muted" Text="{l:T Explorer.Trade.Axis2}" VerticalAlignment="Center" Margin="0,0,6,6" />
+        <ComboBox Width="170" Margin="0,0,0,6" ItemsSource="{Binding Axis2Choices}" SelectedItem="{Binding Axis2Pick}" AutomationProperties.Name="{l:T Explorer.Trade.Axis2}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="n:TradeAxisChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </WrapPanel>
+    </StackPanel>
+
+    <!-- run -->
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button x:Name="TradeRunButton" Classes="o primary" Command="{Binding RunTradeoffCommand}" IsEnabled="{Binding CanRun}" AutomationProperties.Name="{l:T Explorer.Trade.Run}">
+        <TextBlock Text="{l:T Explorer.Trade.Run}" />
+      </Button>
+      <Button Classes="o" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T Explorer.Cancel}">
+        <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Explorer.Cancel}" /></StackPanel>
+      </Button>
+    </StackPanel>
+    <StackPanel Spacing="6" IsVisible="{Binding Running}">
+      <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Explorer.Trade.Running}" />
+      <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RunNote}" IsVisible="{Binding HasRunNote}" AutomationProperties.LiveSetting="Polite" />
+
+    <!-- the not-a-load line -->
+    <Border Classes="card" Padding="14,10">
+      <Grid ColumnDefinitions="Auto,*">
+        <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+        <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T Explorer.Trade.NotALoad}" />
+      </Grid>
+    </Border>
+
+    <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Explorer.Trade.NoRunYet}" IsVisible="{Binding !HasResult}" />
+
+    <!-- the chart -->
+    <StackPanel Spacing="10" IsVisible="{Binding HasResult}">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T Explorer.ModelEstimate}" /></Border>
+        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ResultHeader}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+      </Grid>
+      <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding CountsText}" />
+      <c:TradeoffChart x:Name="Chart" Height="340" Model="{Binding Chart}" AutomationProperties.Name="{Binding ChartName}" />
+      <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Explorer.Trade.ChartHint}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding FootText}" IsVisible="{Binding FootText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <ItemsControl ItemsSource="{Binding Legend}" AutomationProperties.Name="{l:T Explorer.Trade.LegendName}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="n:TradeLegend">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,1,16,1">
+              <c:TradeSwatch Ink="{Binding Ink}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding Name}" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+              <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" MaxWidth="220" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <c:HyphenText Classes="small muted" TextWrapping="Wrap" Text="{Binding AxisKey}" IsVisible="{Binding AxisKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding CeilingText}" />
+
+      <!-- paper, print and away -->
+      <WrapPanel Orientation="Horizontal">
+        <c:SegGroup Classes="segments" Margin="0,0,14,6" VerticalAlignment="Center" AutomationProperties.Name="{l:T Card.Paper}">
+          <StackPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding IsA4}" Padding="14,0" Command="{Binding UseA4Command}" Content="A4" />
+            <c:SegButton Classes="o seg" IsOn="{Binding IsLetter}" Padding="14,0" Command="{Binding UseLetterCommand}" Content="{l:T Card.Letter}" />
+          </StackPanel>
+        </c:SegGroup>
+        <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding SavePdfCommand}" AutomationProperties.Name="{l:T Explorer.Trade.SavePdf}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="save" Size="14" /><TextBlock Text="{l:T Explorer.Trade.SavePdf}" /></StackPanel>
+        </Button>
+        <Button Classes="o" Margin="0,0,8,6" Command="{Binding PrintCommand}" Content="{l:T Card.PrintButton}" ToolTip.Tip="{l:T Card.PrintHint}" />
+        <Button Classes="o" Margin="0,0,0,6" Command="{Binding ExportCsvCommand}" AutomationProperties.Name="{l:T Explorer.ExportCsv}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="export" Size="14" /><TextBlock Text="{l:T Explorer.ExportCsv}" /></StackPanel>
+        </Button>
+      </WrapPanel>
+    </StackPanel>
+    <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Explorer.Trade.NotAdvice}" />
+  </StackPanel>
+</UserControl>

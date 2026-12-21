@@ -1,0 +1,265 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:d="using:Ogive.Design"
+             xmlns:s="using:Ogive.Features.Shell"
+             xmlns:v="using:Ogive.Features.Measure"
+             x:Class="Ogive.Features.Measure.MeasureView"
+             x:DataType="s:ShellViewModel">
+  <Panel DataContext="{Binding Measure}" x:DataType="v:MeasureViewModel">
+
+    <!-- no sheet yet: one way in -->
+    <StackPanel x:Name="MeasureStart" IsVisible="{Binding !HasSheets}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="460">
+      <c:Icon Kind="target" Size="28" Foreground="{DynamicResource Ogive.TextFaint}" HorizontalAlignment="Center" />
+      <TextBlock Classes="title" Text="{l:T Measure.NoMeasuredShotsYet}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock Classes="muted" Text="{l:T Measure.TypeOrPasteYourChrono}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+      <Button Classes="o primary" HorizontalAlignment="Center" Margin="0,8,0,0" IsEnabled="{Binding HasLoad}" Command="{Binding NewSheetCommand}" AutomationProperties.Name="{l:T Measure.AddMeasurementResults}">
+        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Measure.AddMeasurementResults}" /></StackPanel>
+      </Button>
+      <Button Classes="o soft" HorizontalAlignment="Center" IsEnabled="{Binding HasLoad}" Command="{Binding ImportCommand}" ToolTip.Tip="{l:T Import.ActionDetail}" AutomationProperties.Name="{l:T Import.Action}">
+        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Import.Button}" /></StackPanel>
+      </Button>
+    </StackPanel>
+
+    <Grid ColumnDefinitions="*,400" Margin="20,20,20,14" IsVisible="{Binding HasSheets}">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- the load's measurement tabs -->
+        <Grid x:Name="MeasureTabs" ColumnDefinitions="*,Auto">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:SegGroup Classes="segments" AutomationProperties.Name="{l:T Measure.MeasurementSheets}">
+                <ItemsControl ItemsSource="{Binding Sheets}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:SheetTab">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" Content="{Binding Title}" Command="{Binding PickCommand}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </c:SegGroup>
+              <Button Classes="o icon" Command="{Binding NewSheetCommand}" ToolTip.Tip="{l:T Measure.AddMeasurementResults}" AutomationProperties.Name="{l:T Measure.AddMeasurementResults}" VerticalAlignment="Center">
+                <c:Icon Kind="plus" Size="15" />
+              </Button>
+              <Button Classes="o soft" Command="{Binding ImportCommand}" ToolTip.Tip="{l:T Import.ActionDetail}" AutomationProperties.Name="{l:T Import.Action}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Import.Button}" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+            <Button Classes="o soft" Command="{Binding OpenCalibrationCommand}" ToolTip.Tip="{l:T Calib.FitThePowderToYour}" AutomationProperties.Name="{l:T Calib.PowderCalibration}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="powder" Size="14" /><TextBlock Text="{l:T Calib.PowderCalibration}" /></StackPanel>
+            </Button>
+            <Button Classes="o soft" Command="{Binding OpenAutoFitCommand}" ToolTip.Tip="{l:T AutoFit.FitFromTheOriginalPowder}" AutomationProperties.Name="{l:T AutoFit.ObtAutoFit}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="target" Size="14" /><TextBlock Text="{l:T AutoFit.ObtAutoFit}" /></StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the sheet's charges -->
+        <Border Grid.Row="1" Classes="card" Margin="0,14,0,0" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="20,14,14,4">
+              <WrapPanel Orientation="Horizontal" ItemSpacing="8" VerticalAlignment="Center">
+                <TextBlock Classes="heading" Text="{Binding SheetTitle}" />
+                <TextBlock Classes="small muted" Text="{Binding CountText}" VerticalAlignment="Center" Margin="0,2,0,0" />
+              </WrapPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <CheckBox IsChecked="{Binding ShowOnCard}" Content="{l:T Group.ShowOnCard}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Button Classes="o soft" Command="{Binding AddChargeCommand}" AutomationProperties.Name="{l:T Measure.AddCharge}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Measure.AddCharge}" /></StackPanel>
+                </Button>
+                <Button Classes="o icon" Command="{Binding RemoveSheetCommand}" ToolTip.Tip="{l:T Measure.RemoveThisSheet}" AutomationProperties.Name="{l:T Measure.RemoveThisSheet}">
+                  <c:Icon Kind="close" Size="14" />
+                </Button>
+              </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="1.4*,*,0.6*,*,0.8*,0.8*,*" Margin="20,8,22,6">
+              <TextBlock Classes="micro" Text="{l:T Measure.Name}" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="1" Classes="micro" Text="{Binding ChargeHeader}" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ChargeHeader}" />
+              <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Measure.Shots}" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="3" Classes="micro" Text="{Binding AvgHeader}" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding AvgHeader}" />
+              <TextBlock Grid.Column="4" Classes="micro" Text="{l:T Measure.SdCaps}" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{l:T Measure.StandardDeviation}" />
+              <TextBlock Grid.Column="5" Classes="micro" Text="{l:T Measure.EsCaps}" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{l:T Measure.ExtremeSpread}" />
+              <TextBlock Grid.Column="6" Classes="micro" Text="{Binding PressureHeader}" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PressureHeader}" />
+            </Grid>
+            <ListBox Grid.Row="2" Classes="plain" ItemsSource="{Binding Charges}" SelectedIndex="{Binding Selected}" MaxHeight="232" Margin="8,0,8,10"
+                     AutomationProperties.Name="{Binding SheetTitle}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="v:ChargeRow">
+                  <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}" Height="30" Padding="12,0,14,0">
+                    <Grid ColumnDefinitions="1.4*,*,0.6*,*,0.8*,0.8*,*">
+                      <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding Charge}" HorizontalAlignment="Right" VerticalAlignment="Center" Classes.tone-warn="{Binding NoMass}" />
+                      <TextBlock Grid.Column="2" Text="{Binding Shots}" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Text="{Binding Avg}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="4" Text="{Binding Sd}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="5" Text="{Binding Es}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="6" Text="{Binding Pressure}" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+
+        <!-- Chrono vs Sim, or Spread and trend -->
+        <Border Grid.Row="2" Classes="card" Margin="0,16,0,0" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="20,14,20,0">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:SegGroup x:Name="MeasureViews" Classes="segments" AutomationProperties.Name="{l:T Measure.Stats.Views}">
+                  <StackPanel Orientation="Horizontal">
+                    <c:SegButton Classes="o seg" IsOn="{Binding !ShowStats}" Command="{Binding ShowChronoViewCommand}" Content="{l:T ChronoSim.ChronoVsSim}" />
+                    <c:SegButton Classes="o seg" IsOn="{Binding ShowStats}" Command="{Binding ShowStatsViewCommand}" Content="{l:T Measure.Stats.Tab}" ToolTip.Tip="{l:T Measure.Stats.Method}" />
+                  </StackPanel>
+                </c:SegGroup>
+                <TextBlock Classes="small muted" Text="{l:T ChronoSim.Running}" IsVisible="{Binding ChronoBusy}" VerticalAlignment="Center" Margin="0,2,0,0" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" IsVisible="{Binding ShowStats}" VerticalAlignment="Center">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{Binding Stats.SeLegend}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                <StackPanel.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasChrono" /><Binding Path="!ShowStats" /></MultiBinding></StackPanel.IsVisible>
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{Binding SimLegend}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Border Width="8" Height="8" BorderBrush="{DynamicResource Ogive.Text}" BorderThickness="1.5" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{Binding MeasuredLegend}" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+            <StackPanel Grid.Row="1" Margin="20,4,20,0" Spacing="2" IsVisible="{Binding !ShowStats}">
+              <TextBlock Classes="small" Text="{Binding ChronoSummary}" TextWrapping="Wrap" />
+              <TextBlock Classes="small muted" Text="{Binding ChronoBest}" TextWrapping="Wrap" IsVisible="{Binding ChronoBest, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+            <Grid Grid.Row="2" ColumnDefinitions="*,320" Margin="8,8,14,10">
+              <Grid.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasChrono" /><Binding Path="!ShowStats" /></MultiBinding></Grid.IsVisible>
+              <c:LadderChart x:Name="Chart" Model="{Binding ChronoChart}" AutomationProperties.Name="{l:T ChronoSim.ChronoVsSim}" />
+              <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="8,4,0,0">
+                <Grid ColumnDefinitions="*,*,*,*" Margin="10,0,10,6">
+                  <c:HyphenText Classes="micro" Text="{l:T Measure.ChargeCaps}" VerticalAlignment="Bottom" TextWrapping="Wrap" />
+                  <c:HyphenText Grid.Column="1" Classes="micro" Text="{l:T ChronoSim.MeasuredCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" TextWrapping="Wrap" ToolTip.Tip="{l:T ChronoSim.MeasuredCaps}" />
+                  <TextBlock Grid.Column="2" Classes="micro" Text="{l:T ChronoSim.SimCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" TextWrapping="Wrap" ToolTip.Tip="{l:T ChronoSim.SimCaps}" />
+                  <c:HyphenText Grid.Column="3" Classes="micro" Text="{l:T ChronoSim.DiffCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" TextWrapping="Wrap" ToolTip.Tip="{l:T ChronoSim.DiffCaps}" />
+                </Grid>
+                <ScrollViewer Grid.Row="1">
+                  <ItemsControl ItemsSource="{Binding ChronoRows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="v:ChronoRow">
+                        <Grid ColumnDefinitions="*,*,*,*" Height="26" Margin="10,0,10,0">
+                          <TextBlock Text="{Binding Charge}" Classes="small" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding Measured}" Classes="small" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="2" Text="{Binding Sim}" Classes="small" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="3" Text="{Binding Diff}" Classes="small" d:Ui.Tone="{Binding Tone}" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Grid>
+            </Grid>
+            <Panel Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding ShowStats}">
+              <v:MeasureStatsView DataContext="{Binding Stats}" />
+            </Panel>
+          </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="7" Margin="4,12,0,0">
+          <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" />
+          <TextBlock Classes="small faint" VerticalAlignment="Center" Text="{l:T BurnRate.ASimulationNotLoadData}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+
+      <!-- the chosen charge and its shots -->
+      <Border Grid.Column="1" Classes="card" Margin="16,0,0,26" ClipToBounds="True">
+        <Panel>
+          <TextBlock Classes="muted" Text="{l:T Measure.PickACharge}" IsVisible="{Binding !HasCharge}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="24" />
+          <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding HasCharge}">
+            <StackPanel Margin="20,16,20,10" Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <c:HyphenText Classes="micro" Text="{l:T Measure.ChargeCaps}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="o soft" Padding="8,3" Command="{Binding DeleteChargeCommand}" Content="{l:T Measure.DeleteCharge}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,10,130">
+                <TextBox Classes="field" Text="{Binding ChargeName, UpdateSourceTrigger=LostFocus}" PlaceholderText="{l:T Measure.Name}" AutomationProperties.Name="{l:T Measure.Name}" AutomationProperties.HelpText="{Binding ChargeNameTip}" ToolTip.Tip="{Binding ChargeNameTip, Converter={x:Static c:TipConverter.Instance}}" />
+                <Grid Grid.Column="2" ColumnDefinitions="*,Auto">
+                  <TextBox Classes="field num" Classes.bad="{Binding MassBad}" Text="{Binding ChargeMass, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{Binding ChargeHeader}" />
+                  <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ChargeUnitLabel}" VerticalAlignment="Center" Margin="7,0,0,0" />
+                </Grid>
+              </Grid>
+              <Grid ColumnDefinitions="*,*,*,*" Margin="0,6,0,0">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="micro" Text="{l:T Measure.AvgCaps}" />
+                  <TextBlock Classes="heading" Text="{Binding AvgText}" />
+                  <TextBlock Classes="small faint" Text="{Binding VelocityUnitLabel}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="2" ToolTip.Tip="{l:T Measure.StandardDeviation}">
+                  <TextBlock Classes="micro" Text="{l:T Measure.SdCaps}" />
+                  <TextBlock Classes="heading" Text="{Binding SdText}" />
+                  <TextBlock Classes="small faint" Text="{Binding VelocityUnitLabel}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2" ToolTip.Tip="{l:T Measure.ExtremeSpread}">
+                  <TextBlock Classes="micro" Text="{l:T Measure.EsCaps}" />
+                  <TextBlock Classes="heading" Text="{Binding EsText}" />
+                  <TextBlock Classes="small faint" Text="{Binding VelocityUnitLabel}" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Spacing="2" IsVisible="{Binding HasPressure}">
+                  <TextBlock Classes="micro" Text="{l:T Measure.PressureCaps}" />
+                  <TextBlock Classes="heading" Text="{Binding PressureText}" />
+                  <TextBlock Classes="small faint" Text="{Binding PressureUnitLabel}" />
+                </StackPanel>
+              </Grid>
+              <!-- how sure: the SD's 90 % interval and the plain warning under 5 shots -->
+              <TextBlock x:Name="SdRange" Classes="small muted" Text="{Binding SdRangeText}" TextWrapping="Wrap" ToolTip.Tip="{l:T Measure.Stats.Method}"
+                         IsVisible="{Binding SdRangeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock x:Name="FewShots" Classes="small tone-warn" Text="{Binding FewText}" TextWrapping="Wrap"
+                         IsVisible="{Binding FewText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+            <Border Grid.Row="1" Classes="rule" />
+            <Grid Grid.Row="2" ColumnDefinitions="30,*,*,64" Margin="20,10,20,4">
+              <TextBlock Classes="micro" Text="#" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="1" Classes="micro" Text="{Binding VelocityUnitLabel}" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="2" Classes="micro" Text="{Binding PressureUnitLabel}" VerticalAlignment="Bottom" Margin="8,0,0,0" />
+            </Grid>
+            <ScrollViewer Grid.Row="3" Margin="0,0,0,4">
+              <ItemsControl ItemsSource="{Binding Shots}" Margin="12,0,12,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:ShotRow">
+                    <Grid ColumnDefinitions="30,*,*,64" Height="34" Margin="8,0,8,0" Opacity="{Binding Fade}">
+                      <TextBlock Text="{Binding Number}" Classes="small muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Classes="rowtext" Text="{Binding Velocity, UpdateSourceTrigger=LostFocus}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Number}" />
+                      <TextBox Grid.Column="2" Classes="rowtext" Text="{Binding Pressure, UpdateSourceTrigger=LostFocus}" VerticalAlignment="Center" Margin="8,0,0,0" AutomationProperties.Name="{Binding Number}" />
+                      <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2">
+                        <Button Classes="o icon" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding ToggleTip}" AutomationProperties.Name="{Binding ToggleTip}">
+                          <c:Icon Kind="check" Size="13" Classes.tone-faint="{Binding Excluded}" />
+                        </Button>
+                        <Button Classes="o icon" Command="{Binding DeleteCommand}" ToolTip.Tip="{l:T Measure.DeleteShot}" AutomationProperties.Name="{l:T Measure.DeleteShot}">
+                          <c:Icon Kind="close" Size="13" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Border Grid.Row="4" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,1,0,0" Padding="16,12">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Measure.AddShotsCaps}" />
+                <TextBlock Classes="small muted" Text="{l:T Measure.LabRadarNoNewShots}" IsVisible="{Binding !CanAddShots}" TextWrapping="Wrap" />
+                <TextBox x:Name="Paste" IsEnabled="{Binding CanAddShots}" Classes="field" Text="{Binding PasteText}" AcceptsReturn="True" TextWrapping="Wrap" Height="64"
+                         PlaceholderText="{Binding PasteWatermark}" AutomationProperties.Name="{l:T Measure.AddShotsCaps}" />
+                <TextBlock Classes="small tone-warn" Text="{Binding PasteHint}" IsVisible="{Binding HasPasteHint}" TextWrapping="Wrap" />
+                <Button Classes="o primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding AddShotsCommand}" IsEnabled="{Binding CanAddShots}" Content="{l:T Measure.AddShots}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Panel>
+      </Border>
+    </Grid>
+  </Panel>
+</UserControl>

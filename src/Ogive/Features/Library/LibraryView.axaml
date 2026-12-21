@@ -1,0 +1,799 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:d="using:Ogive.Design"
+             xmlns:s="using:Ogive.Features.Shell"
+             xmlns:v="using:Ogive.Features.Library"
+             x:Class="Ogive.Features.Library.LibraryView"
+             x:DataType="s:ShellViewModel">
+  <UserControl.Resources>
+    <!-- A section's header: chevron, name, count and one faint line of what is inside; one button -->
+    <DataTemplate x:Key="LibrarySectionHeader" x:DataType="v:LibrarySection">
+      <c:SectionButton Classes="o secthead" IsOpen="{Binding IsOpen}" Command="{Binding ToggleCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                       AutomationProperties.Name="{Binding Name}">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,10">
+          <c:Icon Classes="sectionchevron" Classes.open="{Binding IsOpen}" Kind="chevron" Size="14" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+            <TextBlock Classes="small faint" Text="{Binding Inside}" TextWrapping="Wrap" />
+          </StackPanel>
+          <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding CountText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+      </c:SectionButton>
+    </DataTemplate>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel MaxWidth="1280" Margin="40,40,40,40" Spacing="0">
+
+      <!-- welcome -->
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="display" FontSize="36" LetterSpacing="-0.7" Text="{Binding Library.Greeting}" />
+          <TextBlock Classes="muted" FontSize="15" Text="{l:T Library.ShapeALoadWatchPressure}" />
+        </StackPanel>
+        <!-- first run shows the same two actions as tiles below -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom" IsVisible="{Binding Library.HasRecent}">
+          <Button Classes="o soft" Command="{Binding OpenCommand}" AutomationProperties.Name="{l:T Library.OpenALoad}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="folder" Size="15" /><TextBlock Text="{l:T Library.OpenALoad}" /></StackPanel>
+          </Button>
+          <Button Classes="o primary" Command="{Binding NewLoadCommand}" AutomationProperties.Name="{l:T Library.NewLoad}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="15" /><TextBlock Text="{l:T Library.NewLoad}" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- first run: three ways in -->
+      <Grid ColumnDefinitions="*,16,*,16,*" Margin="0,36,0,0" IsVisible="{Binding !Library.HasRecent}">
+        <Button Classes="o tile" Command="{Binding NewLoadCommand}" AutomationProperties.Name="{l:T Library.StartANewLoad}">
+          <Panel><c:Icon Kind="chevron" Size="14" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,31,22,0" />
+          <StackPanel Margin="22,20" Spacing="8">
+            <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}" HorizontalAlignment="Left">
+              <c:Icon Kind="plus" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Classes="heading" Text="{l:T Library.StartANewLoad}" Margin="0,6,0,0" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Library.PickACartridgeABullet}" />
+          </StackPanel></Panel>
+        </Button>
+        <Button Grid.Column="2" Classes="o tile" Command="{Binding OpenCommand}" AutomationProperties.Name="{l:T Library.OpenALoadFile}">
+          <Panel><c:Icon Kind="chevron" Size="14" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,31,22,0" />
+          <StackPanel Margin="22,20" Spacing="8">
+            <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.VelocitySoft}" HorizontalAlignment="Left">
+              <c:Icon Kind="folder" Size="18" Foreground="{DynamicResource Ogive.Velocity}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Classes="heading" Text="{l:T Library.OpenALoadFile}" Margin="0,6,0,0" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Library.OgiveReadsAndWritesThe}" />
+          </StackPanel></Panel>
+        </Button>
+        <Button Grid.Column="4" Classes="o tile" Command="{Binding OpenPaletteCommand}" AutomationProperties.Name="{l:T Library.SearchEverything}">
+          <Panel><c:Icon Kind="chevron" Size="14" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,31,22,0" />
+          <StackPanel Margin="22,20" Spacing="8">
+            <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.OkSoft}" HorizontalAlignment="Left">
+              <c:Icon Kind="search" Size="18" Foreground="{DynamicResource Ogive.Ok}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+              <TextBlock Classes="heading" Text="{l:T Library.SearchEverything}" VerticalAlignment="Center" />
+              <Border Classes="key" VerticalAlignment="Center"><TextBlock Text="{Binding PaletteKey}" /></Border>
+            </StackPanel>
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Library.OneBoxForPowdersBullets}" />
+          </StackPanel></Panel>
+        </Button>
+      </Grid>
+      <!-- The help, and where the database comes from -->
+      <Button x:Name="HelpTile" Classes="o tile" Command="{Binding ShowHelpCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,16,0,0" IsVisible="{Binding !Library.HasRecent}"
+              AutomationProperties.Name="{l:T Library.HelpTitle}">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+          <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+            <c:Icon Kind="help" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+            <TextBlock FontWeight="SemiBold" Text="{l:T Library.HelpTitle}" />
+            <TextBlock Classes="small muted" Text="{l:T Library.HelpText}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Classes="small muted" Text="{l:T Library.HelpAction}" VerticalAlignment="Center" />
+            <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Button>
+
+      <!-- recent loads -->
+      <StackPanel IsVisible="{Binding Library.HasRecent}" Margin="0,40,0,0">
+        <TextBlock Classes="group" Text="{l:T Library.RecentLoads}" Margin="2,0,0,12" />
+        <ItemsControl x:Name="RecentList" ItemsSource="{Binding Library.Recent}" Margin="0,0,-16,0">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="v:LoadCard">
+              <!-- × (or a right click on the card) takes the load off this list; its file stays -->
+              <Panel ContextRequested="OnLoadMenu">
+              <Button Classes="o tile" Margin="0,0,16,16" Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding Path}" AutomationProperties.Name="{Binding Title}">
+                <Grid RowDefinitions="Auto,Auto,56,Auto" Margin="20,18,20,16">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="micro" Text="{Binding Caliber}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Caliber}" />
+                    <TextBlock Grid.Column="1" Classes="small faint" Text="{Binding When}" Margin="8,-2,20,0" />
+                  </Grid>
+                  <StackPanel Grid.Row="1" Margin="0,6,0,0" Spacing="3">
+                    <TextBlock Classes="heading" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                    <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                  </StackPanel>
+                  <c:Sparkline Grid.Row="2" Values="{Binding Spark}" Margin="0,12,0,6" AutomationProperties.Name="{l:T Library.PressureCurveOfThisLoad}" />
+                  <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <TextBlock Classes="stat" Text="{Binding Velocity}" />
+                      <TextBlock Classes="small muted" Text="{Binding VelocityUnit}" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="1">
+                      <TextBlock Classes="small" Text="{Binding Charge}" HorizontalAlignment="Right" />
+                      <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right" d:Ui.Tone="{Binding Tone}">
+                        <Ellipse Width="6" Height="6" Fill="{Binding $parent[StackPanel].(TextElement.Foreground)}" VerticalAlignment="Center" IsVisible="{Binding HasShare}" />
+                        <TextBlock Classes="small" Text="{Binding Share}" Foreground="{DynamicResource Ogive.TextMuted}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </Grid>
+              </Button>
+              <Button Classes="o icon unrecent" Click="OnRemove" Height="28" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,24,0"
+                      ToolTip.Tip="{l:T Library.RemoveFromRecent}" AutomationProperties.Name="{Binding RemoveName}"><c:Icon Kind="close" Size="12" /></Button>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- the Loads folder -->
+      <StackPanel IsVisible="{Binding Library.HasFolder}" Margin="0,28,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="2,0,0,10">
+          <TextBlock Classes="group" Text="{l:T Library.LoadsFolder}" VerticalAlignment="Center" />
+          <TextBlock Classes="small faint" Text="{Binding Library.FolderCount}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="card" Padding="6">
+          <ItemsControl ItemsSource="{Binding Library.Folder}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="v:FolderLoad">
+                <Button Classes="o row" Height="40" HorizontalAlignment="Stretch" Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding Path}" AutomationProperties.Name="{Binding Name}">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <c:Icon Kind="file" Size="14" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" Margin="0,0,9,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding Where}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+
+      <!-- the user's own entries -->
+      <StackPanel Margin="0,28,0,0">
+        <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,0">
+          <TextBlock Classes="group" Text="{l:T Library.YourDatabase}" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <Button x:Name="OpenAllSections" Classes="o chipbutton" Command="{Binding Library.OpenAllSectionsCommand}" AutomationProperties.Name="{l:T Library.OpenAll}">
+              <TextBlock Classes="small" Text="{l:T Library.OpenAll}" />
+            </Button>
+            <Button x:Name="CloseAllSections" Classes="o chipbutton" Command="{Binding Library.CloseAllSectionsCommand}" AutomationProperties.Name="{l:T Library.CloseAll}">
+              <TextBlock Classes="small" Text="{l:T Library.CloseAll}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <!-- Section Setup -->
+        <ContentControl Content="{Binding Library.Setup}" ContentTemplate="{StaticResource LibrarySectionHeader}" Margin="0,10,0,0" />
+        <StackPanel x:Name="SectionSetup" IsVisible="{Binding Library.Setup.IsOpen}">
+          <!-- Move in from GMP or Gordon's Reloading Tool (looks on this computer again) -->
+          <Button Classes="o tile" Command="{Binding OpenMoveInCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T MoveIn.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="export" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T MoveIn.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T LibraryTiles.MoveInText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Move to another computer, a portable copy -->
+          <Button Classes="o tile" Command="{Binding OpenTransferCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Transfer.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="swap" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Transfer.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T Transfer.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Profiles (each person's own loads, rifles, lots and settings; a quick switch) -->
+          <Button Classes="o tile" Command="{Binding OpenProfilesCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Profiles.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="swap" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Profiles.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Profiles.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Profiles.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- The privacy page (what Ogive keeps and where, read only) -->
+          <Button Classes="o tile" Command="{Binding OpenPrivacyCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Privacy.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="lock" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Privacy.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Privacy.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Privacy.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- The Accessibility page -->
+          <Button Classes="o tile" Command="{Binding ShowAccessCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Access.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="eye" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Access.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Access.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Access.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Short guided lessons on a made-up sample -->
+          <Button Classes="o tile" Command="{Binding ShowLessonsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Lessons.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="star" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Lessons.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Lessons.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Lessons.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+        <!-- Section Records -->
+        <ContentControl Content="{Binding Library.Records}" ContentTemplate="{StaticResource LibrarySectionHeader}" Margin="0,10,0,0" />
+        <StackPanel x:Name="SectionRecords" IsVisible="{Binding Library.Records.IsOpen}">
+          <Button Classes="o tile" Command="{Binding OpenEntriesCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Entries.YourEntries}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="library" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Entries.YourEntries}" />
+                <TextBlock Classes="small muted" Text="{Binding Library.OwnText}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Library.BrowseEditDelete}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Find (one search across all your own data; tags, colour labels, saved filters, a timeline, archive) -->
+          <Button Classes="o tile" Command="{Binding OpenFindCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Find.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="search" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Find.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Find.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Find.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Your data (load history, compare, bundles, backups; nothing leaves the computer) -->
+          <Button Classes="o tile" Command="{Binding OpenYourDataCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T YourData.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="clock" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T YourData.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T YourData.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T YourData.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Patterns in your own measured data (reads only) -->
+          <Button Classes="o tile" Command="{Binding OpenInsightsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Insights.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="canvas" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Insights.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T Insights.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- A year or season from the user's own records (rounds, cost, loads, lowest SD/ES, groups, model), printable -->
+          <Button Classes="o tile" Command="{Binding OpenSeasonCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Season.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="clock" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Season.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Season.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Season.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- The database change (what an update changed in your saved loads; needs no open load) -->
+          <Button Classes="o tile" Command="{Binding OpenDbChangeCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T DbChange.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="library" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T DbChange.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T DbChange.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T DbChange.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+        <!-- Section Components -->
+        <ContentControl Content="{Binding Library.Components}" ContentTemplate="{StaticResource LibrarySectionHeader}" Margin="0,10,0,0" />
+        <StackPanel x:Name="SectionComponents" IsVisible="{Binding Library.Components.IsOpen}">
+          <!-- The user's lots of cases (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenBrassCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Brass.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="cartridge" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Brass.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Cases by lot (also behind Brass). The one Cases tile -->
+          <Button Classes="o tile" Command="{Binding OpenAllCasesCommand}" x:Name="CasesRow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Cases.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="ruler" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Cases.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Cases.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Cases.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Bullet lots, seating lengths and the jump planner (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenBulletsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Bullets.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="bullet" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Bullets.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Bullets.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Bullets.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Powder and primer lots, the lot offset and the new-lot check (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenLotsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Lots.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="powder" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Lots.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T Lots.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Components on hand and the cost of a round (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenStockCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Stock.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="powder" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Stock.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Stock.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Stock.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Cast bullets, the alloy log, slugs and leading notes (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenCastCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Cast.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="bullet" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Cast.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Cast.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Cast.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+        <!-- Section Gear -->
+        <ContentControl Content="{Binding Library.Gear}" ContentTemplate="{StaticResource LibrarySectionHeader}" Margin="0,10,0,0" />
+        <StackPanel x:Name="SectionGear" IsVisible="{Binding Library.Gear.IsOpen}">
+          <!-- Rifles, barrels and the barrel log (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenRiflesCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Rifles.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="barrel" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Rifles.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Rifles.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Rifles.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Handguns (power factor against a threshold you type, crimp log, plunk tests and feed notes) -->
+          <Button Classes="o tile" Command="{Binding OpenHandgunsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Handguns.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="target" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Handguns.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Handguns.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Handguns.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Scopes, tall-target tests and zeros (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenOpticsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Optics.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="ruler" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Optics.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Optics.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Optics.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Suppressors (cans per rifle, logs, reminders; on/off change measured, never modelled) -->
+          <Button Classes="o tile" Command="{Binding OpenSuppressorCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Suppressor.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="barrel" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Suppressor.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Suppressor.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Suppressor.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Equipment (scale checks, thrower tests, two chronographs, die settings, upkeep reminders) -->
+          <Button Classes="o tile" Command="{Binding OpenEquipmentCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Equip.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="sliders" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Equip.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Equip.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Equip.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+        <!-- Section Range -->
+        <ContentControl Content="{Binding Library.Range}" ContentTemplate="{StaticResource LibrarySectionHeader}" Margin="0,10,0,0" />
+        <StackPanel x:Name="SectionRange" IsVisible="{Binding Library.Range.IsOpen}">
+          <!-- The conditions of days at the range (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenConditionsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T RangeDay.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="target" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T RangeDay.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T RangeDay.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T RangeDay.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Shot conditions and weather-meter logs (side files of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenWeatherCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Weather.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="sun" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Weather.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Weather.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Weather.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- hands-free range: spoken shots, number-pad or pedal keys, a cool-down (no load needed) -->
+          <Button Classes="o tile" Command="{Binding OpenRangeHandsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T RangeHands.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="wave" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T RangeHands.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T RangeHands.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- The workup guide (a side file of Ogive's own) -->
+          <Button Classes="o tile" Command="{Binding OpenWorkupCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Workup.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="ladder" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Workup.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Workup.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Workup.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- The match log (a side file of Ogive's own; nothing leaves the computer) -->
+          <Button Classes="o tile" Command="{Binding OpenMatchesCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Match.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="star" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Match.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Match.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Match.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- The checklists (loading and range day steps) -->
+          <Button Classes="o tile" Command="{Binding OpenChecklistsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Checklists.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="check" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Checklists.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Checklists.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Paper: ammo box labels, the workup report and binder pages -->
+          <Button Classes="o tile" Command="{Binding OpenPaperSheetCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Paper.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="file" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Paper.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T LibraryTiles.PaperText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+        <!-- Section Model -->
+        <ContentControl Content="{Binding Library.Model}" ContentTemplate="{StaticResource LibrarySectionHeader}" Margin="0,10,0,0" />
+        <StackPanel x:Name="SectionModel" IsVisible="{Binding Library.Model.IsOpen}">
+          <!-- The barrel length planner (runs the open load; without one the tile says to open one) -->
+          <Button Classes="o tile" Command="{Binding OpenBarrelTileCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T BarrelPlan.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="ladder" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T BarrelPlan.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T BarrelPlan.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Second opinion (runs the open load; without one the tile says to open one) -->
+          <Button Classes="o tile" Command="{Binding OpenSecondOpinionTileCommand}" x:Name="SecondOpinionRow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Second.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="swap" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Second.Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T Second.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Brass.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- Manual check, also without a load (the sheet then says to open one) -->
+          <Button x:Name="ManualRow" Classes="o tile" Command="{Binding OpenManualCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Manual.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="file" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Manual.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Manual.Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Manual.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+          <!-- A wildcat case from a parent caliber, saved as one of your calibers -->
+          <Button Classes="o tile" Command="{Binding OpenWildcatCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,10,0,0"
+                  AutomationProperties.Name="{l:T Wildcat.Title}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+              <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Ogive.AccentSoft}">
+                <c:Icon Kind="cartridge" Size="18" Foreground="{DynamicResource Ogive.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Wildcat.Title}" />
+                <TextBlock Classes="small muted" Text="{l:T Wildcat.TileText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="small muted" Text="{l:T Wildcat.TileAction}" VerticalAlignment="Center" />
+                <c:Icon Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- footer: the database and the standing reminder -->
+      <Grid ColumnDefinitions="Auto,*" Margin="2,32,0,0">
+        <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,9,0" />
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Classes="small muted" Text="{Binding Library.DatabaseText}" TextWrapping="Wrap" />
+          <!-- Without a database, the page on what to do; beside the line that says there is none, not in a
+               closed section -->
+          <Button x:Name="DatabaseHelpLink" Classes="o chipbutton" HorizontalAlignment="Left" Margin="0,2,0,2" Command="{Binding ShowDatabaseHelpCommand}"
+                  IsVisible="{Binding !HasDatabase}" AutomationProperties.Name="{l:T Library.DatabaseHelp}">
+            <TextBlock Classes="small" Text="{l:T Library.DatabaseHelp}" TextWrapping="Wrap" />
+          </Button>
+          <TextBlock Classes="small faint" TextWrapping="Wrap"
+                     Text="{l:T Library.OgiveSimulatesItDoesNot}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

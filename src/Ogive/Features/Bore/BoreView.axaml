@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:b="using:Ogive.Features.Bore"
+             x:Class="Ogive.Features.Bore.BoreView"
+             x:DataType="b:BoreViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Margin="24" Width="640" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <!-- In a window shorter than the sheet, it scrolls -->
+      <!-- The problem line and Cancel / Use stay under what scrolls, always in view -->
+      <Grid RowDefinitions="*,Auto">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="heading" Text="{l:T Bore.BoreCrossSection}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19"
+                     Text="{l:T Bore.WorksTheEffectiveCrossSection}" />
+        </StackPanel>
+        <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Bore.BoreShape}">
+          <StackPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding Standard}" Command="{Binding UseStandardCommand}" Content="{l:T Bore.LandsAndGrooves}" ToolTip.Tip="{l:T Bore.TheUsualCutOrButton}" />
+            <c:SegButton Classes="o seg" IsOn="{Binding Round}" Command="{Binding UseRoundCommand}" Content="{l:T Bore.PolygonalRounded}" ToolTip.Tip="{l:T Bore.RoundedLandsThatFlowInto}" />
+            <c:SegButton Classes="o seg" IsOn="{Binding Sided}" Command="{Binding UseSidedCommand}" Content="{l:T Bore.PolygonalFlat}" ToolTip.Tip="{l:T Bore.AManySidedBoreWith}" />
+          </StackPanel>
+        </c:SegGroup>
+        <Grid ColumnDefinitions="200,*">
+          <StackPanel Spacing="10" VerticalAlignment="Center">
+            <c:BoreShapeView Width="172" Height="172" Picture="{Binding Picture}" HorizontalAlignment="Left"
+                             AutomationProperties.Name="{l:T Bore.TheBoreSeenFromThe}" />
+            <TextBlock Classes="small faint" Text="{l:T Bore.DepthNotToScale}" Width="172" TextAlignment="Center" HorizontalAlignment="Left" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="8">
+            <Grid ColumnDefinitions="*,120,44">
+              <TextBlock Classes="muted" Text="{l:T Bore.GrooveDiameter}" VerticalAlignment="Center" />
+              <TextBox x:Name="ZBox" Grid.Column="1" Classes="field num" Classes.bad="{Binding ZBad}" Text="{Binding ZText}" AutomationProperties.Name="{l:T Bore.GrooveDiameter}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,120,44">
+              <TextBlock Classes="muted" Text="{l:T Bore.LandDiameter}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding FBad}" Text="{Binding FText}" AutomationProperties.Name="{l:T Bore.LandDiameter}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,120,44">
+              <TextBlock Classes="muted" Text="{l:T Bore.GrooveWidth}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding BBad}" Text="{Binding BText}" AutomationProperties.Name="{l:T Bore.GrooveWidth}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,120,44">
+              <TextBlock Classes="muted" Text="{l:T Bore.NumberOfGrooves}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding NBad}" Text="{Binding NText}" AutomationProperties.Name="{l:T Bore.NumberOfGrooves}" />
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Ogive.Border}" Margin="0,4" />
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="22,22,22">
+              <TextBlock Classes="small muted" Text="{l:T Bore.GrooveAngle}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="small" Text="{Binding AngleText}" VerticalAlignment="Center" Margin="0,0,44,0" />
+              <TextBlock Grid.Row="1" Classes="small muted" Text="{l:T Bore.LandWidth}" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="small" Text="{Binding LandWidthText}" VerticalAlignment="Center" Margin="0,0,44,0" />
+              <TextBlock Grid.Row="2" Classes="small muted" Text="{l:T Bore.LandHeight}" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Classes="small" Text="{Binding LandHeightText}" VerticalAlignment="Center" Margin="0,0,44,0" />
+            </Grid>
+          </StackPanel>
+        </Grid>
+        <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,12">
+          <Grid ColumnDefinitions="*,140,44">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="{l:T Bore.BoreCrossSection}" />
+              <TextBlock Classes="small faint" IsVisible="{Binding HasSpec}" Text="{Binding SpecLine}" />
+            </StackPanel>
+            <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding ResultBad}" Text="{Binding ResultText}" FontWeight="SemiBold"
+                     AutomationProperties.Name="{l:T Bore.BoreCrossSection}" ToolTip.Tip="{l:T Bore.WorkedOutFromTheValues}" />
+            <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding AreaUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </Grid>
+        </Border>
+      </StackPanel>
+      </ScrollViewer>
+        <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,Auto">
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{l:T Bore.UseThisCrossSection}" Command="{Binding UseCommand}" IsEnabled="{Binding CanApply}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

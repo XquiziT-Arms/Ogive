@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:t="using:Ogive.Features.Transfer"
+             x:Class="Ogive.Features.Transfer.TransferView"
+             x:DataType="t:TransferViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="900" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Transfer.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Transfer.Intro}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Transfer.Close}" AutomationProperties.Name="{l:T Transfer.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- what happened last, said plainly -->
+        <Border x:Name="StatusLine" Grid.Row="1" Classes="card" Padding="14,10" Margin="0,0,0,12" IsVisible="{Binding HasStatus}">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="info" Size="15" Foreground="{DynamicResource Ogive.Accent}" VerticalAlignment="Top" Margin="0,1,10,0" />
+            <SelectableTextBlock Grid.Column="1" TextWrapping="Wrap" LineHeight="19" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="Body" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="10">
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding PortableState}" IsVisible="{Binding IsPortable}" />
+
+            <!-- take it with you -->
+            <TextBlock Classes="micro" Text="{l:T Transfer.WriteCaps}" />
+            <Border Classes="card" Padding="14,12">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{Binding WriteText}" />
+                <CheckBox IsChecked="{Binding IncludeLoads}" Content="{l:T Transfer.IncludeLoads}" AutomationProperties.Name="{l:T Transfer.IncludeLoads}" />
+                <Grid ColumnDefinitions="*,10,*">
+                  <c:PasswordBox Classes="field" Text="{Binding Password}" PlaceholderText="{l:T Privacy.Lock.Password}" AutomationProperties.Name="{l:T Privacy.Lock.Password}" />
+                  <c:PasswordBox Grid.Column="2" Classes="field" Text="{Binding PasswordAgain}" PlaceholderText="{l:T Privacy.Lock.Again}" AutomationProperties.Name="{l:T Privacy.Lock.Again}" />
+                </Grid>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Transfer.PasswordNote}" />
+                <Button Classes="o primary" HorizontalAlignment="Left" Command="{Binding WriteMoveCommand}" AutomationProperties.Name="{l:T Transfer.Write}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="export" Size="14" /><TextBlock Text="{l:T Transfer.Write}" /></StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+
+            <!-- bring it in -->
+            <TextBlock Classes="micro" Text="{l:T Transfer.OpenCaps}" Margin="0,6,0,0" />
+            <Border Classes="card" Padding="14,12">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{l:T Transfer.OpenText}" />
+                <Button Classes="o" HorizontalAlignment="Left" Command="{Binding OpenMoveCommand}" AutomationProperties.Name="{l:T Transfer.Open}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Transfer.Open}" /></StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+
+            <!-- the merge: what differs, and what needs an answer -->
+            <StackPanel x:Name="MergePart" Spacing="10" IsVisible="{Binding HasMerge}">
+              <TextBlock Classes="micro" Text="{l:T Transfer.MergeCaps}" Margin="0,6,0,0" />
+              <TextBlock Classes="small faint" Text="{Binding MergeFrom}" />
+              <Border Classes="card" Padding="0">
+                <ItemsControl ItemsSource="{Binding Groups}" AutomationProperties.Name="{l:T Transfer.MergeCaps}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="t:TransferGroup">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="14,7" AutomationProperties.Name="{Binding Spoken}">
+                        <Grid ColumnDefinitions="230,*">
+                          <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Name}" Margin="0,0,14,0" />
+                          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding Counts}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="small" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Ogive.Accent}" Text="{Binding Waiting}" />
+                <Button Grid.Column="1" Classes="o soft" Command="{Binding TakeAllCommand}" Content="{l:T Transfer.TakeAll}" AutomationProperties.Name="{l:T Transfer.TakeAll}" />
+              </Grid>
+              <Border Classes="card" Padding="0">
+                <ItemsControl x:Name="MergeItems" ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="t:TransferItem">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="14,8">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Spacing="2" Margin="0,0,12,0">
+                            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
+                            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding Group}" />
+                            <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding State}" />
+                            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                          </StackPanel>
+                          <CheckBox Grid.Column="1" VerticalAlignment="Center" IsVisible="{Binding IsNew}" IsChecked="{Binding Take}"
+                                    Content="{l:T Transfer.Take}" AutomationProperties.Name="{Binding Spoken}" />
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" IsVisible="{Binding IsClash}">
+                            <RadioButton IsChecked="{Binding Mine}" Content="{l:T Transfer.KeepMine}" AutomationProperties.HelpText="{Binding Spoken}" />
+                            <RadioButton IsChecked="{Binding Theirs}" Content="{l:T Transfer.TakeTheirs}" AutomationProperties.HelpText="{Binding Spoken}" />
+                            <RadioButton IsChecked="{Binding Both}" IsVisible="{Binding CanKeepBoth}" Content="{l:T Transfer.KeepBoth}" AutomationProperties.HelpText="{Binding Spoken}" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="ApplyButton" Classes="o primary" Command="{Binding ApplyCommand}" IsEnabled="{Binding CanApply}" IsVisible="{Binding HasMerge}"
+                      Content="{l:T Transfer.Apply}" AutomationProperties.Name="{l:T Transfer.Apply}" />
+              <Button Classes="o soft" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}" Content="{l:T Transfer.Undo}" AutomationProperties.Name="{l:T Transfer.Undo}" />
+            </StackPanel>
+
+            <!-- a portable copy -->
+            <TextBlock Classes="micro" Text="{l:T Transfer.CopyCaps}" Margin="0,6,0,0" />
+            <Border Classes="card" Padding="14,12">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{l:T Transfer.CopyText}" />
+                <Button Classes="o" HorizontalAlignment="Left" Command="{Binding MakeCopyCommand}" IsVisible="{Binding CanCopyProgram}" IsEnabled="{Binding !Busy}"
+                        AutomationProperties.Name="{l:T Transfer.Copy}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="copy" Size="14" /><TextBlock Text="{l:T Transfer.Copy}" /></StackPanel>
+                </Button>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Portable.Copy.MacApp}" IsVisible="{Binding CannotCopyProgram}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

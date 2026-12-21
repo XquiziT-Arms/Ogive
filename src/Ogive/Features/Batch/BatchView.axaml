@@ -1,0 +1,182 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Batch"
+             x:Class="Ogive.Features.Batch.BatchView"
+             x:DataType="n:BatchViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.batchrow:focus-visible">
+      <Setter Property="BoxShadow" Value="{DynamicResource Ogive.FocusRing}" />
+      <Setter Property="Background" Value="{DynamicResource Ogive.Hover}" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Batch.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Batch.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <!-- Undo and Redo take back this sheet's own steps -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Editing.UndoHere}" AutomationProperties.Name="{l:T Editing.UndoHere}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Editing.RedoHere}" AutomationProperties.Name="{l:T Editing.RedoHere}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Batch.Close}" AutomationProperties.Name="{l:T Batch.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the recipes file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="2" x:Name="Body" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="12">
+            <!-- recipes -->
+            <Grid ColumnDefinitions="220,10,*,10,Auto,8,Auto">
+              <ComboBox x:Name="RecipeBox" HorizontalAlignment="Stretch" ItemsSource="{Binding RecipeNames}" SelectedItem="{Binding RecipePick}"
+                        PlaceholderText="{l:T Batch.Recipes}" AutomationProperties.Name="{l:T Batch.Recipes}" ToolTip.Tip="{l:T Batch.RecipesTip}" />
+              <TextBox Grid.Column="2" Classes="field" Text="{Binding RecipeName}" PlaceholderText="{l:T Batch.RecipeName}" IsEnabled="{Binding !ReadOnly}"
+                       AutomationProperties.Name="{l:T Batch.RecipeName}" />
+              <Button Grid.Column="4" Classes="o soft" Height="30" Padding="10,0" Command="{Binding SaveRecipeCommand}" IsEnabled="{Binding !ReadOnly}"
+                      AutomationProperties.Name="{l:T Batch.SaveRecipe}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="save" Size="13" /><TextBlock Text="{l:T Batch.SaveRecipe}" /></StackPanel>
+              </Button>
+              <Button x:Name="DeleteRecipeButton" Grid.Column="6" Classes="o soft" Height="30" Padding="10,0" Command="{Binding DeleteRecipeCommand}" IsEnabled="{Binding HasRecipe}"
+                      AutomationProperties.Name="{l:T Batch.DeleteRecipe}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="trash" Size="13" /><TextBlock Text="{l:T Batch.DeleteRecipe}" /></StackPanel>
+              </Button>
+            </Grid>
+
+            <!-- the barrel to run in (the rifles), shown when the Rifles sheet has barrels -->
+            <StackPanel Spacing="4" IsVisible="{Binding HasBarrelChoices}">
+              <TextBlock Classes="micro" Text="{l:T Batch.BarrelCaps}" />
+              <ComboBox x:Name="BarrelBox" HorizontalAlignment="Left" MinWidth="260" MaxWidth="460" ItemsSource="{Binding BarrelChoices}" SelectedItem="{Binding BarrelChoice}"
+                        AutomationProperties.Name="{l:T Batch.Barrel}" ToolTip.Tip="{l:T Batch.BarrelTip}" />
+            </StackPanel>
+
+            <!-- variations and formulas -->
+            <Grid ColumnDefinitions="3*,16,2*">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="micro" Text="{l:T Batch.VariationsCaps}" VerticalAlignment="Bottom" />
+                  <Button Grid.Column="1" Classes="o soft" Height="26" Padding="8,0" Command="{Binding ImportCsvCommand}" AutomationProperties.Name="{l:T Batch.ImportCsv}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="file" Size="12" /><TextBlock Classes="small" Text="{l:T Batch.ImportCsv}" /></StackPanel>
+                  </Button>
+                </Grid>
+                <TextBox x:Name="VariationsBox" Classes="field" Classes.bad="{Binding VariationsBad}" Text="{Binding VariationsText}" AcceptsReturn="True" TextWrapping="NoWrap"
+                         MinHeight="120" MaxHeight="200" VerticalContentAlignment="Top" PlaceholderText="{l:T Batch.VariationsHint}"
+                         ToolTip.Tip="{l:T Batch.VariationsTip}" AutomationProperties.Name="{l:T Batch.Variations}" />
+                <TextBlock Classes="small" Classes.muted="{Binding !VariationsBad}" TextWrapping="Wrap" Text="{Binding VariationsNote}" IsVisible="{Binding HasVariationsNote}"
+                           AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Batch.FormulasCaps}" Height="26" Padding="0,8,0,0" />
+                <TextBox x:Name="FormulasBox" Classes="field" Classes.bad="{Binding FormulasBad}" Text="{Binding FormulasText}" AcceptsReturn="True" TextWrapping="NoWrap"
+                         MinHeight="120" MaxHeight="200" VerticalContentAlignment="Top" PlaceholderText="{l:T Batch.FormulasHint}"
+                         ToolTip.Tip="{l:T Batch.FormulasTip}" AutomationProperties.Name="{l:T Batch.Formulas}" />
+                <TextBlock Classes="small" Classes.muted="{Binding !FormulasBad}" TextWrapping="Wrap" Text="{Binding FormulasNote}" IsVisible="{Binding HasFormulasNote}"
+                           AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Grid>
+
+            <!-- run -->
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+              <Button x:Name="RunButton" Classes="o primary" Command="{Binding RunCommand}" IsEnabled="{Binding CanRun}" AutomationProperties.Name="{l:T Batch.Run}">
+                <TextBlock Text="{l:T Batch.Run}" />
+              </Button>
+              <Button x:Name="CancelButton" Grid.Column="1" Classes="o" Margin="8,0,0,0" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T Batch.Cancel}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Batch.Cancel}" /></StackPanel>
+              </Button>
+              <Button Grid.Column="3" Classes="o soft" Height="30" Padding="10,0" Command="{Binding ExportCsvCommand}" IsEnabled="{Binding CanExport}" AutomationProperties.Name="{l:T Batch.ExportCsv}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="export" Size="13" /><TextBlock Text="{l:T Batch.ExportCsv}" /></StackPanel>
+              </Button>
+            </Grid>
+            <StackPanel Spacing="6" IsVisible="{Binding Running}">
+              <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Batch.Running}" />
+              <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RunNote}" IsVisible="{Binding HasRunNote}" AutomationProperties.LiveSetting="Polite" />
+
+            <!-- the not-a-load line: always shown -->
+            <Border Classes="card" Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T Batch.NotALoad}" />
+              </Grid>
+            </Border>
+
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Batch.NoTableYet}" IsVisible="{Binding !HasTable}" />
+
+            <!-- the results table: a column per heading, scrolled sideways when wide -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasTable}">
+              <!-- The table is from the last run, before the boxes changed -->
+              <Border Classes="card" Padding="14,10" IsVisible="{Binding HasStaleNote}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock x:Name="StaleNote" Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T Batch.TableOld}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+              </Border>
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T Batch.ModelEstimate}" /></Border>
+                <TextBlock Grid.Column="1" Classes="small" Text="{Binding CountsText}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+              </Grid>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding MoreNote}" IsVisible="{Binding HasMoreNote}" />
+              <!-- Tab goes into the rows once; Up and Down move between them, Left and Right
+                   scroll the columns, and the row with the keys is written out in full under the table -->
+              <ScrollViewer x:Name="TableScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,0,14">
+                  <ItemsControl ItemsSource="{Binding Headings}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <c:HyphenText Classes="small" FontWeight="SemiBold" Width="150" Margin="0,0,0,4" Padding="4,0" TextWrapping="Wrap" Text="{Binding}" VerticalAlignment="Bottom" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl x:Name="Rows" Classes="rows" ItemsSource="{Binding Lines}" AutomationProperties.Name="{l:T Batch.Table}" KeyboardNavigation.TabNavigation="Once">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:BatchLine">
+                        <Border Classes="batchrow" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}"
+                                AutomationProperties.HelpText="{l:T Batch.TableKeys}" Focusable="True" IsTabStop="True" FocusAdorner="{x:Null}">
+                          <ItemsControl ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <TextBlock Classes="small" Width="150" Padding="4,0" Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Batch.TableKeys}" />
+              <TextBlock x:Name="RowText" Classes="small" TextWrapping="Wrap" IsVisible="False" />
+            </StackPanel>
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Batch.NotAdvice}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

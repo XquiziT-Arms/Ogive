@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:s="using:Ogive.Features.Shell"
+             x:Class="Ogive.Features.Tour.TourView"
+             x:DataType="s:ShellViewModel">
+  <!-- up to eight steps, shown once: the scrim takes every click, so nothing under it can be changed by accident -->
+  <Panel Background="Transparent">
+    <c:Spotlight x:Name="Spot" />
+    <!-- Tab cycles inside the card, as in the over-limit question: Enter and Space must never reach the controls under the scrim -->
+    <!-- The card sits on a canvas, so where it is put never changes its size. In a margin, a card put low was
+         squeezed shorter, which let it go lower still; at 768 x 412 the layout went round past Avalonia's limit -->
+    <Canvas>
+    <Border x:Name="Card" Classes="overlay" Width="340" Padding="22,20,22,18"
+            KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{l:T Tour.Title}">
+      <!-- (nit): a card taller than the window (Greek at 768 x 412) scrolls its words; the buttons stay in
+           view under them. Its height is held to the window's (TourView.Place), never to where it is put -->
+      <Grid RowDefinitions="*,Auto">
+      <ScrollViewer x:Name="CardScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="micro" Text="{Binding TourCount}" />
+        <TextBlock Classes="heading" Text="{Binding TourTitle}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{Binding TourText}" TextWrapping="Wrap" LineHeight="20" />
+        <Border Classes="notice" IsVisible="{Binding TourLast}" Padding="12,10" CornerRadius="10" Margin="0,4,0,0"
+                Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="shield" Size="14" Foreground="{DynamicResource Ogive.Accent}" VerticalAlignment="Top" Margin="0,2,10,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{l:T About.ASimulationIsNotLoad}" />
+          </Grid>
+        </Border>
+        <TextBlock Classes="small faint" Text="{l:T Tour.Hint}" TextWrapping="Wrap" Margin="0,2,0,0" />
+      </StackPanel>
+      </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,18,0,0">
+          <Button Classes="o chipbutton" Command="{Binding TourSkipCommand}" IsVisible="{Binding !TourLast}" VerticalAlignment="Center" AutomationProperties.Name="{l:T Tour.Skip}">
+            <TextBlock Classes="small" Text="{l:T Tour.Skip}" />
+          </Button>
+          <Button Grid.Column="2" Classes="o soft" Content="{l:T Tour.Back}" Command="{Binding TourBackCommand}" IsVisible="{Binding TourCanGoBack}" Margin="0,0,8,0" />
+          <Button x:Name="Next" Grid.Column="3" Classes="o primary" Content="{Binding TourNextText}" Command="{Binding TourNextCommand}" />
+        </Grid>
+      </Grid>
+    </Border>
+    </Canvas>
+  </Panel>
+</UserControl>

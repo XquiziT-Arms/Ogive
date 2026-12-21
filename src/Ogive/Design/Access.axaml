@@ -1,0 +1,78 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Ogive.Controls">
+  <!-- The Accessibility page's options, each a class on the window (MainWindow.ApplyAccess),
+       and the table a chart shows in place of its drawing (Controls/DrawnChart.cs). Colours only from Ogive.*. -->
+
+  <!-- easy-read type: a typeface made for low vision when the system has one, else an open humanist sans (Tahoma,
+       Verdana's narrower sibling, so the columns built for Inter still hold); the
+       language's own fallback list (Core/Fonts.cs) still covers scripts these do not have -->
+  <Style Selector=":is(Window).easyread">
+    <Setter Property="FontFamily" Value="Atkinson Hyperlegible, Atkinson Hyperlegible Next, Tahoma, Noto Sans, DejaVu Sans, $Default" />
+  </Style>
+
+  <!-- wider spacing: more room between letters and between lines in running text (text that wraps with no limit to
+       its lines); labels, values, headings and text held to a few lines keep their spacing, so the columns and rows
+       built around them still hold. A wrapping text in a strip of fixed height opts out with the class keepspacing. -->
+  <Style Selector=":is(Window).widespace :is(TextBlock)[TextWrapping=Wrap][MaxLines=0]:not(.keepspacing), :is(Window).widespace :is(TextBlock)[TextWrapping=WrapWithOverflow][MaxLines=0]:not(.keepspacing)">
+    <Setter Property="LetterSpacing" Value="0.6" />
+    <Setter Property="LineSpacing" Value="3" />
+  </Style>
+  <Style Selector=":is(Window).widespace TextBox">
+    <Setter Property="LetterSpacing" Value="0.6" />
+  </Style>
+
+  <!-- easy-read type runs wider than Inter, so buttons in a strip of fixed width (class narrow) give up a little of
+       their side padding rather than push their label past the edge -->
+  <Style Selector=":is(Window).easyread :is(Panel).narrow Button.o">
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style Selector=":is(Window).easyread :is(Panel).narrow Button.o > StackPanel">
+    <Setter Property="Spacing" Value="6" />
+  </Style>
+
+  <!-- bigger click targets: everything clicked is at least 34 px tall (the smallest kinds grow a little less, so
+       rows built around them still hold) -->
+  <Style Selector=":is(Window).bigtargets Button.o, :is(Window).bigtargets ToggleButton, :is(Window).bigtargets ComboBox, :is(Window).bigtargets TextBox, :is(Window).bigtargets CheckBox, :is(Window).bigtargets RadioButton, :is(Window).bigtargets c|ScrubField">
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+  <Style Selector=":is(Window).bigtargets Button.o.icon">
+    <Setter Property="MinWidth" Value="34" />
+  </Style>
+  <Style Selector=":is(Window).bigtargets Button.o.seg, :is(Window).bigtargets Button.o.chipbutton">
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+  <Style Selector=":is(Window).bigtargets Button.o.icon.tabclose">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinWidth" Value="28" />
+  </Style>
+
+  <!-- a chart's table, over its drawing -->
+  <Style Selector="Border.chart-table">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,6,10,8" />
+  </Style>
+  <Style Selector="Border.chart-table Button.chart-table-hide">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+    <Setter Property="MaxWidth" Value="220" />
+  </Style>
+  <Style Selector="TextBlock.chart-table-words">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+  <Style Selector="TextBlock.chart-table-head">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,2,10,4" />
+  </Style>
+  <Style Selector="TextBlock.chart-table-cell">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Margin" Value="0,1,10,1" />
+  </Style>
+</Styles>

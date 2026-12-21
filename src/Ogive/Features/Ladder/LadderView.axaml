@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:d="using:Ogive.Design"
+             xmlns:s="using:Ogive.Features.Shell"
+             xmlns:v="using:Ogive.Features.Ladder"
+             x:Class="Ogive.Features.Ladder.LadderView"
+             x:DataType="s:ShellViewModel">
+  <Panel>
+  <!-- The table carries GMP's ladder columns, so it takes a share of the width (never under 388) -->
+  <Grid Margin="20,20,20,14" DataContext="{Binding Ladder}" x:DataType="v:LadderViewModel" IsVisible="{Binding OneInput}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*" /><ColumnDefinition Width="*" MinWidth="388" /></Grid.ColumnDefinitions>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+      <!-- what the ladder says -->
+      <Grid x:Name="LadderSummary" ColumnDefinitions="1.35*,16,*,16,*">
+        <Border Classes="card" Padding="20,16" BorderBrush="{DynamicResource Ogive.AccentLine}">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="micro" Text="{l:T Ladder.SelectedStepCaps}" TextWrapping="Wrap" />
+            <TextBlock Classes="stat" Text="{Binding SelectedTitle}" />
+            <TextBlock Classes="small muted" Text="{Binding SelectedDetail}" TextWrapping="Wrap" />
+            <TextBlock Classes="small muted" Text="{Binding SelectedNode}" TextWrapping="Wrap" IsVisible="{Binding SelectedNode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="small muted" Text="{Binding SelectedGordon}" TextWrapping="Wrap" IsVisible="{Binding SelectedGordon, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <WrapPanel ItemSpacing="14" LineSpacing="8" Margin="0,8,0,0">
+              <Button Classes="o soft" IsEnabled="{Binding HasSelection}" VerticalAlignment="Center"
+                      Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).ApplyLadderStepCommand}" Content="{l:T Ladder.ApplyToTheLoad}" />
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding HasSelection}">
+                <c:Icon Kind="{Binding SelectedIcon}" Size="13" d:Ui.Tone="{Binding SelectedTone}" VerticalAlignment="Center" />
+                <TextBlock Classes="small" Text="{Binding SelectedStatus}" d:Ui.Tone="{Binding SelectedTone}" FontWeight="Medium" VerticalAlignment="Center" />
+              </StackPanel>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card" Padding="20,16">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="micro" Text="{l:T Ladder.StepsUnderTheLimitCaps}" TextWrapping="Wrap" />
+            <TextBlock Classes="stat" Text="{Binding UnderTitle}" />
+            <TextBlock Classes="small muted" Text="{Binding UnderDetail}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Classes="card" Padding="20,16">
+          <StackPanel Spacing="4">
+            <c:HyphenText Classes="micro" Text="{l:T Ladder.VelocityChangeCaps}" TextWrapping="Wrap" />
+            <TextBlock Classes="stat" Text="{Binding GainTitle}" />
+            <TextBlock Classes="small muted" Text="{Binding GainDetail}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="1" Classes="card" Margin="0,16,0,0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <StackPanel Margin="20,16,20,0" Spacing="6">
+          <Grid ColumnDefinitions="*,Auto">
+            <!-- the step count gives way to the buttons in a narrow window (the saved ladder's line is long) -->
+            <!-- Wider table the title trims too (ru at 960 × 540), with its full text on hover -->
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Classes="heading" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+              <TextBlock Classes="small muted" Text="{Binding CountText}" VerticalAlignment="Center" Margin="8,2,8,0"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CountText}" />
+            </DockPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{Binding VelocityLegend}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Accent}" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{Binding PressureLegend}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasNodes}" ToolTip.Tip="{l:T Ladder.BarrelNodesTip}">
+                <c:DashedLine Width="1" Height="10" Stroke="{DynamicResource Ogive.TextMuted}" StrokeThickness="1" Dashes="1,2" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{l:T Ladder.BarrelNodes}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasMeasured}">
+                <Border Width="8" Height="8" BorderBrush="{DynamicResource Ogive.Text}" BorderThickness="1.5" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{Binding MeasuredLegend}" VerticalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Warn}" Text="{Binding SavedNote}" IsVisible="{Binding HasSavedNote}" TextWrapping="Wrap" />
+          </StackPanel>
+          <c:LadderChart x:Name="Chart" Grid.Row="1" Model="{Binding Chart}" Selected="{Binding Selected}" Margin="8,8,8,8" AutomationProperties.Name="{Binding Title}" />
+        </Grid>
+      </Border>
+
+      <!-- the foot wraps: with Gordon's comparison it runs past the column in French and Greek -->
+      <DockPanel Grid.Row="2" Margin="4,12,0,0">
+        <c:Icon DockPanel.Dock="Left" Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,7,0" />
+        <TextBlock Classes="small faint" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding FootText}" />
+      </DockPanel>
+    </Grid>
+
+    <!-- range and steps -->
+    <Border Grid.Column="1" Classes="card" Margin="16,0,0,26" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <StackPanel Margin="10,14,10,8">
+          <TextBlock Classes="micro" Text="{l:T Ladder.InputsCaps}" Margin="10,0,0,6" />
+          <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="10,0,0,12" AutomationProperties.Name="{l:T Ladder.InputsCaps}">
+            <StackPanel Orientation="Horizontal">
+              <c:SegButton Classes="o seg" IsOn="True" Command="{Binding OneInputModeCommand}" Content="{l:T Ladder.OneInput}" ToolTip.Tip="{l:T Ladder.OneInputTip}" />
+              <c:SegButton Classes="o seg" Command="{Binding TwoInputsModeCommand}" Content="{l:T Ladder.TwoInputs}" ToolTip.Tip="{l:T Ladder.TwoInputsTip}" />
+            </StackPanel>
+          </c:SegGroup>
+          <TextBlock Classes="micro" Text="{l:T Ladder.LadderByCaps}" Margin="10,0,0,6" />
+          <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="10,0,0,12" AutomationProperties.Name="{l:T Ladder.LadderBy}">
+            <StackPanel Orientation="Horizontal">
+              <c:SegButton Classes="o seg" IsOn="{Binding ByCharge}" Command="{Binding ByChargeAxisCommand}" Content="{l:T Ladder.Charge}" ToolTip.Tip="{l:T Ladder.StepThePowderCharge}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding BySeating}" Command="{Binding BySeatingAxisCommand}" Content="{l:T Ladder.SeatingDepth}" ToolTip.Tip="{l:T Ladder.StepTheSeatingDepthThe}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding ByBarrel}" Command="{Binding ByBarrelAxisCommand}" Content="{l:T Ladder.BarrelLength}" ToolTip.Tip="{l:T Ladder.StepTheBarrelLength}" />
+            </StackPanel>
+          </c:SegGroup>
+          <TextBlock Classes="micro" Text="{l:T Ladder.RangeCaps}" Margin="10,0,0,6" />
+          <c:ScrubField Field="{Binding From}" />
+          <c:ScrubField Field="{Binding To}" />
+          <c:ScrubField Field="{Binding Step}" />
+        </StackPanel>
+        <Border Grid.Row="1" Classes="rule" />
+        <!-- The headings wrap between words only; a word wider than its column (de, fi with GMP's three
+             extra columns) is trimmed, its full name on hover -->
+        <Grid Grid.Row="2" ColumnDefinitions="22,1.1*,1.15*,1*,0.9*,1*,0.95*,0.9*" Margin="20,12,22,6">
+          <c:HyphenText Grid.Column="1" Classes="micro" Text="{Binding AxisHeader}" VerticalAlignment="Bottom" TextWrapping="WrapWithOverflow" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding AxisHeader}" />
+          <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Ladder.VelocityCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="WrapWithOverflow" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Ladder.VelocityCaps}" />
+          <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Ladder.PressureCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="WrapWithOverflow" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Ladder.PressureCaps}" />
+          <TextBlock Grid.Column="4" Classes="micro" Text="{l:T Ladder.OfLimitCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="WrapWithOverflow" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Ladder.OfLimitCaps}" />
+          <TextBlock Grid.Column="5" Classes="micro" Text="{l:T Canvas.CaseFillCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="WrapWithOverflow" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.CaseFillCaps}" />
+          <TextBlock Grid.Column="6" Classes="micro" Text="{l:T Ladder.EnergyCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="WrapWithOverflow" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Ladder.EnergyCaps}" />
+          <TextBlock Grid.Column="7" Classes="micro" Text="{l:T Canvas.BurntCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="WrapWithOverflow" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.BurntCaps}" />
+        </Grid>
+        <ListBox x:Name="List" Grid.Row="3" Classes="plain" ItemsSource="{Binding Rows}" SelectedIndex="{Binding Selected, Mode=OneWay}" Margin="8,0,8,0" Padding="0,0,0,20">
+          <!-- more rows below: the list fades out at its foot, it is not cut mid-row -->
+          <ListBox.OpacityMask>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+              <GradientStop Color="Black" Offset="0" /><GradientStop Color="Black" Offset="0.94" /><GradientStop Color="Transparent" Offset="1" />
+            </LinearGradientBrush>
+          </ListBox.OpacityMask>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="v:LadderRow">
+              <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}" MinHeight="30" Padding="12,0,14,0">
+                <StackPanel VerticalAlignment="Center">
+                <Grid ColumnDefinitions="22,1.1*,1.15*,1*,0.9*,1*,0.95*,0.9*" Height="30">
+                  <c:Icon Kind="{Binding Icon}" Size="13" d:Ui.Tone="{Binding Tone}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Charge}" FontWeight="Medium" VerticalAlignment="Center" />
+                    <Ellipse Width="5" Height="5" Fill="{DynamicResource Ogive.Text}" IsVisible="{Binding IsLoad}" VerticalAlignment="Center" ToolTip.Tip="{l:T Ladder.TheLoadAsItIs}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding Velocity}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding Pressure}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Text="{Binding Percent}" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="5" Text="{Binding Fill}" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="6" Text="{Binding Energy}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="7" Text="{Binding Burnt}" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <!-- the same step in the model of Gordon's Reloading Tool (GMP's ladder compares every step) -->
+                <Grid ColumnDefinitions="22,1.1*,1.15*,1*,0.9*,1*,0.95*,0.9*" Margin="0,-6,0,6" IsVisible="{Binding HasGordon}">
+                  <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T Ladder.GordonTag}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding GordonVelocity}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding GordonPressure}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Classes="small muted" Text="{Binding GordonPercent}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <!-- the table, out of Ogive -->
+        <Border Grid.Row="4" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,1,0,0" Padding="12,10">
+          <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,0,0,4">
+              <Ellipse Width="5" Height="5" Fill="{DynamicResource Ogive.Text}" VerticalAlignment="Center" />
+              <TextBlock Classes="small muted" Text="{l:T Ladder.TheLoadAsItIs}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsEnabled="{Binding HasRows}"
+                    Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).CopyLadderCommand}"
+                    ToolTip.Tip="{l:T Ladder.CopyTheTableItPastes}" AutomationProperties.Name="{l:T Ladder.CopyTable}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="copy" Size="14" /><TextBlock Text="{l:T Ladder.CopyTable}" /></StackPanel>
+            </Button>
+            <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsEnabled="{Binding HasRows}"
+                    Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).ExportLadderCommand}"
+                    ToolTip.Tip="{l:T Ladder.SaveTheTableAsA}" AutomationProperties.Name="{l:T Ladder.ExportCsv}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="export" Size="14" /><TextBlock Text="{l:T Ladder.ExportCsv}" /></StackPanel>
+            </Button>
+            <!-- The steps as a printable range test plan -->
+            <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsEnabled="{Binding HasLoad}"
+                    Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenPlanCommand}"
+                    ToolTip.Tip="{l:T Plan.LadderButtonTip}" AutomationProperties.Name="{l:T Plan.LadderButton}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="target" Size="14" /><TextBlock Text="{l:T Plan.LadderButton}" /></StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+  <v:LadderGridView IsVisible="{Binding Ladder.TwoInputs}" />
+  </Panel>
+</UserControl>

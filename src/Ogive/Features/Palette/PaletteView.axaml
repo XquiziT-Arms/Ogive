@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:p="using:Ogive.Features.Palette"
+             x:Class="Ogive.Features.Palette.PaletteView"
+             x:DataType="p:PaletteViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <!-- Card's top margin and height follow the window (code-behind), so the box fits the least window -->
+    <Border x:Name="Card" Classes="overlay" Width="660" MaxHeight="520" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,104,0,0" ClipToBounds="True"
+            AutomationProperties.Name="{l:T Shell.SearchAndCommands}">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,Auto,*" Margin="18,0,18,0" Height="56">
+          <c:Icon Kind="search" Size="18" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Classes="chip" Background="{DynamicResource Ogive.AccentSoft}" Margin="12,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasScope}">
+            <TextBlock Text="{Binding ScopeLabel}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Ogive.AccentChip}" />
+          </Border>
+          <TextBox x:Name="Box" Grid.Column="2" Classes="bare" Margin="12,0,0,0" VerticalAlignment="Center"
+                   Text="{Binding Query, Mode=TwoWay}" PlaceholderText="{Binding Placeholder}"
+                   AutomationProperties.Name="{l:T Commands.BoxName}" AutomationProperties.HelpText="{Binding CountText}" />
+        </Grid>
+        <Border Grid.Row="1" Classes="rule" />
+        <ListBox x:Name="List" Grid.Row="2" Classes="plain" ItemsSource="{Binding Items}"
+                 Margin="8,6,8,8" IsVisible="{Binding !IsEmpty}" AutomationProperties.Name="{l:T Commands.ListName}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="p:PaletteItem">
+              <StackPanel>
+                <TextBlock Classes="micro" Text="{Binding Header}" IsVisible="{Binding HasHeader}" Margin="10,10,0,6" />
+                <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}" MinHeight="44" Padding="10,0">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                    <!-- the row Enter runs: a brass bar at its left edge, and only it names what Enter does -->
+                    <Border Width="2" Height="22" CornerRadius="1" Margin="-7,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="{DynamicResource Ogive.Accent}" IsVisible="{Binding $parent[ListBoxItem].IsSelected}" />
+                    <Border Width="28" Height="28" CornerRadius="7" Background="{DynamicResource Ogive.Raised}" VerticalAlignment="Center">
+                      <c:Icon Classes="listicon" Kind="{Binding Icon}" Size="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="1">
+                      <TextBlock Text="{Binding Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Subtitle}" Classes="small muted" IsVisible="{Binding HasSubtitle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Hint}" Classes="small" FontWeight="Medium" Foreground="{DynamicResource Ogive.AccentInk}" VerticalAlignment="Center">
+                      <TextBlock.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                          <Binding Path="HasHint" />
+                          <Binding Path="$parent[ListBoxItem].IsSelected" />
+                        </MultiBinding>
+                      </TextBlock.IsVisible>
+                    </TextBlock>
+                    <!-- Every command shows its keys -->
+                    <Border Grid.Column="3" Classes="key" Margin="10,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasShortcut}">
+                      <TextBlock Text="{Binding Shortcut}" />
+                    </Border>
+                    <!-- A powder's or bullet's star, filled when it is a favourite -->
+                    <Button Grid.Column="4" Classes="o icon star" Width="28" Height="28" Padding="0" Margin="8,0,0,0"
+                            VerticalAlignment="Center" IsVisible="{Binding HasStar}" Focusable="False" Click="OnStar"
+                            ToolTip.Tip="{l:T Yours.StarTip}" AutomationProperties.Name="{l:T Yours.StarTip}">
+                      <Panel>
+                        <c:Icon Kind="star" Size="14" IsVisible="{Binding !Starred}" />
+                        <Path Classes="favstar" Width="10" Height="10" Data="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" IsVisible="{Binding Starred}" />
+                      </Panel>
+                    </Button>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="2" IsVisible="{Binding IsEmpty}" Margin="40,36" Spacing="10" HorizontalAlignment="Center">
+          <c:Icon Kind="search" Size="22" Foreground="{DynamicResource Ogive.TextFaint}" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding EmptyText}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420" />
+        </StackPanel>
+        <!-- the key bar's bottom corners follow the frame's inside (16 less its 2 px), so its background leaves the frame whole -->
+        <Border x:Name="KeyBar" Grid.Row="3" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,1,0,0" Background="{DynamicResource Ogive.Raised}" CornerRadius="0,0,14,14" Padding="18,9">
+          <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="16" ClipToBounds="True">
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="key"><TextBlock Text="↑↓" /></Border><TextBlock Classes="small faint" Text="{l:T Palette.Move}" VerticalAlignment="Center" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="key"><TextBlock Text="Enter" /></Border><TextBlock Classes="small faint" Text="{l:T Palette.Choose}" VerticalAlignment="Center" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="key"><TextBlock Text="Esc" /></Border><TextBlock Classes="small faint" Text="{l:T About.Close}" VerticalAlignment="Center" /></StackPanel>
+            <!-- The star key, shown while the chosen line has a star -->
+            <StackPanel x:Name="StarKeys" Orientation="Horizontal" Spacing="6" IsVisible="{Binding SelectedHasStar}"><Border Classes="key"><TextBlock Text="{Binding StarKey}" /></Border><TextBlock Classes="small faint" Text="{l:T Palette.StarKey}" VerticalAlignment="Center" /></StackPanel>
+            <!-- The line the arrows moved to, said politely; drawn nowhere (no width), kept for a screen reader -->
+            <TextBlock x:Name="Moved" Width="0" Opacity="0" ClipToBounds="True" IsHitTestVisible="False" Text="{Binding MovedText}"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding MovedText}" />
+          </StackPanel>
+          <!-- The live count, read out politely by a screen reader as the list changes -->
+          <TextBlock x:Name="Count" Grid.Column="1" Classes="small faint" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding CountText}"
+                     IsVisible="{Binding !IsEmpty}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding CountText}" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

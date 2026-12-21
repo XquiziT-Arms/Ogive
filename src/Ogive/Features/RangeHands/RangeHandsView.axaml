@@ -1,0 +1,228 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:h="using:Ogive.Features.RangeHands"
+             x:Class="Ogive.Features.RangeHands.RangeHandsView"
+             x:DataType="h:RangeHandsViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="900" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T RangeHands.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T RangeHands.Intro}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" Margin="12,0,0,0" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T RangeHands.Close}" AutomationProperties.Name="{l:T RangeHands.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- a side file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <c:SegGroup Grid.Row="2" Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,14" AutomationProperties.Name="{l:T RangeHands.Tabs}">
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="h:HandsTab">
+                <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="110" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                             Command="{Binding $parent[UserControl].((h:RangeHandsViewModel)DataContext).ChooseTabCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </c:SegGroup>
+
+        <Panel Grid.Row="3">
+          <!-- ── At the bench: shots, waits, barrel temperature, cool-down ── -->
+          <ScrollViewer x:Name="BenchRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsBenchTab}" Margin="0,0,-10,0">
+            <StackPanel Spacing="12" Margin="0,0,10,0">
+              <StackPanel Spacing="2">
+                <TextBlock FontWeight="SemiBold" Text="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LoadTitle}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadNote}" IsVisible="{Binding HasLoadNote}" />
+              </StackPanel>
+              <Grid ColumnDefinitions="300,20,*">
+                <StackPanel Spacing="10" IsEnabled="{Binding CanLog}">
+                  <Grid ColumnDefinitions="*,10,*">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T RangeHands.SpeedCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox x:Name="SpeedBox" Classes="field" Classes.bad="{Binding VelocityBad}" Text="{Binding VelocityText}" AutomationProperties.Name="{l:T RangeHands.Speed}"
+                                 ToolTip.Tip="{l:T RangeHands.SpeedTip}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding SpeedUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T RangeHands.BarrelCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding BarrelBad}" Text="{Binding BarrelText}" AutomationProperties.Name="{l:T RangeHands.Barrel}"
+                                 ToolTip.Tip="{l:T RangeHands.BarrelTip}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding TemperatureUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                  <WrapPanel Orientation="Horizontal">
+                    <Button x:Name="LogButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding LogShotCommand}" AutomationProperties.Name="{l:T RangeHands.LogShot}">
+                      <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="target" Size="14" /><TextBlock Text="{l:T RangeHands.LogShot}" /></StackPanel>
+                    </Button>
+                    <Button Classes="o" Margin="0,0,8,6" Command="{Binding TakeBackCommand}" IsEnabled="{Binding CanTakeBack}" AutomationProperties.Name="{l:T RangeHands.TakeBack}">
+                      <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="undo" Size="14" /><TextBlock Text="{l:T RangeHands.TakeBack}" /></StackPanel>
+                    </Button>
+                  </WrapPanel>
+
+                  <!-- the cool-down -->
+                  <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="8">
+                      <TextBlock Classes="micro" Text="{l:T RangeHands.CoolCaps}" />
+                      <!-- a grid, not a horizontal stack, so a long line wraps (es, fi and ja ran past the edge) -->
+                      <Grid ColumnDefinitions="Auto,*">
+                        <c:Icon Kind="clock" Size="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource Ogive.TextMuted}" />
+                        <TextBlock x:Name="CoolLine" Grid.Column="1" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding CoolText}" AutomationProperties.LiveSetting="Polite" />
+                      </Grid>
+                      <WrapPanel Orientation="Horizontal">
+                        <Button Classes="o" Margin="0,0,8,4" Command="{Binding StartCoolCommand}" AutomationProperties.Name="{l:T RangeHands.StartCool}" Content="{l:T RangeHands.StartCool}" />
+                        <Button Classes="o" Margin="0,0,8,4" Command="{Binding StopCoolCommand}" IsEnabled="{Binding CoolRunning}" AutomationProperties.Name="{l:T RangeHands.StopCool}" Content="{l:T RangeHands.StopCool}" />
+                      </WrapPanel>
+                      <Grid x:Name="CoolBoxes" ColumnDefinitions="*,10,*" IsEnabled="{Binding CanEdit}">
+                        <StackPanel Spacing="4">
+                          <TextBlock Classes="small muted" Text="{l:T RangeHands.CoolAfterShot}" TextWrapping="Wrap" />
+                          <TextBox Classes="field" Classes.bad="{Binding CoolShotBad}" Text="{Binding CoolShotText}" PlaceholderText="{l:T RangeHands.CoolHint}"
+                                   AutomationProperties.Name="{l:T RangeHands.CoolAfterShot}" ToolTip.Tip="{l:T RangeHands.CoolTip}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                          <TextBlock Classes="small muted" Text="{l:T RangeHands.CoolAfterString}" TextWrapping="Wrap" />
+                          <TextBox Classes="field" Classes.bad="{Binding CoolStringBad}" Text="{Binding CoolStringText}" PlaceholderText="{l:T RangeHands.CoolHint}"
+                                   AutomationProperties.Name="{l:T RangeHands.CoolAfterString}" ToolTip.Tip="{l:T RangeHands.CoolTip}" />
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- the string -->
+                <StackPanel Grid.Column="2" Spacing="8">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Button Classes="o icon" Width="30" Height="30" Padding="0" Command="{Binding PrevStringCommand}" IsEnabled="{Binding CanPrev}"
+                            ToolTip.Tip="{l:T RangeHands.Act.Prev}" AutomationProperties.Name="{l:T RangeHands.Act.Prev}">
+                      <c:Icon Kind="back" Size="14" />
+                    </Button>
+                    <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding StringTitle}" VerticalAlignment="Center" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Button Grid.Column="2" Classes="o icon" Width="30" Height="30" Padding="0" Command="{Binding NextStringCommand}"
+                            ToolTip.Tip="{l:T RangeHands.Act.Next}" AutomationProperties.Name="{l:T RangeHands.Act.Next}">
+                      <c:Icon Kind="chevron" Size="14" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T RangeHands.NoShots}" IsVisible="{Binding !HasShots}" />
+                  <ItemsControl ItemsSource="{Binding Shots}" IsVisible="{Binding HasShots}" AutomationProperties.Name="{l:T RangeHands.ShotsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="h:HandsShotRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5" Focusable="True" AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="70,*,*,*">
+                            <TextBlock Classes="small muted" Text="{Binding N}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Speed}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Classes="small" Text="{Binding Wait}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Classes="small" Text="{Binding Barrel}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding StatsLine}" AutomationProperties.LiveSetting="Polite" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T RangeHands.BenchKeys}" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Voice: Windows' own offline voice ── -->
+          <ScrollViewer x:Name="VoiceRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsVoiceTab}" Margin="0,0,-10,0">
+            <StackPanel Spacing="12" Margin="0,0,10,0">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="wave" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding VoiceState}" AutomationProperties.LiveSetting="Polite" />
+              </Grid>
+              <CheckBox IsChecked="{Binding Speaking}" IsEnabled="{Binding VoiceReady}" Content="{l:T RangeHands.VoiceOn}" AutomationProperties.Name="{l:T RangeHands.VoiceOn}" />
+              <StackPanel Spacing="6" Margin="24,0,0,0" IsEnabled="{Binding Speaking}">
+                <CheckBox IsChecked="{Binding SayShots}" Content="{l:T RangeHands.SayShotsOn}" AutomationProperties.Name="{l:T RangeHands.SayShotsOn}" />
+                <CheckBox IsChecked="{Binding SayStats}" Content="{l:T RangeHands.SayStatsOn}" AutomationProperties.Name="{l:T RangeHands.SayStatsOn}" />
+                <CheckBox IsChecked="{Binding SayCoolDone}" Content="{l:T RangeHands.SayCoolOn}" AutomationProperties.Name="{l:T RangeHands.SayCoolOn}" />
+              </StackPanel>
+              <Grid ColumnDefinitions="Auto,*" IsEnabled="{Binding VoiceReady}">
+                <TextBlock Classes="small muted" Text="{l:T RangeHands.RateIs}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <c:SegGroup Grid.Column="1" Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T RangeHands.RateIs}">
+                  <ItemsControl ItemsSource="{Binding Rates}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="h:HandsRate">
+                        <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="80" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                     Command="{Binding $parent[UserControl].((h:RangeHandsViewModel)DataContext).ChooseRateCommand}" CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:SegGroup>
+              </Grid>
+              <Button Classes="o" HorizontalAlignment="Left" Command="{Binding TestVoiceCommand}" IsEnabled="{Binding VoiceReady}" AutomationProperties.Name="{l:T RangeHands.TestVoice}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="wave" Size="14" /><TextBlock Text="{l:T RangeHands.TestVoice}" /></StackPanel>
+              </Button>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T RangeHands.VoiceOffline}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Keys: number pad or foot pedal ── -->
+          <ScrollViewer x:Name="KeysRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsKeysTab}" Margin="0,0,-10,0">
+            <StackPanel Spacing="12" Margin="0,0,10,0">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T RangeHands.KeysIntro}" />
+              <ItemsControl ItemsSource="{Binding KeyRows}" AutomationProperties.Name="{l:T RangeHands.KeysName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="h:HandsKeyRow">
+                    <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                      <Grid ColumnDefinitions="*,160,Auto,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <c:Icon Kind="check" Size="13" Foreground="{DynamicResource Ogive.Ok}" IsVisible="{Binding Tested}" />
+                          <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding KeyText}" VerticalAlignment="Center" Classes.muted="{Binding !HasKey}" />
+                        <Button Grid.Column="2" Classes="o" Classes.primary="{Binding Capturing}" Margin="8,0,0,0" Content="{l:T RangeHands.SetKey}"
+                                IsEnabled="{Binding $parent[UserControl].((h:RangeHandsViewModel)DataContext).CanEdit}"
+                                Command="{Binding $parent[UserControl].((h:RangeHandsViewModel)DataContext).SetKeyCommand}" CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding SetKeyName}" />
+                        <Button Grid.Column="3" Classes="o icon" Width="30" Height="30" Padding="0" Margin="6,0,0,0" IsEnabled="{Binding HasKey}"
+                                Command="{Binding $parent[UserControl].((h:RangeHandsViewModel)DataContext).ClearKeyCommand}" CommandParameter="{Binding}"
+                                ToolTip.Tip="{l:T RangeHands.ClearKey}" AutomationProperties.Name="{l:T RangeHands.ClearKey}">
+                          <c:Icon Kind="close" Size="12" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasKeysNote}">
+                <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" IsVisible="{Binding KeysNoteBad}" />
+                <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" IsVisible="{Binding !KeysNoteBad}" />
+                <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding KeysNote}" AutomationProperties.LiveSetting="Polite" />
+              </Grid>
+              <WrapPanel Orientation="Horizontal">
+                <c:StateButton Classes="o" Margin="0,0,8,6" IsOn="{Binding Testing}" Command="{Binding ToggleTestCommand}" AutomationProperties.Name="{l:T RangeHands.TestKeys}">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="check" Size="14" /><TextBlock Text="{l:T RangeHands.TestKeys}" /></StackPanel>
+                </c:StateButton>
+                <Button Classes="o" Margin="0,0,8,6" Command="{Binding ResetKeysCommand}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T RangeHands.ResetKeys}" Content="{l:T RangeHands.ResetKeys}" />
+              </WrapPanel>
+              <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12" IsVisible="{Binding HasTestLine}">
+                <TextBlock x:Name="TestLineText" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding TestLine}" AutomationProperties.LiveSetting="Assertive" />
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

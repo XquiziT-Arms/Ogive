@@ -1,0 +1,338 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Downrange"
+             x:Class="Ogive.Features.Downrange.DownrangeView"
+             x:DataType="n:DownrangeViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.row.sub">
+      <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <!-- one input box: its label, the box and its unit -->
+    <DataTemplate x:Key="BoxTemplate" x:DataType="n:DownrangeBox">
+      <StackPanel Width="150" Margin="0,0,14,10" Spacing="4">
+        <TextBlock Classes="micro" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox Classes="field" Classes.bad="{Binding Bad}" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}"
+                   IsEnabled="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).CanEdit}" AutomationProperties.Name="{Binding Label}"
+                   ToolTip.Tip="{Binding Hint}" AutomationProperties.HelpText="{Binding Hint}" />
+          <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Unit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+        </Grid>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Downrange.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Downrange.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Downrange.Undo}" AutomationProperties.Name="{l:T Downrange.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Downrange.Redo}" AutomationProperties.Name="{l:T Downrange.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Downrange.Close}" AutomationProperties.Name="{l:T Downrange.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read; the load is not saved -->
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+            <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasLoadNote}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadNote}" />
+          </Grid>
+        </StackPanel>
+
+        <ScrollViewer x:Name="DownrangeRegion" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- the muzzle velocity: GMP's engine on the load, at its own powder temperature or a linked range day's -->
+            <Border Classes="card" Padding="16,14">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Downrange.VelocityCaps}" />
+                <c:SegGroup Classes="segments" HorizontalAlignment="Left" IsVisible="{Binding HasDays}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Downrange.VelocityCaps}">
+                  <ItemsControl ItemsSource="{Binding DayChoices}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:DownrangeChoice">
+                        <c:SegButton Classes="o seg" IsOn="{Binding On}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                     Command="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).ChooseDayCommand}" CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:SegGroup>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Downrange.NoDays}" IsVisible="{Binding !HasDays}" />
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding VelocityText}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding VelocityNote}" IsVisible="{Binding HasVelocityNote}" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasDayNote}">
+                  <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding DayNote}" />
+                </Grid>
+                <Button Classes="o" HorizontalAlignment="Left" Command="{Binding TakeDayCommand}" IsVisible="{Binding CanTakeDay}"
+                        Content="{l:T Downrange.TakeDay}" ToolTip.Tip="{l:T Downrange.TakeDayTip}" />
+              </StackPanel>
+            </Border>
+
+            <!-- the inputs, kept per load in downrange.json; each box written when it is left -->
+            <StackPanel x:Name="InputArea" Spacing="6">
+              <TextBlock Classes="micro" Text="{l:T Downrange.ShotCaps}" />
+              <WrapPanel Orientation="Horizontal">
+                <ContentControl Content="{Binding Zero}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <ContentControl Content="{Binding Sight}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <ContentControl Content="{Binding Bc}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <StackPanel Margin="0,0,14,10" Spacing="4">
+                  <TextBlock Classes="micro" Text="{l:T Downrange.Drag}" />
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Downrange.Drag}">
+                    <ItemsControl ItemsSource="{Binding DragChoices}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:DownrangeChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" Padding="12,0" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).ChooseDragCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                </StackPanel>
+              </WrapPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding BcNote}" Margin="0,-4,0,6" />
+              <!-- GMP's aerodynamic jump, off by default -->
+              <WrapPanel x:Name="AeroJumpRow" Orientation="Horizontal" Margin="0,0,0,2">
+                <CheckBox IsChecked="{Binding AeroJump}" IsEnabled="{Binding CanEdit}" Margin="0,0,18,4" ToolTip.Tip="{l:T Downrange.AeroJumpTip}"
+                          AutomationProperties.Name="{l:T Downrange.AeroJump}">
+                  <TextBlock Classes="small" Text="{l:T Downrange.AeroJump}" TextWrapping="Wrap" />
+                </CheckBox>
+                <CheckBox IsChecked="{Binding RightHand}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding AeroJump}" Margin="0,0,0,4"
+                          ToolTip.Tip="{l:T Downrange.RightHandTip}" AutomationProperties.Name="{l:T Downrange.RightHand}">
+                  <TextBlock Classes="small" Text="{l:T Downrange.RightHand}" TextWrapping="Wrap" />
+                </CheckBox>
+              </WrapPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding JumpNote}" IsVisible="{Binding HasJumpNote}" Margin="0,-2,0,6" />
+
+              <TextBlock Classes="micro" Text="{l:T Downrange.AirCaps}" />
+              <WrapPanel Orientation="Horizontal">
+                <ContentControl Content="{Binding Temperature}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <ContentControl Content="{Binding Pressure}" ContentTemplate="{StaticResource BoxTemplate}" IsVisible="{Binding !UseAltitude}" />
+                <ContentControl Content="{Binding Altitude}" ContentTemplate="{StaticResource BoxTemplate}" IsVisible="{Binding UseAltitude}" />
+                <ContentControl Content="{Binding Humidity}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <ContentControl Content="{Binding Wind}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <ContentControl Content="{Binding Direction}" ContentTemplate="{StaticResource BoxTemplate}" />
+              </WrapPanel>
+              <CheckBox IsChecked="{Binding UseAltitude}" IsEnabled="{Binding CanEdit}" Margin="0,-4,0,6" ToolTip.Tip="{l:T Downrange.UseAltitudeTip}">
+                <TextBlock Classes="small" Text="{l:T Downrange.UseAltitude}" TextWrapping="Wrap" />
+              </CheckBox>
+              <CheckBox IsChecked="{Binding WindClock}" Margin="0,0,0,6" AutomationProperties.Name="{l:T Downrange.WindClock}">
+                <TextBlock Classes="small" Text="{l:T Downrange.WindClock}" TextWrapping="Wrap" />
+              </CheckBox>
+
+              <TextBlock Classes="micro" Text="{l:T Downrange.TableCaps}" />
+              <WrapPanel Orientation="Horizontal">
+                <ContentControl Content="{Binding Start}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <ContentControl Content="{Binding Step}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <ContentControl Content="{Binding Max}" ContentTemplate="{StaticResource BoxTemplate}" />
+              </WrapPanel>
+            </StackPanel>
+
+            <!-- the trajectory -->
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="micro" Text="{l:T Downrange.TrajectoryCaps}" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0" IsVisible="{Binding HasResult}">
+                  <TextBlock Classes="small" Text="{l:T Downrange.ModelEstimate}" />
+                </Border>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasResultNote}">
+                <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding ResultNote}" AutomationProperties.LiveSetting="Polite" />
+              </Grid>
+              <StackPanel Spacing="3" IsVisible="{Binding HasResult}">
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Summary}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding TransonicText}" />
+              </StackPanel>
+              <StackPanel x:Name="TrajectoryTable" IsVisible="{Binding HasResult}">
+                <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                  <ItemsControl ItemsSource="{Binding Headers}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).Columns}" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <c:HyphenText Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Lines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:DownrangeLine">
+                      <Border Classes="row" Classes.sub="{Binding Subsonic}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4"
+                              AutomationProperties.Name="{Binding Spoken}">
+                        <ItemsControl ItemsSource="{Binding Cells}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).Columns}" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" Margin="2,0,6,0" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Downrange.ShadedNote}" Margin="0,6,0,0" IsVisible="{Binding HasSubsonic}" />
+              </StackPanel>
+
+              <!-- The scope's clicks (a scope of the Optics & zero sheet, its real click) -->
+              <Border x:Name="ScopeSection" Classes="card" Padding="16,14" IsVisible="{Binding HasResult}">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Downrange.ScopeCaps}" />
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" IsVisible="{Binding HasScopes}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Downrange.ScopeCaps}">
+                    <ItemsControl ItemsSource="{Binding ScopeChoices}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:DownrangeChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).ChooseScopeCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Downrange.NoScopes}" IsVisible="{Binding !HasScopes}" />
+                  <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasScopeNote}">
+                    <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                    <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding ScopeNote}" />
+                  </Grid>
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding ScopeText}" IsVisible="{Binding HasClicks}" />
+                  <Button Classes="o soft" HorizontalAlignment="Left" Command="{Binding TakeScopeSightCommand}" IsVisible="{Binding CanTakeScopeSight}"
+                          Content="{l:T Downrange.TakeScopeSight}" ToolTip.Tip="{l:T Downrange.TakeScopeSightTip}" />
+                  <StackPanel IsVisible="{Binding HasClicks}" MaxWidth="420" HorizontalAlignment="Left">
+                    <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                      <ItemsControl ItemsSource="{Binding ClickHeaders}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <c:HyphenText Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding ClickLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:DownrangeClickLine">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                            <ItemsControl ItemsSource="{Binding Cells}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" Margin="2,0,6,0" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Downrange.ClicksNote}" Margin="0,6,0,0" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- paper, print -->
+              <WrapPanel Orientation="Horizontal" IsVisible="{Binding HasResult}">
+                <c:SegGroup Classes="segments" Margin="0,0,14,6" VerticalAlignment="Center" AutomationProperties.Name="{l:T Card.Paper}">
+                  <StackPanel Orientation="Horizontal">
+                    <c:SegButton Classes="o seg" IsOn="{Binding IsA4}" Padding="14,0" Command="{Binding UseA4Command}" Content="A4" />
+                    <c:SegButton Classes="o seg" IsOn="{Binding IsLetter}" Padding="14,0" Command="{Binding UseLetterCommand}" Content="{l:T Card.Letter}" />
+                  </StackPanel>
+                </c:SegGroup>
+                <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding SavePdfCommand}" AutomationProperties.Name="{l:T Downrange.SavePdf}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="save" Size="14" /><TextBlock Text="{l:T Downrange.SavePdf}" /></StackPanel>
+                </Button>
+                <Button Classes="o" Margin="0,0,8,6" Command="{Binding PrintCommand}" Content="{l:T Card.PrintButton}" ToolTip.Tip="{l:T Card.PrintHint}" />
+              </WrapPanel>
+            </StackPanel>
+
+            <!-- the vertical spread: Monte Carlo of the muzzle velocity, flown down range -->
+            <Border x:Name="SpreadSection" Classes="card" Padding="16,14">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="micro" Text="{l:T Downrange.SpreadCaps}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0" IsVisible="{Binding HasSpread}">
+                    <TextBlock Classes="small" Text="{l:T Downrange.ModelEstimate}" />
+                  </Border>
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Downrange.SpreadIntro}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding SpreadSetup}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="o primary" Command="{Binding RunSpreadCommand}" IsEnabled="{Binding CanRunSpread}" Content="{l:T Downrange.RunSpread}" />
+                  <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CancelSpreadCommand}" IsVisible="{Binding SpreadRunning}"
+                          ToolTip.Tip="{l:T Downrange.CancelSpread}" AutomationProperties.Name="{l:T Downrange.CancelSpread}">
+                    <c:Icon Kind="stop" Size="14" />
+                  </Button>
+                </StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding SpreadRunning}">
+                  <c:Meter Value="{Binding SpreadProgress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Downrange.SpreadRunning}" />
+                  <TextBlock Classes="small muted" Text="{Binding SpreadProgressText}" />
+                </StackPanel>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding SpreadNote}" IsVisible="{Binding HasSpreadNote}" AutomationProperties.LiveSetting="Polite" />
+                <StackPanel IsVisible="{Binding HasSpread}" Spacing="6">
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding SpreadSummary}" />
+                  <StackPanel>
+                    <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                      <ItemsControl ItemsSource="{Binding SpreadHeaders}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <c:HyphenText Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding SpreadLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:DownrangeSpreadLine">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                            <ItemsControl ItemsSource="{Binding Cells}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" Margin="2,0,6,0" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding ModelNote}" />
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Downrange.NotAdvice}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

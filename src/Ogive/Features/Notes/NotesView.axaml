@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Notes"
+             x:Class="Ogive.Features.Notes.NotesView"
+             x:DataType="n:NotesViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="820" MaxWidth="820" MaxHeight="560" Margin="24,64,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Notes.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Notes.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Notes.Undo}" AutomationProperties.Name="{l:T Notes.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Notes.Redo}" AutomationProperties.Name="{l:T Notes.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Notes.Close}" AutomationProperties.Name="{l:T Notes.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="260,*">
+          <!-- the notes, in tab order -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Notes.Empty}" IsVisible="{Binding NoNotes}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasNotes}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:T Notes.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:NoteRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:NotesViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding DateText}" ToolTip.Tip="{Binding DateText}" IsVisible="{Binding HasDate}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Preview}" ToolTip.Tip="{Binding Preview}" IsVisible="{Binding HasPreview}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Button Grid.Row="1" x:Name="AddButton" Classes="o primary" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding AddCommand}" AutomationProperties.Name="{l:T Notes.Add}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Notes.Add}" /></StackPanel>
+            </Button>
+          </Grid>
+          <!-- the chosen note -->
+          <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding HasSelected}" RowSpacing="6">
+            <TextBlock Classes="micro" Text="{l:T Notes.TitleCaps}" />
+            <TextBox x:Name="TitleBox" Grid.Row="1" Classes="field" Text="{Binding TitleText}" AutomationProperties.Name="{l:T Notes.TitleLabel}" />
+            <TextBlock Grid.Row="2" Classes="micro" Margin="0,8,0,0" Text="{l:T Notes.NoteCaps}" />
+            <TextBox x:Name="BodyBox" Grid.Row="3" Classes="field" Text="{Binding BodyText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" VerticalContentAlignment="Top"
+                     AutomationProperties.Name="{l:T Notes.NoteLabel}" />
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+              <Button Classes="o soft" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" ToolTip.Tip="{l:T Notes.MoveUp}" AutomationProperties.Name="{l:T Notes.MoveUp}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="up" Size="14" /><TextBlock Text="{l:T Notes.MoveUp}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" ToolTip.Tip="{l:T Notes.MoveDown}" AutomationProperties.Name="{l:T Notes.MoveDown}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="down" Size="14" /><TextBlock Text="{l:T Notes.MoveDown}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Command="{Binding DeleteCommand}" ToolTip.Tip="{l:T Notes.DeleteTip}" AutomationProperties.Name="{l:T Notes.Delete}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Notes.Delete}" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

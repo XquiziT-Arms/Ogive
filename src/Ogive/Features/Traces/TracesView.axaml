@@ -1,0 +1,290 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Traces"
+             x:Class="Ogive.Features.Traces.TracesView"
+             x:DataType="n:TracesViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Traces.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Traces.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Traces.Undo}" AutomationProperties.Name="{l:T Traces.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Traces.Redo}" AutomationProperties.Name="{l:T Traces.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Traces.Close}" AutomationProperties.Name="{l:T Traces.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read; no load, or the load is not saved -->
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+            <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasLoadNote}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadNote}" />
+          </Grid>
+        </StackPanel>
+
+        <ScrollViewer x:Name="TracesRegion" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- what a strain gauge can and cannot say: always shown -->
+            <Grid ColumnDefinitions="Auto,*">
+              <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{l:T Traces.RelativeNote}" />
+            </Grid>
+
+            <!-- bringing a trace in: the column mapping, checked against a preview -->
+            <Border x:Name="ImportSection" Classes="card" Padding="16,14" IsVisible="{Binding IsImporting}">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="micro" Text="{l:T Traces.ImportCaps}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding ImportFile}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ImportFile}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding ImportInfo}" />
+                <WrapPanel Orientation="Horizontal">
+                  <StackPanel Width="260" Margin="0,0,16,8" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Traces.TimeColumn}" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TimeColumns}" SelectedItem="{Binding TimePick}" AutomationProperties.Name="{l:T Traces.TimeColumn}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="n:TraceColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel Margin="0,0,16,8" Spacing="4" IsVisible="{Binding HasTimeColumn}">
+                    <TextBlock Classes="micro" Text="{l:T Traces.TimeUnit}" />
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Traces.TimeUnit}">
+                      <ItemsControl ItemsSource="{Binding UnitChoices}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:TraceUnitChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" Padding="12,0" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:TracesViewModel)DataContext).PickUnitCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                  </StackPanel>
+                  <StackPanel Width="170" Margin="0,0,16,8" Spacing="4" IsVisible="{Binding !HasTimeColumn}">
+                    <TextBlock Classes="micro" Text="{l:T Traces.Interval}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding IntervalBad}" Text="{Binding IntervalText}" AutomationProperties.Name="{l:T Traces.Interval}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="µs" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Width="260" Margin="0,0,16,8" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Traces.ReadingColumn}" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ReadingColumns}" SelectedItem="{Binding ReadingPick}" AutomationProperties.Name="{l:T Traces.ReadingColumn}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="n:TraceColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </WrapPanel>
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasImportProblem}">
+                  <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding ImportProblem}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasImportNote}">
+                  <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding ImportNote}" />
+                </Grid>
+                <c:TraceChart Height="220" Model="{Binding Preview}" IsVisible="{Binding HasSamples}" AutomationProperties.Name="{l:T Traces.PreviewName}" />
+                <WrapPanel Orientation="Horizontal">
+                  <StackPanel Width="320" Margin="0,0,16,8" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Traces.Name}" />
+                    <TextBox Classes="field" Text="{Binding ImportName}" MaxLength="80" AutomationProperties.Name="{l:T Traces.Name}" />
+                  </StackPanel>
+                  <StackPanel Width="170" Margin="0,0,16,8" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Traces.Charge}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding ImportChargeBad}" Text="{Binding ImportCharge}" PlaceholderText="{l:T Traces.ChargeOptional}"
+                               AutomationProperties.Name="{l:T Traces.Charge}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ChargeUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- the load's library of traces -->
+            <Border x:Name="LibrarySection" Classes="card" Padding="16,14" IsVisible="{Binding !IsImporting}">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="micro" Text="{l:T Traces.LibraryCaps}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="o soft" Height="30" Padding="10,0" Command="{Binding ImportCommand}" IsEnabled="{Binding HasLoad}"
+                          AutomationProperties.Name="{l:T Traces.Import}" ToolTip.Tip="{l:T Traces.ImportTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="12" /><TextBlock Text="{l:T Traces.Import}" /></StackPanel>
+                  </Button>
+                </Grid>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Traces.Empty}" IsVisible="{Binding HasNoTraces}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LibraryNote}" IsVisible="{Binding LibraryNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:TraceItem">
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                        <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" Padding="10,6"
+                                     Command="{Binding SelectCommand}" AutomationProperties.Name="{Binding Title}">
+                          <StackPanel Spacing="2">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </c:SegButton>
+                        <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding DeleteCommand}"
+                                ToolTip.Tip="{Binding DeleteName}" AutomationProperties.Name="{Binding DeleteName}">
+                          <c:Icon Kind="trash" Size="14" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <!-- the trace drawn: its name, charge and note (a box is written when it is left) -->
+            <Border x:Name="InputArea" Classes="card" Padding="16,14">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="HasSelection" />
+                  <Binding Path="!IsImporting" />
+                </MultiBinding>
+              </Border.IsVisible>
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Traces.TraceCaps}" />
+                <WrapPanel Orientation="Horizontal">
+                  <StackPanel Width="320" Margin="0,0,16,8" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Traces.Name}" />
+                    <TextBox Classes="field" Classes.bad="{Binding NameBad}" Text="{Binding NameText}" MaxLength="80" AutomationProperties.Name="{l:T Traces.Name}" />
+                  </StackPanel>
+                  <StackPanel Width="170" Margin="0,0,16,8" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Traces.Charge}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding ChargeBad}" Text="{Binding ChargeText}" PlaceholderText="{l:T Traces.ChargeOptional}"
+                               AutomationProperties.Name="{l:T Traces.Charge}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ChargeUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Width="380" Margin="0,0,0,8" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Traces.Note}" />
+                    <TextBox Classes="field" Text="{Binding NoteText}" MaxLength="500" AutomationProperties.Name="{l:T Traces.Note}" />
+                  </StackPanel>
+                </WrapPanel>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding SourceText}" />
+              </StackPanel>
+            </Border>
+
+            <!-- the overlay: the trace over GMP's pressure–time curve, aligned at shot start -->
+            <Border x:Name="OverlaySection" Classes="card" Padding="16,14">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="HasSelection" />
+                  <Binding Path="!IsImporting" />
+                </MultiBinding>
+              </Border.IsVisible>
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="micro" Text="{l:T Traces.OverlayCaps}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0">
+                    <TextBlock Classes="small" Text="{l:T Traces.ModelEstimateChip}" />
+                  </Border>
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RunText}" />
+                <TextBlock Classes="small muted" Text="{l:T Traces.Running}" IsVisible="{Binding Running}" />
+                <c:TraceChart Height="300" Model="{Binding Chart}" AutomationProperties.Name="{l:T Traces.ChartName}" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasCompareNote}">
+                  <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding CompareNote}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+                <StackPanel IsVisible="{Binding HasCompare}" Spacing="6">
+                  <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                    <Grid ColumnDefinitions="2*,3*,3*">
+                      <TextBlock Classes="small muted" FontWeight="SemiBold" Text="" />
+                      <TextBlock Grid.Column="1" Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.MeasuredCol}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="2" Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.ModelCol}" TextWrapping="Wrap" />
+                    </Grid>
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding CompareLines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:TraceCompareLine">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="2*,3*,3*">
+                            <TextBlock Classes="small" Text="{Binding Label}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Measured}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="2" Classes="small" Text="{Binding Model}" TextWrapping="Wrap" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding CompareSummary}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- the trend across the load's traces of several charges -->
+            <Border x:Name="TrendSection" Classes="card" Padding="16,14">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="HasTraces" />
+                  <Binding Path="!IsImporting" />
+                </MultiBinding>
+              </Border.IsVisible>
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Traces.TrendCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Traces.TrendIntro}" />
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding TrendNote}" IsVisible="{Binding !HasTrend}" />
+                <StackPanel IsVisible="{Binding HasTrend}">
+                  <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                    <Grid ColumnDefinitions="3*,2*,2*,2*,2*,2*">
+                      <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.ColTrace}" TextWrapping="Wrap" Margin="0,0,6,0" VerticalAlignment="Bottom" />
+                      <TextBlock Grid.Column="1" Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.ColCharge}" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,6,0" VerticalAlignment="Bottom" />
+                      <TextBlock Grid.Column="2" Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.ColMeasured}" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,6,0" VerticalAlignment="Bottom" />
+                      <TextBlock Grid.Column="3" Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.ColModel}" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,6,0" VerticalAlignment="Bottom" />
+                      <TextBlock Grid.Column="4" Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.ColMeasuredTime}" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,6,0" VerticalAlignment="Bottom" />
+                      <TextBlock Grid.Column="5" Classes="small muted" FontWeight="SemiBold" Text="{l:T Traces.ColModelTime}" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                    </Grid>
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding TrendLines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:TraceTrendLine">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="3*,2*,2*,2*,2*,2*">
+                            <TextBlock Classes="small" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Charge}" TextAlignment="Right" Margin="0,0,6,0" />
+                            <TextBlock Grid.Column="2" Classes="small" Text="{Binding Measured}" TextAlignment="Right" Margin="0,0,6,0" />
+                            <TextBlock Grid.Column="3" Classes="small" Text="{Binding Model}" TextAlignment="Right" Margin="0,0,6,0" />
+                            <TextBlock Grid.Column="4" Classes="small" Text="{Binding MeasuredTime}" TextAlignment="Right" Margin="0,0,6,0" />
+                            <TextBlock Grid.Column="5" Classes="small" Text="{Binding ModelTime}" TextAlignment="Right" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+        <!-- An import's Add / Cancel stay under what scrolls, always in view -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0" IsVisible="{Binding IsImporting}">
+          <Button Classes="o primary" Command="{Binding AddTraceCommand}" IsEnabled="{Binding CanAdd}" Content="{l:T Traces.Add}" AutomationProperties.Name="{l:T Traces.Add}" />
+          <Button Classes="o soft" Command="{Binding CancelImportCommand}" Content="{l:T Traces.CancelImport}" AutomationProperties.Name="{l:T Traces.CancelImport}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

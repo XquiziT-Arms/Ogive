@@ -1,0 +1,351 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Conditions"
+             xmlns:w="using:Ogive.Features.Weather"
+             x:Class="Ogive.Features.Weather.WeatherView"
+             x:DataType="w:WeatherViewModel">
+  <!-- A string's conditions, typed or from a weather meter's log. -->
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="960" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Weather.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Weather.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Weather.Undo}" AutomationProperties.Name="{l:T Weather.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Weather.Redo}" AutomationProperties.Name="{l:T Weather.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Weather.Close}" AutomationProperties.Name="{l:T Weather.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- a file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock x:Name="FileNoteText" Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <!-- the two lists -->
+        <ContentControl Grid.Row="2" Margin="0,0,0,12">
+          <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Weather.TabsName}">
+                    <ItemsControl ItemsSource="{Binding Tabs}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:RangeChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="90" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((w:WeatherViewModel)DataContext).ChooseTabCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+        </ContentControl>
+
+        <!-- the strings -->
+        <Grid Grid.Row="3" ColumnDefinitions="250,*" IsVisible="{Binding OnStrings}">
+          <Grid RowDefinitions="Auto,*" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{Binding StringsNote}" IsVisible="{Binding HasStringsNote}" />
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <ItemsControl x:Name="StringList" ItemsSource="{Binding Strings}" AutomationProperties.Name="{l:T Weather.StringListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="w:WeatherRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((w:WeatherViewModel)DataContext).ChooseStringCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+          <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasSelected}" Margin="0,0,-10,0">
+            <StackPanel Spacing="14" Margin="0,0,10,0">
+              <TextBlock FontWeight="SemiBold" Text="{Binding StringTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Weather.TypeOrLog}" />
+              <StackPanel x:Name="StringBoxes" Spacing="10" IsEnabled="{Binding CanEdit}">
+                  <Grid ColumnDefinitions="*,10,*,10,*">
+                    <StackPanel Grid.Column="0" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Weather.DateCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding DateBad}" Text="{Binding DateText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Weather.Date}" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Weather.FromCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding FromBad}" Text="{Binding FromText}" PlaceholderText="{l:T Weather.ClockHint}" AutomationProperties.Name="{l:T Weather.From}" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Weather.ToCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding ToBad}" Text="{Binding ToText}" PlaceholderText="{l:T Weather.ClockHint}" AutomationProperties.Name="{l:T Weather.To}" />
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,10,*,10,*">
+                    <StackPanel Grid.Column="0" Spacing="5">
+                      <c:HyphenText Classes="micro" Text="{l:T Weather.AirCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding AirBad}" Text="{Binding AirText}" AutomationProperties.Name="{l:T Weather.Air}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding TemperatureUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Weather.PressureCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding PressureBad}" Text="{Binding PressureText}" AutomationProperties.Name="{l:T Weather.Pressure}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PressureUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <c:HyphenText Classes="micro" Text="{l:T Weather.HumidityCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding HumidityBad}" Text="{Binding HumidityText}" AutomationProperties.Name="{l:T Weather.Humidity}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="%" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Classes="small muted" Text="{l:T RangeDay.PressureIs}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <ContentControl Grid.Column="1"><c:SegGroup Classes="segments" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T RangeDay.PressureIs}">
+                    <ItemsControl ItemsSource="{Binding PressureKinds}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:RangeChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="90" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((w:WeatherViewModel)DataContext).ChoosePressureKindCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup></ContentControl>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,10,*,10,*">
+                    <StackPanel Grid.Column="0" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Weather.WindCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding WindBad}" Text="{Binding WindText}" AutomationProperties.Name="{l:T Weather.Wind}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding WindUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Weather.DirectionCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding DirectionBad}" Text="{Binding DirectionText}" AutomationProperties.Name="{l:T Weather.Direction}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="°" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Weather.AmmoCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding AmmoBad}" Text="{Binding AmmoText}" AutomationProperties.Name="{l:T Weather.Ammo}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding TemperatureUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                  <Button x:Name="ClearButton" Classes="o" HorizontalAlignment="Left" Command="{Binding ClearStringCommand}" AutomationProperties.Name="{l:T Weather.Clear}">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Weather.Clear}" /></StackPanel>
+                  </Button>
+              </StackPanel>
+
+              <StackPanel x:Name="UsedSection" Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Weather.UsedCaps}" />
+                <ItemsControl ItemsSource="{Binding Lines}" AutomationProperties.Name="{l:T Weather.UsedName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="w:WeatherLine">
+                      <Grid ColumnDefinitions="210,*,150" Margin="0,0,0,3">
+                        <TextBlock Classes="small muted" Text="{Binding Label}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="1" Classes="small" Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding Source}" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding LogText}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding DensityText}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding PowderText}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Weather.ModelNote}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Weather.NoLookups}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- the weather logs -->
+        <Grid Grid.Row="3" ColumnDefinitions="300,*" IsVisible="{Binding OnLogs}">
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0" IsVisible="{Binding !HasImport}">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Weather.NoLogs}" IsVisible="{Binding NoLogs}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasLogs}">
+              <ItemsControl x:Name="LogList" ItemsSource="{Binding Logs}" AutomationProperties.Name="{l:T Weather.LogListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="w:WeatherRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((w:WeatherViewModel)DataContext).ChooseLogCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEditLogs}">
+              <Button x:Name="ImportButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding ImportCsvCommand}" IsEnabled="{Binding !Picking}" AutomationProperties.Name="{l:T Weather.ImportCsv}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Weather.ImportCsv}" /></StackPanel>
+              </Button>
+              <Button Classes="o" Margin="0,0,8,6" Command="{Binding DeleteLogCommand}" IsEnabled="{Binding HasLogSelected}" AutomationProperties.Name="{l:T Weather.DeleteLog}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Weather.DeleteLog}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+          <StackPanel Grid.Column="1" Spacing="8" IsVisible="{Binding !HasImport}">
+            <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="19" Text="{l:T Weather.LogsIntro}" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Weather.LogsFile}" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Weather.NoLookups}" />
+          </StackPanel>
+
+          <!-- a CSV file read, waiting to be mapped -->
+          <ScrollViewer x:Name="MappingPanel" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasImport}" Margin="0,0,-10,0">
+            <StackPanel DataContext="{Binding Import}" x:DataType="w:WeatherImport" Spacing="10" Margin="0,0,10,0">
+              <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Weather.MapIntro}" />
+              <Grid ColumnDefinitions="150,*" ColumnSpacing="10">
+                <TextBlock Classes="small" Text="{l:T Weather.LogName}" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Classes="field" Text="{Binding Name}" MaxLength="120" AutomationProperties.Name="{l:T Weather.LogName}" />
+              </Grid>
+              <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapTime}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding TimeColumn}" AutomationProperties.Name="{l:T Weather.MapTime}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapDate}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding DateColumn}" AutomationProperties.Name="{l:T Weather.MapDate}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapOrder}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Orders}" SelectedItem="{Binding Order}" AutomationProperties.Name="{l:T Weather.MapOrder}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:OrderChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapAir}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding AirColumn}" AutomationProperties.Name="{l:T Weather.MapAir}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding TemperatureUnits}" SelectedItem="{Binding AirUnit}" AutomationProperties.Name="{l:T Weather.UnitOfAir}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:UnitChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapPressure}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding PressureColumn}" AutomationProperties.Name="{l:T Weather.MapPressure}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding PressureUnits}" SelectedItem="{Binding PressureUnit}" AutomationProperties.Name="{l:T Weather.UnitOfPressure}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:UnitChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T RangeDay.PressureIs}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ContentControl Grid.Column="1"><c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T RangeDay.PressureIs}">
+                    <ItemsControl ItemsSource="{Binding PressureKinds}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:RangeChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="90" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((w:WeatherViewModel)DataContext).ChooseImportKindCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup></ContentControl>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapHumidity}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding HumidityColumn}" AutomationProperties.Name="{l:T Weather.MapHumidity}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapWind}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding WindColumn}" AutomationProperties.Name="{l:T Weather.MapWind}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding WindUnits}" SelectedItem="{Binding WindUnit}" AutomationProperties.Name="{l:T Weather.UnitOfWind}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:UnitChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapDirection}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding DirectionColumn}" AutomationProperties.Name="{l:T Weather.MapDirection}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.LineOfFire}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T Weather.LineOfFireHint}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Grid Grid.Column="2" ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding LineBad}" Text="{Binding LineText}" AutomationProperties.Name="{l:T Weather.LineOfFire}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="°" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </Grid>
+                  <Grid ColumnDefinitions="150,*,130" ColumnSpacing="10">
+                    <TextBlock Classes="small" Text="{l:T Weather.MapAmmo}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Columns}" SelectedItem="{Binding AmmoColumn}" AutomationProperties.Name="{l:T Weather.MapAmmo}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:ColumnChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding TemperatureUnits}" SelectedItem="{Binding AmmoUnit}" AutomationProperties.Name="{l:T Weather.UnitOfAmmo}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="w:UnitChoice"><TextBlock Text="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+              </StackPanel>
+              <WrapPanel Orientation="Horizontal">
+                <TextBlock Classes="small" Text="{Binding RowsText}" Margin="0,0,18,4" />
+                <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding ReadingsText}" Margin="0,0,18,4" />
+                <TextBlock Classes="small muted" Text="{Binding SkippedText}" Margin="0,0,18,4" />
+                <TextBlock Classes="small muted" Text="{Binding DroppedText}" Margin="0,0,18,4" />
+              </WrapPanel>
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasNote}">
+                <c:Icon Kind="info" Size="14" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding Note}" AutomationProperties.LiveSetting="Polite" />
+              </Grid>
+              <WrapPanel Orientation="Horizontal">
+                <Button x:Name="ImportNowButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding $parent[UserControl].((w:WeatherViewModel)DataContext).ImportNowCommand}"
+                        IsEnabled="{Binding CanImport}" AutomationProperties.Name="{l:T Weather.ImportNow}">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="check" Size="14" /><TextBlock Text="{l:T Weather.ImportNow}" /></StackPanel>
+                </Button>
+                <Button Classes="o" Margin="0,0,8,6" Command="{Binding $parent[UserControl].((w:WeatherViewModel)DataContext).CancelImportCommand}" AutomationProperties.Name="{l:T Weather.CancelImport}">
+                  <TextBlock Text="{l:T Weather.CancelImport}" />
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

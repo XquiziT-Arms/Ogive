@@ -1,0 +1,328 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:r="using:Ogive.Features.RangeMode"
+             x:Class="Ogive.Features.RangeMode.RangeModeView"
+             x:DataType="r:RangeModeViewModel">
+  <UserControl.Styles>
+    <!-- Big touch targets (64 px and up) and big type, for a finger at the bench -->
+    <Style Selector="Button.o.big">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="MinHeight" Value="64" />
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" />
+      <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.o.big:pointerover"><Setter Property="Background" Value="{DynamicResource Ogive.Hover}" /></Style>
+    <Style Selector="Button.o.big.key"><Setter Property="FontSize" Value="34" /><Setter Property="MinHeight" Value="68" /></Style>
+    <Style Selector="Button.o.big.on, Button.o.big.on:pointerover, Button.o.big.go, Button.o.big.go:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Ogive.Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ogive.AccentText}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Text}" />
+    </Style>
+    <Style Selector="Button.o.big.on.warn, Button.o.big.on.warn:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Ogive.Danger}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ogive.Bg}" />
+    </Style>
+    <Style Selector="Button.o.big:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+    <Style Selector="TextBlock.huge"><Setter Property="FontSize" Value="44" /><Setter Property="FontWeight" Value="Bold" /></Style>
+    <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="18" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" /></Style>
+    <Style Selector="TextBlock.caption"><Setter Property="FontSize" Value="18" /></Style>
+    <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="30" /></Style>
+    <Style Selector="TextBlock.tabcharge"><Setter Property="FontSize" Value="22" /></Style>
+    <Style Selector="TextBlock.tabcount"><Setter Property="FontSize" Value="16" /></Style>
+    <Style Selector="TextBlock.stoptitle"><Setter Property="FontSize" Value="34" /></Style>
+    <Style Selector="TextBlock.stoptext, TextBlock.bannertext, TextBlock.lastshot"><Setter Property="FontSize" Value="20" /></Style>
+    <Style Selector="TextBlock.charge"><Setter Property="FontSize" Value="26" /></Style>
+    <Style Selector="TextBlock.entry"><Setter Property="FontSize" Value="48" /></Style>
+    <Style Selector="TextBlock.enter"><Setter Property="FontSize" Value="28" /></Style>
+    <!-- late merge: the easy-read type runs wider, and de "Schuss hinzufügen" broke inside its long word -->
+    <Style Selector=":is(Window).easyread TextBlock.enter"><Setter Property="FontSize" Value="25" /></Style>
+    <Style Selector="TextBlock.undo"><Setter Property="FontSize" Value="23" /></Style>
+    <Style Selector="TextBlock.footer"><Setter Property="FontSize" Value="18" /></Style>
+    <Style Selector="TextBlock.shotv"><Setter Property="FontSize" Value="26" /></Style>
+    <Style Selector="Button.o.big.tab"><Setter Property="MinWidth" Value="150" /></Style>
+    <Style Selector="Button.o.big.head"><Setter Property="MinWidth" Value="150" /></Style>
+    <Style Selector="Button.o.big.wide"><Setter Property="MinHeight" Value="76" /></Style>
+    <Style Selector="Button.o.big.sign"><Setter Property="FontSize" Value="21" /><Setter Property="Padding" Value="6,4" /></Style>
+    <Style Selector="Button.o.big.sign TextBlock"><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="TextAlignment" Value="Center" /></Style>
+    <Style Selector="Border.stat"><Setter Property="Padding" Value="12,8" /></Style>
+
+    <!-- Range mode fits every window down to the least one (960 × 540, 200 % of 1080p): smaller type
+         and 52 px targets on a laptop screen, 44 px targets (the floor) on the least window; Add shot and Undo always
+         sit above the footer, and the keys take the room left (RangeModeView.axaml.cs sets the classes) -->
+    <Style Selector="Border#Root.compact Button.o.big"><Setter Property="MinHeight" Value="52" /><Setter Property="FontSize" Value="21" /><Setter Property="Padding" Value="12,4" /></Style>
+    <Style Selector="Border#Root.compact Button.o.big.key"><Setter Property="MinHeight" Value="52" /><Setter Property="FontSize" Value="30" /></Style>
+    <Style Selector="Border#Root.compact Button.o.big.wide"><Setter Property="MinHeight" Value="60" /></Style>
+    <Style Selector="Border#Root.compact Button.o.big.tab"><Setter Property="MinWidth" Value="128" /></Style>
+    <Style Selector="Border#Root.compact Button.o.big.head"><Setter Property="MinWidth" Value="128" /></Style>
+    <Style Selector="Border#Root.compact Button.o.big.sign"><Setter Property="FontSize" Value="19" /><Setter Property="Padding" Value="6,2" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.huge"><Setter Property="FontSize" Value="34" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.label"><Setter Property="FontSize" Value="16" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.caption"><Setter Property="FontSize" Value="15" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.title"><Setter Property="FontSize" Value="24" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.tabcharge"><Setter Property="FontSize" Value="19" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.tabcount"><Setter Property="FontSize" Value="14" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.stoptitle"><Setter Property="FontSize" Value="26" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.stoptext, Border#Root.compact TextBlock.bannertext, Border#Root.compact TextBlock.lastshot"><Setter Property="FontSize" Value="17" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.charge"><Setter Property="FontSize" Value="21" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.entry"><Setter Property="FontSize" Value="38" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.enter"><Setter Property="FontSize" Value="23" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.undo"><Setter Property="FontSize" Value="19" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.footer"><Setter Property="FontSize" Value="15" /></Style>
+    <Style Selector="Border#Root.compact TextBlock.shotv"><Setter Property="FontSize" Value="21" /></Style>
+    <Style Selector="Border#Root.compact Border.stat"><Setter Property="Padding" Value="10,4" /></Style>
+    <Style Selector="Border#Root.compact Border.banner"><Setter Property="Padding" Value="14,6" /></Style>
+
+    <Style Selector="Border#Root.tiny Button.o.big"><Setter Property="MinHeight" Value="44" /><Setter Property="FontSize" Value="17" /><Setter Property="Padding" Value="8,2" /></Style>
+    <Style Selector="Border#Root.tiny Button.o.big.key"><Setter Property="MinHeight" Value="44" /><Setter Property="FontSize" Value="24" /></Style>
+    <Style Selector="Border#Root.tiny Button.o.big.wide"><Setter Property="MinHeight" Value="48" /></Style>
+    <Style Selector="Border#Root.tiny Button.o.big.tab"><Setter Property="MinWidth" Value="100" /></Style>
+    <Style Selector="Border#Root.tiny Button.o.big.head"><Setter Property="MinWidth" Value="96" /></Style>
+    <Style Selector="Border#Root.tiny Button.o.big.sign"><Setter Property="FontSize" Value="16" /><Setter Property="Padding" Value="4,2" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.huge"><Setter Property="FontSize" Value="24" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.label"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.caption"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.title"><Setter Property="FontSize" Value="19" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.tabcharge"><Setter Property="FontSize" Value="16" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.tabcount"><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.stoptitle"><Setter Property="FontSize" Value="20" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.stoptext, Border#Root.tiny TextBlock.bannertext, Border#Root.tiny TextBlock.lastshot"><Setter Property="FontSize" Value="14" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.charge"><Setter Property="FontSize" Value="17" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.entry"><Setter Property="FontSize" Value="28" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.enter"><Setter Property="FontSize" Value="18" /></Style>
+    <!-- On the least window the plus gives its room to the words (de "Schuss hinzufügen" took 3 lines) -->
+    <Style Selector="Border#Root.tiny Button#EnterButton c|Icon.enter"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.undo"><Setter Property="FontSize" Value="15" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.footer"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Border#Root.tiny TextBlock.shotv"><Setter Property="FontSize" Value="17" /></Style>
+    <Style Selector="Border#Root.tiny Border.stat"><Setter Property="Padding" Value="8,2" /></Style>
+    <Style Selector="Border#Root.tiny Border.banner"><Setter Property="Padding" Value="10,4" /></Style>
+    <Style Selector="Border#Root.tiny c|Icon.bannericon"><Setter Property="Size" Value="24" /></Style>
+
+    <!-- In sunlight the keys' black edge hid the focus ring; a 3 px black ring 2 px clear of the edge -->
+    <Style Selector="Border#Root.sun Button.o.big:focus-visible /template/ Border#Body">
+      <Setter Property="BoxShadow" Value="0 0 0 2 #FFFFFF, 0 0 0 5 #000000" />
+    </Style>
+  </UserControl.Styles>
+
+  <ThemeVariantScope x:Name="Scope">
+    <!-- A window of its own to a screen reader, and Tab cycles inside it (not into the window behind) -->
+    <Border x:Name="Root" Background="{DynamicResource Ogive.Bg}" KeyboardNavigation.TabNavigation="Cycle"
+            AutomationProperties.ControlTypeOverride="Window" AutomationProperties.AccessibilityView="Control" AutomationProperties.Name="{l:T RangeMode.Title}">
+      <Grid x:Name="Frame" RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="22,16,22,14">
+        <!-- header: the workup, the theme, save and done -->
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="caption" FontWeight="SemiBold" Foreground="{DynamicResource Ogive.TextMuted}" Text="{l:T RangeMode.Title}" />
+            <TextBlock Classes="title" FontWeight="Bold" Foreground="{DynamicResource Ogive.Text}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <c:StateButton x:Name="SunlightButton" Classes="o big head" Classes.on="{Binding Sunlight}" IsOn="{Binding Sunlight}" Command="{Binding ToggleSunlightCommand}"
+                    AutomationProperties.Name="{l:T RangeMode.Sunlight}" ToolTip.Tip="{l:T RangeMode.SunlightTip}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="sun" Size="22" /><TextBlock Text="{l:T RangeMode.Sunlight}" /></StackPanel>
+            </c:StateButton>
+            <Button Classes="o big head" Command="{Binding SaveCommand}" IsEnabled="{Binding HasPending}"
+                    AutomationProperties.Name="{l:T RangeMode.Save}" ToolTip.Tip="{l:T RangeMode.SaveTip}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="save" Size="22" /><TextBlock Text="{l:T RangeMode.Save}" /></StackPanel>
+            </Button>
+            <Button x:Name="DoneButton" Classes="o big go head" Command="{Binding CloseCommand}"
+                    AutomationProperties.Name="{l:T RangeMode.Done}" ToolTip.Tip="{l:T RangeMode.DoneTip}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="check" Size="22" /><TextBlock Text="{l:T RangeMode.Done}" /></StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the strings: one big tab per charge -->
+        <Grid x:Name="TabsRow" Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+          <Button Classes="o big" Width="64" Command="{Binding PrevStringCommand}" AutomationProperties.Name="{l:T RangeMode.Prev}" ToolTip.Tip="{l:T RangeMode.Prev}">
+            <c:Icon Kind="back" Size="24" />
+          </Button>
+          <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="10,0">
+            <ItemsControl ItemsSource="{Binding Strings}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="r:RangeStringItem">
+                  <c:SegButton Classes="o big tab" IsOn="{Binding On}" Command="{Binding Owner.PickCommand}" CommandParameter="{Binding}"
+                          AutomationProperties.Name="{Binding Spoken}">
+                    <StackPanel Spacing="0">
+                      <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                        <c:Icon Kind="stop" Size="20" IsVisible="{Binding PastStop}" VerticalAlignment="Center" />
+                        <TextBlock Classes="tabcharge" Text="{Binding Charge}" />
+                      </StackPanel>
+                      <TextBlock Classes="tabcount" FontWeight="Normal" HorizontalAlignment="Center" Text="{Binding Count}" />
+                    </StackPanel>
+                  </c:SegButton>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Button Grid.Column="2" Classes="o big" Width="64" Command="{Binding NextStringCommand}" AutomationProperties.Name="{l:T RangeMode.Next}" ToolTip.Tip="{l:T RangeMode.Next}">
+            <c:Icon Kind="arrow" Size="24" />
+          </Button>
+        </Grid>
+
+        <!-- stop and check, across the screen; and the journal that could not be written -->
+        <StackPanel x:Name="Banners" Grid.Row="2" Spacing="8" Margin="0,12,0,0">
+          <Border Classes="banner" Padding="18,12" CornerRadius="10" BorderThickness="4" BorderBrush="{DynamicResource Ogive.Danger}" Background="{DynamicResource Ogive.DangerSoft}" IsVisible="{Binding Stopped}">
+            <Grid ColumnDefinitions="Auto,*">
+              <c:Icon Classes="bannericon" Kind="stop" Size="40" Foreground="{DynamicResource Ogive.Danger}" VerticalAlignment="Center" Margin="0,0,16,0" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="stoptitle" FontWeight="Black" Foreground="{DynamicResource Ogive.Danger}" TextWrapping="Wrap" Text="{l:T Workup.StopAndCheck}" />
+                <TextBlock Classes="stoptext" FontWeight="SemiBold" Foreground="{DynamicResource Ogive.Text}" TextWrapping="Wrap" Text="{Binding StopText}" AutomationProperties.LiveSetting="Assertive" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Classes="banner" Padding="18,10" CornerRadius="10" BorderThickness="3" BorderBrush="{DynamicResource Ogive.Warn}" Background="{DynamicResource Ogive.WarnSoft}" IsVisible="{Binding JournalFailed}">
+            <Grid ColumnDefinitions="Auto,*">
+              <c:Icon Classes="bannericon" Kind="alert" Size="30" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Center" Margin="0,0,14,0" />
+              <TextBlock Grid.Column="1" Classes="bannertext" FontWeight="SemiBold" Foreground="{DynamicResource Ogive.Text}" TextWrapping="Wrap" Text="{l:T RangeMode.JournalBanner}" AutomationProperties.LiveSetting="Assertive" />
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <!-- the string: its numbers and shots | the keypad | the signs -->
+        <Grid x:Name="Middle" Grid.Row="3" ColumnDefinitions="1*,1*,1.1*" Margin="0,12,0,0">
+          <!-- the numbers, live -->
+          <Grid RowDefinitions="Auto,Auto,*" Margin="0,0,16,0">
+            <TextBlock Classes="charge" FontWeight="Bold" Foreground="{DynamicResource Ogive.Text}" Text="{Binding ChargeText}" />
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,8,0,8">
+              <Border Classes="card stat" Margin="0,0,6,6" BorderThickness="2" BorderBrush="{DynamicResource Ogive.BorderStrong}" CornerRadius="10">
+                <StackPanel><TextBlock Classes="label" Text="{l:T RangeMode.Shots}" /><TextBlock Classes="huge" Foreground="{DynamicResource Ogive.Text}" Text="{Binding ShotsText}" /></StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="card stat" Margin="6,0,0,6" BorderThickness="2" BorderBrush="{DynamicResource Ogive.BorderStrong}" CornerRadius="10">
+                <StackPanel>
+                  <TextBlock Classes="label"><Run Text="{l:T RangeMode.Mean}" /><Run Text=" " /><Run Text="{Binding SpeedUnit}" /></TextBlock>
+                  <TextBlock Classes="huge" Foreground="{DynamicResource Ogive.Text}" Text="{Binding MeanText}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Row="1" Classes="card stat" Margin="0,6,6,0" BorderThickness="2" BorderBrush="{DynamicResource Ogive.BorderStrong}" CornerRadius="10">
+                <StackPanel>
+                  <TextBlock Classes="label"><Run Text="{l:T RangeMode.Sd}" /><Run Text=" " /><Run Text="{Binding SpeedUnit}" /></TextBlock>
+                  <TextBlock Classes="huge" Foreground="{DynamicResource Ogive.Text}" Text="{Binding SdText}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Row="1" Grid.Column="1" Classes="card stat" Margin="6,6,0,0" BorderThickness="2" BorderBrush="{DynamicResource Ogive.BorderStrong}" CornerRadius="10">
+                <StackPanel>
+                  <TextBlock Classes="label"><Run Text="{l:T RangeMode.Es}" /><Run Text=" " /><Run Text="{Binding SpeedUnit}" /></TextBlock>
+                  <TextBlock Classes="huge" Foreground="{DynamicResource Ogive.Text}" Text="{Binding EsText}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Shots}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="r:RangeShotItem">
+                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ogive.Border}" Padding="4,6">
+                      <!-- The signs sit under the number and the speed, across the row's width, so a long word
+                           ("Auswerfermarke") is never broken inside itself in the third of the screen this list has -->
+                      <Grid ColumnDefinitions="44,Auto,*" RowDefinitions="Auto,Auto">
+                        <TextBlock FontSize="20" Foreground="{DynamicResource Ogive.TextMuted}" Text="{Binding Number}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="shotv" FontWeight="Bold" Foreground="{DynamicResource Ogive.Text}" Text="{Binding Velocity}" VerticalAlignment="Center" MinWidth="90" />
+                        <c:Icon Grid.Column="2" Kind="stop" Size="18" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource Ogive.Danger}" IsVisible="{Binding Flagged}" />
+                        <WrapPanel x:Name="SignsRow" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center">
+                          <TextBlock x:Name="SignsText" FontSize="17" Margin="0,0,6,0" Foreground="{DynamicResource Ogive.Text}" Text="{Binding Signs}" TextWrapping="Wrap" />
+                          <TextBlock FontSize="15" FontStyle="Italic" Foreground="{DynamicResource Ogive.TextMuted}" Text="{l:T RangeMode.NotSavedMark}" TextWrapping="Wrap" IsVisible="{Binding Pending}" />
+                        </WrapPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- the keypad: the entry, the keys in the room left, Add shot and Undo always at the bottom -->
+          <Grid x:Name="Keypad" Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" Margin="0,0,16,0">
+            <Border Padding="14,4" CornerRadius="10" BorderThickness="3" Background="{DynamicResource Ogive.Surface}"
+                    BorderBrush="{DynamicResource Ogive.BorderStrong}" Classes.bad="{Binding EntryBad}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="entry" FontWeight="Bold" Foreground="{DynamicResource Ogive.Text}" Text="{Binding EntryShown}" HorizontalAlignment="Right"
+                           AutomationProperties.Name="{l:T RangeMode.Entry}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Grid.Column="1" FontSize="18" Margin="10,0,0,6" VerticalAlignment="Bottom" Foreground="{DynamicResource Ogive.TextMuted}" Text="{Binding SpeedUnit}" />
+              </Grid>
+            </Border>
+            <TextBlock Grid.Row="1" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Ogive.Danger}" TextWrapping="Wrap" Text="{Binding EntryNote}"
+                       IsVisible="{Binding EntryNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="2,4,0,0" />
+            <!-- the keys fill the room (their least height, 44 px on the least window, scrolls only below that) -->
+            <ScrollViewer x:Name="KeysScroll" Grid.Row="2" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <!-- 2 px more round the keys, so the sunlight ring's 5 px (3 margin + 2) is not clipped at the scroller's edge -->
+              <Grid x:Name="Keys" Margin="2" ColumnDefinitions="*,*,*" RowDefinitions="*,*,*,*">
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="7" Command="{Binding KeyCommand}" CommandParameter="7" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="8" Command="{Binding KeyCommand}" CommandParameter="8" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="9" Command="{Binding KeyCommand}" CommandParameter="9" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="4" Command="{Binding KeyCommand}" CommandParameter="4" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="5" Command="{Binding KeyCommand}" CommandParameter="5" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="6" Command="{Binding KeyCommand}" CommandParameter="6" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="1" Command="{Binding KeyCommand}" CommandParameter="1" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="2" Command="{Binding KeyCommand}" CommandParameter="2" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="3" Command="{Binding KeyCommand}" CommandParameter="3" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="{Binding DecimalKey}" Command="{Binding KeyCommand}" CommandParameter="{Binding DecimalKey}"
+                        AutomationProperties.Name="{l:T RangeMode.DecimalKey}" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Content="0" Command="{Binding KeyCommand}" CommandParameter="0" />
+                <Button Classes="o big key" Margin="3" VerticalAlignment="Stretch" Command="{Binding BackCommand}" AutomationProperties.Name="{l:T RangeMode.BackKey}" ToolTip.Tip="{l:T RangeMode.BackKey}">
+                  <c:Icon Kind="back" Size="28" />
+                </Button>
+              </Grid>
+            </ScrollViewer>
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+              <Button x:Name="EnterButton" Classes="o big go wide" Margin="3" Command="{Binding EnterCommand}" AutomationProperties.Name="{l:T RangeMode.Enter}">
+                <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Center">
+                  <c:Icon Classes="enter" Kind="plus" Size="24" Margin="0,0,10,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="enter" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{l:T RangeMode.Enter}" />
+                </Grid>
+              </Button>
+              <Button x:Name="UndoButton" Grid.Column="1" Classes="o big wide" Margin="3" Command="{Binding UndoShotCommand}" IsEnabled="{Binding CanTap}"
+                      AutomationProperties.Name="{l:T RangeMode.UndoShot}" ToolTip.Tip="{l:T RangeMode.UndoShot}">
+                <!-- Like Add shot's, the label takes two lines before it trims (af "Maak ongedaan", nl "Ongedaan maken" at 1366x768) -->
+                <Grid ColumnDefinitions="Auto,*"><c:Icon Kind="undo" Size="22" Margin="0,0,8,0" VerticalAlignment="Center" /><c:HyphenText Grid.Column="1" Classes="undo" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{l:T RangeMode.UndoShotShort}" /></Grid>
+              </Button>
+            </Grid>
+          </Grid>
+
+          <!-- the signs of the last shot; the bolt taps in one row, so "hard" needs no scroll -->
+          <ScrollViewer x:Name="SignsScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="4" IsEnabled="{Binding CanTap}">
+              <TextBlock Classes="lastshot" FontWeight="SemiBold" Foreground="{DynamicResource Ogive.Text}" TextWrapping="Wrap" Text="{Binding LastShotText}" />
+              <TextBlock Classes="label" Text="{l:T RangeMode.PrimerCaps}" Margin="0,2,0,0" Background="Transparent" ToolTip.Tip="{l:T Gloss.primer.Text}" />
+              <UniformGrid Columns="2">
+                <c:SegButton Classes="o big sign" Margin="3" IsOn="{Binding PrimerNormal}" Command="{Binding TapPrimerCommand}" CommandParameter="normal" AutomationProperties.Name="{l:T Workup.Primer.normal}"><TextBlock Text="{l:T Workup.Primer.normal}" /></c:SegButton>
+                <c:SegButton Classes="o big sign warn" Margin="3" IsOn="{Binding PrimerFlattened}" Command="{Binding TapPrimerCommand}" CommandParameter="flattened" AutomationProperties.Name="{l:T Workup.Primer.flattened}"><TextBlock Text="{l:T Workup.Primer.flattened}" /></c:SegButton>
+                <c:SegButton Classes="o big sign warn" Margin="3" IsOn="{Binding PrimerCratered}" Command="{Binding TapPrimerCommand}" CommandParameter="cratered" AutomationProperties.Name="{l:T Workup.Primer.cratered}"><TextBlock Text="{l:T Workup.Primer.cratered}" /></c:SegButton>
+                <c:SegButton Classes="o big sign warn" Margin="3" IsOn="{Binding PrimerPierced}" Command="{Binding TapPrimerCommand}" CommandParameter="pierced" AutomationProperties.Name="{l:T Workup.Primer.pierced}"><TextBlock Text="{l:T Workup.Primer.pierced}" /></c:SegButton>
+              </UniformGrid>
+              <TextBlock Classes="label" Text="{l:T RangeMode.EjectorCaps}" Margin="0,2,0,0" Background="Transparent" ToolTip.Tip="{l:T Gloss.ejectormark.Text}" />
+              <c:StateButton x:Name="EjectorButton" Classes="o big sign warn" Margin="3" Classes.on="{Binding Ejector}" IsOn="{Binding Ejector}" Command="{Binding TapEjectorCommand}" AutomationProperties.Name="{l:T RangeMode.EjectorTap}">
+                <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Center"><!-- A Grid, not a StackPanel, so a long word wraps at its soft hyphen (de Auswerfer-marke at 960x540) -->
+                  <c:Icon Kind="check" Size="22" Margin="0,0,8,0" IsVisible="{Binding Ejector}" VerticalAlignment="Center" /><c:HyphenText Grid.Column="1" Text="{l:T RangeMode.EjectorTap}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" /></Grid>
+              </c:StateButton>
+              <TextBlock Classes="label" Text="{l:T RangeMode.BoltCaps}" Margin="0,2,0,0" Background="Transparent" ToolTip.Tip="{l:T Gloss.boltlift.Text}" />
+              <UniformGrid x:Name="BoltRow" Columns="3">
+                <c:SegButton Classes="o big sign" Margin="3" IsOn="{Binding BoltNormal}" Command="{Binding TapBoltCommand}" CommandParameter="normal" AutomationProperties.Name="{l:T Workup.Bolt.normal}"><TextBlock Text="{l:T Workup.Bolt.normal}" /></c:SegButton>
+                <c:SegButton Classes="o big sign warn" Margin="3" IsOn="{Binding BoltSticky}" Command="{Binding TapBoltCommand}" CommandParameter="sticky" AutomationProperties.Name="{l:T Workup.Bolt.sticky}"><TextBlock Text="{l:T Workup.Bolt.sticky}" /></c:SegButton>
+                <c:SegButton x:Name="BoltHardButton" Classes="o big sign warn" Margin="3" IsOn="{Binding BoltHard}" Command="{Binding TapBoltCommand}" CommandParameter="hard" AutomationProperties.Name="{l:T Workup.Bolt.hard}"><TextBlock Text="{l:T Workup.Bolt.hard}" /></c:SegButton>
+              </UniformGrid>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- what is not saved yet: on the disk, never lost -->
+        <Border x:Name="Footer" Grid.Row="4" Margin="0,10,0,0" Padding="14,6" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource Ogive.BorderStrong}" Background="{DynamicResource Ogive.Surface}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:Icon Kind="shield" Size="22" Foreground="{DynamicResource Ogive.Text}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBlock Grid.Column="1" Classes="footer" FontWeight="SemiBold" Foreground="{DynamicResource Ogive.Text}" TextWrapping="Wrap" Text="{Binding PendingText}" AutomationProperties.LiveSetting="Polite" />
+            <!-- The cool-down (set on the Hands-free range sheet) -->
+            <TextBlock Grid.Column="2" Margin="14,0,0,0" Classes="footer" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Ogive.Text}"
+                       Text="{Binding CoolText}" IsVisible="{Binding CoolText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </ThemeVariantScope>
+</UserControl>

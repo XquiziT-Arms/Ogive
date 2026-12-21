@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:b="using:Ogive.Features.Bnp1List"
+             x:Class="Ogive.Features.Bnp1List.ImportLinesView"
+             x:DataType="b:ImportLinesModel"
+             IsVisible="{Binding IsOpen}">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.cell">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+  </UserControl.Styles>
+  <!-- Which lines of a User lines file come in, over the Kolbe powders list -->
+  <Border Background="{DynamicResource Ogive.Surface}" CornerRadius="10" Padding="26,20,26,16">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+      <StackPanel Spacing="6" Margin="0,0,0,12">
+        <TextBlock Classes="heading" Text="{l:T KolbeList.ImportUserTitle}" TextWrapping="Wrap" />
+        <TextBlock FontWeight="SemiBold" Text="{Binding From}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding From}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T KolbeList.ImportUserDescr}" />
+      </StackPanel>
+      <Grid Grid.Row="1" ColumnDefinitions="34,3*,3*,2*,3*" Margin="0,0,14,6">
+        <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Bnp1List.PowderCaps}" />
+        <TextBlock Grid.Column="2" Classes="micro" Text="{l:T KolbeList.NameCaps}" />
+        <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Bnp1List.BaCaps}" />
+        <TextBlock Grid.Column="4" Classes="micro" Text="{l:T KolbeList.ChangeCaps}" />
+      </Grid>
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Rows}" Margin="0,0,14,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="b:ImportLineRow">
+              <Grid ColumnDefinitions="34,3*,3*,2*,3*" MinHeight="32">
+                <CheckBox IsChecked="{Binding Bring, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Spoken}" />
+                <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Powder}" ToolTip.Tip="{Binding Powder}" FontWeight="Medium" />
+                <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                <TextBlock Grid.Column="3" Classes="cell small" Text="{Binding Value}" ToolTip.Tip="{Binding Value}" />
+                <TextBlock Grid.Column="4" Classes="cell small muted" Text="{Binding Change}" ToolTip.Tip="{Binding Change}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="o soft" Content="{l:T KolbeList.TickAll}" Command="{Binding AllCommand}" />
+          <Button Classes="o soft" Content="{l:T KolbeList.TickNone}" Command="{Binding NoneCommand}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding BackCommand}" />
+          <Button x:Name="Go" Classes="o primary" Content="{l:T Import.Button}" Command="{Binding ImportCommand}" IsEnabled="{Binding CanImport}" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

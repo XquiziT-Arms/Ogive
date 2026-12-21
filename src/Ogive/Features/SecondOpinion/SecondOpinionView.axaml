@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:o="using:Ogive.Features.SecondOpinion"
+             x:Class="Ogive.Features.SecondOpinion.SecondOpinionView"
+             x:DataType="o:SecondOpinionViewModel">
+  <UserControl.Styles>
+    <!-- the highest and lowest of a quantity the models disagree on -->
+    <Style Selector="TextBlock.cell"><Setter Property="FontWeight" Value="Normal" /></Style>
+    <Style Selector="TextBlock.cell.marked"><Setter Property="FontWeight" Value="Bold" /></Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <!-- a line of the table: the quantity, a cell per model, and below it what the models do on it. The cells take 768
+         (6 x 128, whole pixels per column, so layout rounding never pushes the last past its grid); the label the rest -->
+    <DataTemplate x:Key="LineTemplate" x:DataType="o:OpinionLine">
+      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,6" AutomationProperties.Name="{Binding Spoken}">
+        <Grid ColumnDefinitions="*,768" RowDefinitions="Auto,Auto">
+          <c:HyphenText Classes="small" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="o:OpinionCell">
+                <TextBlock Classes="stat cell" FontSize="15" Text="{Binding Text}" Margin="0,0,8,0" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding Text}" Classes.marked="{Binding Marked}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,4,0,0" IsVisible="{Binding HasVerdict}">
+            <c:Icon Kind="alert" Size="12" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,6,0" IsVisible="{Binding Split}" />
+            <c:Icon Kind="check" Size="12" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,6,0" IsVisible="{Binding !Split}" />
+            <TextBlock Grid.Column="1" Classes="small" Classes.muted="{Binding !Split}" TextWrapping="Wrap" Text="{Binding Verdict}" />
+          </Grid>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Second.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Second.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Second.Close}" AutomationProperties.Name="{l:T Second.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <ScrollViewer x:Name="SecondRegion" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="12">
+            <TextBlock Classes="small muted" Text="{l:T Second.Running}" IsVisible="{Binding Running}" AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasNote}">
+              <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding Note}" AutomationProperties.LiveSetting="Polite" />
+            </Grid>
+
+            <StackPanel Spacing="12" IsVisible="{Binding HasResult}">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="micro" Text="{l:T Second.ResultsCaps}" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0"><TextBlock Classes="small" Text="{l:T Second.ModelEstimate}" /></Border>
+              </Grid>
+
+              <!-- the heads: a column per model, in its curve's colour and line -->
+              <Grid ColumnDefinitions="*,768">
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Heads}" AutomationProperties.Name="{l:T Second.Models}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="o:OpinionHead">
+                      <StackPanel Margin="0,0,8,0" Spacing="2" AutomationProperties.Name="{Binding Spoken}">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" d:Ui.Tone="{Binding Tone}" />
+                        <TextBlock Classes="small" Text="{Binding Sub}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small" Text="{Binding Line}" d:Ui.Tone="{Binding Tone}" TextWrapping="Wrap" />
+                        <Border Classes="chip" HorizontalAlignment="Left" IsVisible="{Binding InUse}" ToolTip.Tip="{l:T Second.InUseTip}">
+                          <TextBlock Classes="small" Text="{l:T Second.InUse}" />
+                        </Border>
+                        <Border Classes="chip tone-ok" HorizontalAlignment="Left" IsVisible="{Binding Closest}" ToolTip.Tip="{l:T Second.ClosestTip}">
+                          <TextBlock Classes="small" Text="{l:T Second.Closest}" TextWrapping="Wrap" />
+                        </Border>
+                        <TextBlock Classes="small faint" Text="{l:T Second.Seeded}" IsVisible="{Binding Seeded}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding InUseNote}" IsVisible="{Binding HasInUseNote}" />
+
+              <ItemsControl ItemsSource="{Binding Lines}" ItemTemplate="{StaticResource LineTemplate}" AutomationProperties.Name="{l:T Second.ResultsCaps}" />
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding Rule}" />
+
+              <!-- the curves: Gordon's solid in brass, BNP1 at each heat loss in the pin colours and line styles of the heads -->
+              <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding HasCurves}">
+                <Border Classes="card" Padding="0">
+                  <Grid RowDefinitions="Auto,220">
+                    <TextBlock Classes="small muted" Text="{Binding PressureCaption}" Margin="12,8,12,0" />
+                    <c:CurveChart Grid.Row="1" Model="{Binding PressureChart}" Margin="8,8,12,8" AutomationProperties.Name="{Binding PressureCaption}" />
+                  </Grid>
+                </Border>
+                <Border Grid.Column="2" Classes="card" Padding="0">
+                  <Grid RowDefinitions="Auto,220">
+                    <TextBlock Classes="small muted" Text="{Binding VelocityCaption}" Margin="12,8,12,0" />
+                    <c:CurveChart Grid.Row="1" Model="{Binding VelocityChart}" Margin="8,8,12,8" AutomationProperties.Name="{Binding VelocityCaption}" />
+                  </Grid>
+                </Border>
+              </Grid>
+
+              <!-- the measured shots: velocity only, GMP's Chrono vs Sim per model -->
+              <StackPanel x:Name="MeasuredSection" Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Second.MeasuredCaps}" />
+                <ItemsControl ItemsSource="{Binding MeasuredLines}" ItemTemplate="{StaticResource LineTemplate}" IsVisible="{Binding HasMeasured}" AutomationProperties.Name="{l:T Second.MeasuredCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding MeasuredNote}" />
+              </StackPanel>
+
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSeededNote}">
+                <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding SeededNote}" />
+              </Grid>
+            </StackPanel>
+
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Second.NotAdvice}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

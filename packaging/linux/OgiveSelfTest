@@ -1,0 +1,6 @@
+#!/bin/sh
+# Ogive's self-test on Linux: checks this PC without opening a window and writes what it found to the report.
+#   ./OgiveSelfTest report.txt
+# It runs the Ogive beside this file (the same as ./Ogive --selftest report.txt).
+here=$(cd "$(dirname "$0")" && pwd) || exit 1
+exec "$here/Ogive" --selftest "$@"

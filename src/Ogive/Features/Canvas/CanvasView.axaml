@@ -1,0 +1,833 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:d="using:Ogive.Design"
+             xmlns:s="using:Ogive.Features.Shell"
+             xmlns:v="using:Ogive.Features.Canvas"
+             xmlns:ty="using:Ogive.Features.Typo"
+             xmlns:tr="using:Ogive.Features.Trust"
+             x:Class="Ogive.Features.Canvas.CanvasView"
+             x:DataType="s:ShellViewModel">
+  <Grid x:Name="CanvasRoot" ColumnDefinitions="324,*" DataContext="{Binding Canvas}" x:DataType="v:CanvasViewModel">
+
+    <!-- the inspector: what the load is made of -->
+    <Border x:Name="InspectorPane" Background="{DynamicResource Ogive.Surface}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,1,0">
+      <ScrollViewer x:Name="Inspector" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12,6,12,20">
+        <!-- GMP's "Not verified yet: …" and its legend, gone once all eleven inputs are verified -->
+        <Border x:Name="VerifyBox" Classes="chip tone-danger" CornerRadius="8" Padding="10,7,10,8" Margin="0,12,0,0" IsVisible="{Binding HasVerifyNote}">
+          <StackPanel Spacing="5">
+            <Grid ColumnDefinitions="Auto,*">
+              <StackPanel d:Ui.Tone="danger"><c:Icon Kind="alert" Size="13" Margin="0,2,7,0" /></StackPanel>
+              <TextBlock Grid.Column="1" Classes="small" Text="{Binding VerifyNote}" TextWrapping="Wrap" LineHeight="17" />
+            </Grid>
+            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="2" Margin="20,0,0,0" AutomationProperties.Name="{Binding VerifyLegend}">
+              <StackPanel Orientation="Horizontal" Spacing="4" d:Ui.Tone="danger"><c:Icon Kind="alert" Size="11" VerticalAlignment="Center" /><TextBlock FontSize="11.5" Text="{Binding VerifyUnverifiedWord}" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4" d:Ui.Tone="entered"><c:Icon Kind="pen" Size="11" VerticalAlignment="Center" /><TextBlock FontSize="11.5" Text="{Binding VerifyEnteredWord}" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4" d:Ui.Tone="ok"><c:Icon Kind="check" Size="11" VerticalAlignment="Center" /><TextBlock FontSize="11.5" Text="{Binding VerifyVerifiedWord}" /></StackPanel>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="v:GroupViewModel">
+              <StackPanel Margin="0,14,0,0">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="10,0,0,6" Height="24">
+                  <c:Icon Kind="{Binding Icon}" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="group" Text="{Binding Title}" VerticalAlignment="Center" Margin="7,0,0,0" />
+                  <Border Grid.Column="2" Classes="badge" IsVisible="{Binding HasBadge}" VerticalAlignment="Center" Margin="8,0,0,0">
+                    <TextBlock Text="{Binding Badge}" />
+                  </Border>
+                  <Button Grid.Column="4" Classes="o icon" Width="24" Height="24" IsVisible="{Binding HasName}"
+                          Command="{Binding KeepNowCommand}" ToolTip.Tip="{Binding KeepTip}" AutomationProperties.Name="{Binding KeepTip}">
+                    <c:Icon Kind="save" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" />
+                  </Button>
+                </Grid>
+                <Button Classes="o pick" Classes.unset="{Binding IsNext}" Classes.later="{Binding IsLater}" Command="{Binding PickNowCommand}" IsVisible="{Binding CanPick}" Margin="0,0,0,4"
+                        ToolTip.Tip="{l:T Canvas.PickFromTheDatabase}" AutomationProperties.Name="{Binding PickSpoken}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Panel>
+                      <TextBlock Text="{Binding Name}" IsVisible="{Binding HasName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Placeholder}" IsVisible="{Binding !HasName}" VerticalAlignment="Center" />
+                    </Panel>
+                    <c:Icon Grid.Column="1" Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+                <ItemsControl ItemsSource="{Binding Fields}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:FieldViewModel">
+                      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                        <c:ScrubField Field="{Binding}" Padding="10,0,6,0" /><!-- 2 px of the right padding for the mark -->
+                        <!-- GMP's "User verified" mark. The state is an icon in its colour (red warning,
+                             orange pen, green tick) with GMP's words in the tip; the button is GMP's ✓, or ✕ once verified -->
+                        <Border Grid.Column="1" Width="14" Background="Transparent" IsVisible="{Binding CanVerify}" d:Ui.Tone="{Binding VerifyTone}"
+                                ToolTip.Tip="{Binding VerifyTip}" AutomationProperties.Name="{Binding VerifySpoken}">
+                          <c:Icon Kind="{Binding VerifyIcon}" Size="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Button Grid.Column="2" Classes="o icon" Width="24" Height="26" Padding="0" IsVisible="{Binding CanVerify}" Command="{Binding ToggleVerifyCommand}"
+                                ToolTip.Tip="{Binding VerifyActionTip}" AutomationProperties.Name="{Binding VerifyActionSpoken}" AutomationProperties.HelpText="{Binding VerifyTip}">
+                          <c:Icon Kind="{Binding VerifyActionIcon}" Size="13" />
+                        </Button>
+                        <!-- GMP's ★: an assistant that works the input out -->
+                        <Button Grid.Column="3" Classes="o icon" Width="24" Height="26" Padding="0" IsVisible="{Binding HasAssist}" Command="{Binding OpenAssistCommand}"
+                                ToolTip.Tip="{Binding AssistTip}" AutomationProperties.Name="{Binding AssistTip}">
+                          <c:Icon Kind="{Binding AssistIcon}" Size="14" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="o lockrow" IsVisible="{Binding HasExtra}" Command="{Binding OpenExtraCommand}"
+                        ToolTip.Tip="{l:T Canvas.ViewOrChangeThisPowders}" AutomationProperties.Name="{Binding ExtraLabel}">
+                  <!-- the label keeps its room; a long value gives way with an ellipsis -->
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Classes="scrub-label" Text="{Binding ExtraLabel}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding ExtraValue}" VerticalAlignment="Center" Margin="8,0,5,0"
+                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ExtraValue}" />
+                    <c:Icon Grid.Column="2" Kind="chevron" Size="13" Opacity="0.6" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- the rest of GMP's inputs -->
+        <Border Classes="rule" Margin="10,18,4,8" />
+        <Button Classes="o more" Classes.open="{Binding ShowAll}" Command="{Binding ToggleAllCommand}"
+                ToolTip.Tip="{Binding AllInputsTip}" AutomationProperties.Name="{l:T Canvas.AllInputs}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:Icon Kind="sliders" Size="14" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{l:T Canvas.AllInputs}" Margin="9,0,0,0" VerticalAlignment="Center" />
+            <c:Icon Grid.Column="2" Classes="turn" Kind="chevron" Size="14" Opacity="0.6" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
+        <ItemsControl ItemsSource="{Binding MoreGroups}" IsVisible="{Binding ShowAll}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="v:MoreGroupViewModel">
+              <StackPanel Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal" Margin="10,0,0,6" Height="20">
+                  <c:Icon Kind="{Binding Icon}" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" />
+                  <TextBlock Classes="group" Text="{Binding Title}" VerticalAlignment="Center" Margin="7,0,0,0" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Fields}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:FieldViewModel">
+                      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                        <c:ScrubField Field="{Binding}" IsVisible="{Binding IsOpen}" Padding="10,0,6,0" />
+                        <!-- GMP's "User verified" mark. The state is an icon in its colour (red warning,
+                             orange pen, green tick) with GMP's words in the tip; the button is GMP's ✓, or ✕ once verified -->
+                        <Border Grid.Column="1" Width="14" Background="Transparent" IsVisible="{Binding CanVerify}" d:Ui.Tone="{Binding VerifyTone}"
+                                ToolTip.Tip="{Binding VerifyTip}" AutomationProperties.Name="{Binding VerifySpoken}">
+                          <c:Icon Kind="{Binding VerifyIcon}" Size="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Button Grid.Column="2" Classes="o icon" Width="24" Height="26" Padding="0" IsVisible="{Binding CanVerify}" Command="{Binding ToggleVerifyCommand}"
+                                ToolTip.Tip="{Binding VerifyActionTip}" AutomationProperties.Name="{Binding VerifyActionSpoken}" AutomationProperties.HelpText="{Binding VerifyTip}">
+                          <c:Icon Kind="{Binding VerifyActionIcon}" Size="13" />
+                        </Button>
+                        <Button Grid.Column="3" Classes="o icon" Width="24" Height="26" Padding="0" IsVisible="{Binding HasAssist}" Command="{Binding OpenAssistCommand}"
+                                ToolTip.Tip="{Binding AssistTip}" AutomationProperties.Name="{Binding AssistTip}">
+                          <c:Icon Kind="{Binding AssistIcon}" Size="14" />
+                        </Button>
+                        <Button Classes="o lockrow" IsVisible="{Binding IsLocked}" Command="{Binding UnlockCommand}"
+                                ToolTip.Tip="{Binding LockNote}" AutomationProperties.Name="{Binding LockSpoken}">
+                          <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Classes="scrub-label" Text="{Binding Label}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="small" Text="{l:T Canvas.Unlock}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                            <c:Icon Grid.Column="2" Kind="lock" Size="13" VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Texts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:TextFieldViewModel">
+                      <Grid ColumnDefinitions="Auto,*" Height="30" Margin="11,0,44,0">
+                        <TextBlock Classes="scrub-label" Text="{Binding Label}" VerticalAlignment="Center" MinWidth="64" />
+                        <TextBox Grid.Column="1" Classes="rowtext" Text="{Binding Text, UpdateSourceTrigger=LostFocus}"
+                                 PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}"
+                                 ToolTip.Tip="{Binding Hint, Converter={x:Static c:TipConverter.Instance}}" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- the result -->
+    <Grid x:Name="ResultGrid" Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" Margin="20,20,20,14" MaxWidth="1680">
+
+      <!-- hero numbers -->
+      <Grid x:Name="HeroRow" ColumnDefinitions="*,16,1.45*,16,1.45*">
+        <Border x:Name="VelocityCard" Classes="card" Padding="22,18,22,18">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="Auto,*">
+              <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Canvas.MuzzleVelocityCaps}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.MuzzleVelocityCaps}" />
+            </Grid>
+            <!-- GMP's decimal makes the number longer, so it shrinks in a narrow card instead of running out -->
+            <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,6,0,2">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="display" Classes.blank="{Binding !HasResult}" Text="{Binding VelocityText}" />
+              <TextBlock Classes="muted" Text="{Binding VelocityUnit}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,9" />
+            </StackPanel>
+            </Viewbox>
+            <TextBlock Grid.Row="2" Classes="small muted" Text="{Binding EnergyText}" />
+          </Grid>
+        </Border>
+
+        <Border x:Name="PressureCard" Grid.Column="2" Classes="card" Padding="22,14,18,14">
+          <Grid ColumnDefinitions="*,Auto">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="0,4,0,4">
+              <Grid ColumnDefinitions="Auto,*">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Accent}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Canvas.PeakPressureCaps}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.PeakPressureCaps}" />
+              </Grid>
+              <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,6,0,2">
+                <TextBlock Classes="display" Classes.blank="{Binding !HasResult}" Text="{Binding PressureText}" />
+                <TextBlock Classes="muted" Text="{Binding PressureUnit}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,9" />
+              </StackPanel>
+              <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="10" LineSpacing="3">
+                <Border Classes="chip" d:Ui.Tone="{Binding LevelTone}" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="{Binding LevelIcon}" Size="13" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding LevelText}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Classes="small muted" Text="{Binding LimitText}" VerticalAlignment="Center" />
+              </WrapPanel>
+            </Grid>
+            <Panel x:Name="GaugeBox" Grid.Column="1" Width="112" Height="112" VerticalAlignment="Center">
+              <c:PressureGauge Ratio="{Binding PressureRatio}" Level="{Binding Level}" Thickness="9"
+                               AutomationProperties.Name="{Binding PressureSpoken}" />
+              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="0">
+                <TextBlock Text="{Binding PercentText}" FontSize="19" FontWeight="SemiBold" LetterSpacing="-0.4" HorizontalAlignment="Center" />
+                <TextBlock Classes="muted" Text="{l:T Canvas.OfLimit}" FontSize="12" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Panel>
+          </Grid>
+        </Border>
+
+        <Border x:Name="StatsCard" Grid.Column="4" Classes="card" Padding="18,16,18,16">
+          <Grid x:Name="StatsGrid" ColumnDefinitions="*,16,*,16,*">
+            <Grid x:Name="FillTile" RowDefinitions="Auto,*,Auto,Auto">
+              <TextBlock Classes="micro" Text="{l:T Canvas.CaseFillCaps}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.CaseFillCaps}" />
+              <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding FillText}" />
+                <TextBlock Classes="muted small" Text="%" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+              </StackPanel>
+              <c:Meter Grid.Row="2" Value="{Binding FillRatio}" Fill="{DynamicResource Ogive.TextMuted}" Margin="0,0,0,8"
+                       AutomationProperties.Name="{Binding FillSpoken}" />
+              <c:HyphenText Grid.Row="3" Classes="small muted" Text="{Binding FillNote}" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+            </Grid>
+            <Grid x:Name="BurntTile" Grid.Column="2" RowDefinitions="Auto,*,Auto,Auto">
+              <TextBlock Classes="micro" Text="{l:T Canvas.BurntCaps}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.BurntCaps}" />
+              <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding BurntText}" />
+                <TextBlock Classes="muted small" Text="%" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+              </StackPanel>
+              <c:Meter Grid.Row="2" Value="{Binding BurntRatio}" Fill="{DynamicResource Ogive.TextMuted}" Margin="0,0,0,8"
+                       AutomationProperties.Name="{Binding BurntSpoken}" />
+              <TextBlock Grid.Row="3" Classes="small muted" Text="{Binding BurntNote}" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+            </Grid>
+            <Grid x:Name="TimeTile" Grid.Column="4" RowDefinitions="Auto,*,Auto,Auto">
+              <!-- the label as shown, then GMP's full name for it (U7); the first line lets the fit check accept the ellipsis -->
+              <TextBlock Classes="micro" Text="{l:T Canvas.BarrelTimeCaps}" TextTrimming="CharacterEllipsis">
+                <ToolTip.Tip>
+                  <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                    <l:T Key="Canvas.BarrelTimeCaps" />
+                    <l:T Key="Assist.McBarrelTime" />
+                  </MultiBinding>
+                </ToolTip.Tip>
+              </TextBlock>
+              <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding BarrelTimeText}" />
+                <TextBlock Classes="muted small" Text="ms" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+              </StackPanel>
+              </Viewbox>
+              <Border Grid.Row="2" Height="4" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="3" Classes="small muted" Text="{l:T Canvas.FromShotStart}" TextWrapping="Wrap" MaxLines="3" MinHeight="32" Opacity="{Binding ResultOpacity}" />
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- The rest of GMP's default result list, as small tiles the user adds in Make it yours; they
+           wait here, out of sight, until CanvasView.ArrangeTiles puts them in a card -->
+      <Panel x:Name="SpareTiles" IsVisible="False">
+        <Grid x:Name="EfficiencyTile" RowDefinitions="Auto,*,Auto,Auto">
+          <TextBlock Classes="micro" Text="{l:T Canvas.EfficiencyCaps}" TextTrimming="CharacterEllipsis">
+            <ToolTip.Tip>
+              <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                <l:T Key="Canvas.EfficiencyCaps" />
+                <l:T Key="Result.Efficiency" />
+              </MultiBinding>
+            </ToolTip.Tip>
+          </TextBlock>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" AutomationProperties.Name="{Binding EfficiencySpoken}">
+            <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding EfficiencyText}" />
+                <TextBlock Classes="muted small" Text="%" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+          </StackPanel>
+          <Border Grid.Row="2" Height="4" Margin="0,0,0,8" />
+          <TextBlock Grid.Row="3" Classes="small muted" Text="" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+        </Grid>
+        <Grid x:Name="OutflowTile" RowDefinitions="Auto,*,Auto,Auto">
+          <TextBlock Classes="micro" Text="{l:T Canvas.OutflowCaps}" TextTrimming="CharacterEllipsis">
+            <ToolTip.Tip>
+              <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                <l:T Key="Canvas.OutflowCaps" />
+                <l:T Key="Result.Outflow" />
+              </MultiBinding>
+            </ToolTip.Tip>
+          </TextBlock>
+          <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="4" AutomationProperties.Name="{Binding OutflowSpoken}">
+            <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding OutflowText}" />
+            <TextBlock Classes="muted small" Text="{Binding VelocityUnit}" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+          </StackPanel>
+          </Viewbox>
+          <Border Grid.Row="2" Height="4" Margin="0,0,0,8" />
+          <TextBlock Grid.Row="3" Classes="small muted" Text="" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+        </Grid>
+        <Grid x:Name="SpinTile" RowDefinitions="Auto,*,Auto,Auto">
+          <TextBlock Classes="micro" Text="{l:T Canvas.SpinCaps}" TextTrimming="CharacterEllipsis">
+            <ToolTip.Tip>
+              <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                <l:T Key="Canvas.SpinCaps" />
+                <l:T Key="Result.Spin" />
+              </MultiBinding>
+            </ToolTip.Tip>
+          </TextBlock>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" AutomationProperties.Name="{Binding SpinSpoken}">
+            <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding SpinText}" />
+                <TextBlock Classes="muted small" Text="krpm" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+          </StackPanel>
+          <Border Grid.Row="2" Height="4" Margin="0,0,0,8" />
+          <TextBlock Grid.Row="3" Classes="small muted" Text="{Binding SpinNote}" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+        </Grid>
+        <Grid x:Name="RecoilTile" RowDefinitions="Auto,*,Auto,Auto">
+          <TextBlock Classes="micro" Text="{l:T Canvas.RecoilCaps}" TextTrimming="CharacterEllipsis">
+            <ToolTip.Tip>
+              <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                <l:T Key="Canvas.RecoilCaps" />
+                <l:T Key="Result.RecoilEnergy" />
+              </MultiBinding>
+            </ToolTip.Tip>
+          </TextBlock>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" AutomationProperties.Name="{Binding RecoilSpoken}">
+            <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding RecoilText}" />
+                <TextBlock Classes="muted small" Text="{Binding EnergyUnit}" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+          </StackPanel>
+          <Border Grid.Row="2" Height="4" Margin="0,0,0,8" />
+          <TextBlock Grid.Row="3" Classes="small muted" Text="{Binding RecoilNote}" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+        </Grid>
+        <Grid x:Name="FactorsTile" RowDefinitions="Auto,*,Auto,Auto">
+          <TextBlock Classes="micro" Text="{l:T Canvas.FactorsCaps}" TextTrimming="CharacterEllipsis">
+            <ToolTip.Tip>
+              <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                <l:T Key="Canvas.FactorsCaps" />
+                <l:T Key="Result.IpscMip" />
+              </MultiBinding>
+            </ToolTip.Tip>
+          </TextBlock>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" AutomationProperties.Name="{Binding FactorsSpoken}">
+            <TextBlock Classes="stat" Classes.blank="{Binding !HasResult}" Text="{Binding FactorsText}" />
+          </StackPanel>
+          <Border Grid.Row="2" Height="4" Margin="0,0,0,8" />
+          <TextBlock Grid.Row="3" Classes="small muted" Text="" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+        </Grid>
+      </Panel>
+
+      <!-- pinned variants -->
+      <Grid x:Name="PinRow" Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0" Height="40" IsVisible="{Binding HasLoad}">
+        <!-- which view of the result (its words give way before the tools' words; the tips and names stay) -->
+        <c:SegGroup x:Name="ViewSeg" Classes="segments" VerticalAlignment="Center" AutomationProperties.Name="{l:T Canvas.ResultView}">
+          <StackPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding IsCurves}" Command="{Binding ShowCurvesCommand}" ToolTip.Tip="{l:T Canvas.PressureOverTimeVelocityAlong}" AutomationProperties.Name="{l:T Canvas.Curves}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="canvas" Size="14" /><TextBlock Classes="viewlabel" Text="{l:T Canvas.Curves}" /></StackPanel>
+            </c:SegButton>
+            <c:SegButton Classes="o seg" IsOn="{Binding IsBurn}" Command="{Binding ShowBurnCommand}" ToolTip.Tip="{l:T Canvas.HowThePowderBurnsAnd}" AutomationProperties.Name="{l:T Canvas.Burn}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="flame" Size="14" /><TextBlock Classes="viewlabel" Text="{l:T Canvas.Burn}" /></StackPanel>
+            </c:SegButton>
+            <c:SegButton Classes="o seg" IsOn="{Binding IsTiming}" Command="{Binding ShowTimingCommand}" ToolTip.Tip="{l:T Canvas.BarrelTimeAgainstTheBarrels}" AutomationProperties.Name="{l:T Canvas.BarrelTime}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="wave" Size="14" /><TextBlock Classes="viewlabel" Text="{l:T Canvas.BarrelTime}" /></StackPanel>
+            </c:SegButton>
+            <c:SegButton Classes="o seg" IsOn="{Binding IsSense}" Command="{Binding ShowSenseCommand}" ToolTip.Tip="{l:T Sense.Tip}" AutomationProperties.Name="{l:T Sense.Sensitivity}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="sliders" Size="14" /><TextBlock Classes="viewlabel" Text="{l:T Sense.Sensitivity}" /></StackPanel>
+            </c:SegButton>
+          </StackPanel>
+        </c:SegGroup>
+      <!-- Gordon's and the pins scroll sideways when they are wider than the row (A5: a narrow window, or many pins) -->
+      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="12,0,0,0" VerticalAlignment="Center">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <!-- the same load in the model of Gordon's Reloading Tool, while BNP1 runs with compare on -->
+      <Border Classes="card" CornerRadius="10" Padding="12,7,12,7" IsVisible="{Binding HasGordon}" AutomationProperties.Name="{l:T Canvas.GordonsReloadingToolSameLoad}"
+              ToolTip.Tip="{l:T Canvas.TheSameLoadInThe}">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <c:DashedLine Width="18" Height="2" Stroke="{DynamicResource Ogive.TextMuted}" StrokeThickness="2" Dashes="0.6,1.6" StrokeLineCap="Round" VerticalAlignment="Center" />
+            <TextBlock Text="Gordon's" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Text="{Binding GordonVelocity}" Classes="small muted" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding GordonPressure}" Classes="small muted" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding GordonBurnt}" Classes="small muted" VerticalAlignment="Center" />
+          <Border Classes="chip" Padding="8,2" VerticalAlignment="Center" ToolTip.Tip="{l:T Canvas.Bnp1ComparedWithTheModel}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding GordonDeltaVelocity}" FontSize="11.5" Foreground="{DynamicResource Ogive.Velocity}" />
+              <TextBlock Text="{Binding GordonDeltaPressure}" FontSize="11.5" Foreground="{DynamicResource Ogive.AccentInk}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+      <ItemsControl ItemsSource="{Binding Pins}" IsVisible="{Binding HasPins}" VerticalAlignment="Center">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="v:PinViewModel">
+            <Border Classes="card" CornerRadius="10" Padding="12,7,6,7">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="6" d:Ui.Tone="{Binding Tone}" VerticalAlignment="Center">
+                  <c:Icon Kind="pin" Size="13" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <Border IsVisible="{Binding HasModelTag}" VerticalAlignment="Center" Padding="6,1"
+                        BorderThickness="1" BorderBrush="{DynamicResource Ogive.Border}" CornerRadius="6"
+                        ToolTip.Tip="{Binding ModelTagTip}" AutomationProperties.Name="{Binding ModelTagTip}">
+                  <TextBlock Text="{Binding ModelTag}" FontSize="11" Foreground="{DynamicResource Ogive.TextMuted}" />
+                </Border>
+                <TextBlock Text="{Binding Summary}" Classes="small" VerticalAlignment="Center" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding VelocityText}" Classes="small muted" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding PressureText}" Classes="small muted" VerticalAlignment="Center" />
+                <Button Classes="o chipbutton" VerticalAlignment="Center" Command="{Binding ExplainCommand}"
+                        ToolTip.Tip="{l:T Explain.Tip}" AutomationProperties.Name="{Binding ExplainSpoken}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding NowVs}" FontSize="11.5" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Center" IsVisible="{Binding DeltaVelocity, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Text="{Binding DeltaVelocity}" FontSize="11.5" Foreground="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding DeltaPressure}" FontSize="11.5" Foreground="{DynamicResource Ogive.AccentInk}" VerticalAlignment="Center" />
+                    <c:Icon Kind="info" Size="11" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="o icon" Width="24" Height="24" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T Canvas.RemoveThisPin}" AutomationProperties.Name="{l:T Canvas.RemoveThisPin}">
+                  <c:Icon Kind="close" Size="12" />
+                </Button>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      </StackPanel>
+      </ScrollViewer>
+      <!-- The tools of a result, on every view of it (they were on Sensitivity only, and Downrange in the
+           search box only). The words go when the row is narrow (CanvasView.FitTools); the tip and the name stay. -->
+      <StackPanel x:Name="Tools" Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
+        <Button Classes="o soft" Height="32" Padding="10,0"
+                Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenDownrangeCommand}"
+                ToolTip.Tip="{l:T Downrange.Detail}" AutomationProperties.Name="{l:T Downrange.Title}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="target" Size="14" /><TextBlock Classes="toollabel" Text="{l:T Downrange.Title}" /></StackPanel>
+        </Button>
+        <!-- The Spreads sheet (the Monte Carlo of the user's own variation) -->
+        <Button Classes="o soft" Height="32" Padding="10,0" IsEnabled="{Binding HasResult}"
+                Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenSpreadsCommand}"
+                ToolTip.Tip="{l:T Spreads.OpenTip}" AutomationProperties.Name="{l:T Spreads.Title}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="sliders" Size="14" /><TextBlock Classes="toollabel" Text="{l:T Spreads.Title}" /></StackPanel>
+        </Button>
+        <!-- The Explorer sheet (the powder finder, goal seek and trade-off) -->
+        <Button Classes="o soft" Height="32" Padding="10,0"
+                Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenExplorerCommand}"
+                ToolTip.Tip="{l:T Explorer.OpenTip}" AutomationProperties.Name="{l:T Explorer.Title}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="search" Size="14" /><TextBlock Classes="toollabel" Text="{l:T Explorer.Title}" /></StackPanel>
+        </Button>
+        <!-- The Explain and help sheet (why the last edit moved the result, what each input does) -->
+        <Button Classes="o icon" Width="32" Height="32" Padding="0"
+                Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenExplainCommand}"
+                ToolTip.Tip="{l:T Learn.OpenTip}" AutomationProperties.Name="{l:T Learn.Title}">
+          <c:Icon Kind="info" Size="15" />
+        </Button>
+      </StackPanel>
+      </Grid>
+
+      <!-- the curves -->
+      <Grid x:Name="ChartsRow" Grid.Row="2" Margin="0,8,0,0">
+       <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding IsCurves}">
+        <Border Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,Auto,*" Margin="20,16,20,0">
+              <TextBlock Classes="heading" Text="{l:T Canvas.Pressure}" />
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PressureChartCaption}" VerticalAlignment="Center" Margin="8,2,0,0" />
+              <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding MuzzlePressureText}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,2,0,0"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MuzzlePressureText}" />
+            </Grid>
+            <c:CurveChart Grid.Row="1" Model="{Binding PressureChart}" Scrubbing="{Binding Scrubbing}" Margin="8,8,12,8" AutomationProperties.Name="{l:T Canvas.PressureOverTime}" />
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="20,16,20,0">
+              <TextBlock Classes="heading" Text="{l:T Canvas.Velocity}" />
+              <TextBlock Classes="small muted" Text="{Binding VelocityChartCaption}" VerticalAlignment="Center" Margin="0,2,0,0" />
+            </StackPanel>
+            <c:CurveChart Grid.Row="1" Model="{Binding VelocityChart}" Scrubbing="{Binding Scrubbing}" Margin="8,8,12,8" AutomationProperties.Name="{l:T Canvas.VelocityOverTime}" />
+          </Grid>
+        </Border>
+       </Grid>
+
+       <!-- how the powder burns -->
+       <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding IsBurn}">
+        <Border Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="20,16,20,0">
+              <TextBlock Classes="heading" Text="{l:T Canvas.PowderBurnt}" />
+              <TextBlock Classes="small muted" Text="{l:T Canvas.OverTime}" VerticalAlignment="Center" Margin="0,2,0,0" />
+            </StackPanel>
+            <c:CurveChart x:Name="BurnChart" Grid.Row="1" Model="{Binding BurnChart}" Scrubbing="{Binding Scrubbing}" Margin="8,8,12,8" AutomationProperties.Name="{l:T Canvas.PowderBurntOverTime}" />
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="20,16,20,0">
+              <TextBlock Classes="heading" Text="{l:T Canvas.Pressure}" />
+              <TextBlock Classes="small muted" Text="{Binding TravelChartCaption}" VerticalAlignment="Center" Margin="0,2,0,0" />
+            </StackPanel>
+            <c:CurveChart Grid.Row="1" Model="{Binding TravelChart}" Scrubbing="{Binding Scrubbing}" Margin="8,8,12,8" AutomationProperties.Name="{l:T Canvas.PressureAlongTheBarrel}" />
+          </Grid>
+        </Border>
+       </Grid>
+
+       <!-- sensitivity: the powder's temperature, and what small input errors do (read only) -->
+       <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding IsSense}">
+        <Border Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="Auto,*" Margin="20,16,20,0">
+              <TextBlock Classes="heading" Text="{l:T Fields.PowderTemperature}" VerticalAlignment="Top" />
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding SenseChartCaption}" TextWrapping="Wrap" MaxLines="2"
+                         VerticalAlignment="Center" Margin="8,2,0,0" />
+            </Grid>
+            <c:CurveChart Grid.Row="1" Model="{Binding SenseChart}" Margin="8,6,12,0" AutomationProperties.Name="{Binding SenseLimitText}" />
+            <StackPanel Grid.Row="2" Margin="20,6,20,16" Spacing="6">
+              <WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,24,0">
+                  <Ellipse Width="7" Height="7" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SenseVelocityPer}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="7" Height="7" Fill="{DynamicResource Ogive.Accent}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SensePressurePer}" />
+                </StackPanel>
+              </WrapPanel>
+              <TextBlock Classes="small" Classes.tone-muted="{Binding SenseLimitTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=muted}"
+                         Classes.tone-warn="{Binding SenseLimitTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
+                         Classes.tone-danger="{Binding SenseLimitTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=danger}"
+                         Text="{Binding SenseLimitText}" TextWrapping="Wrap" LineHeight="17" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="20,14,14,0">
+              <TextBlock Classes="heading" Text="{l:T Sense.WhatMovesTheResult}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Grid>
+            <WrapPanel Grid.Row="1" Margin="20,8,14,0" ItemSpacing="10" LineSpacing="6">
+              <c:SegGroup Classes="segments" AutomationProperties.Name="{l:T Sense.WhichResult}">
+                <StackPanel Orientation="Horizontal">
+                  <c:SegButton Classes="o seg" IsOn="{Binding SenseOfPressure}" Command="{Binding SensePressureCommand}" Content="{l:T Canvas.Pressure}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding SenseOfVelocity}" Command="{Binding SenseVelocityCommand}" Content="{l:T Canvas.Velocity}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding SenseOfBarrelTime}" Command="{Binding SenseBarrelTimeCommand}" Content="{l:T Canvas.BarrelTimeBt}" />
+                </StackPanel>
+              </c:SegGroup>
+              <c:SegGroup Classes="segments" AutomationProperties.Name="{l:T Sense.HowInputsChange}">
+                <StackPanel Orientation="Horizontal">
+                  <c:SegButton Classes="o seg" IsOn="{Binding SenseAlone}" Command="{Binding SenseEachAloneCommand}" Content="{l:T Sense.EachAlone}" ToolTip.Tip="{l:T Sense.EachAloneTip}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding SenseTogether}" Command="{Binding SenseTwoTogetherCommand}" Content="{l:T Sense.TwoTogether}" ToolTip.Tip="{l:T Sense.TwoTogetherTip}" />
+                </StackPanel>
+              </c:SegGroup>
+            </WrapPanel>
+            <WrapPanel Grid.Row="2" Margin="20,8,20,4" IsVisible="{Binding SenseAlone}">
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,18,0">
+                <Border Width="10" Height="5" CornerRadius="2" Background="{DynamicResource Ogive.SenseUp}" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{l:T Sense.OnePercentMore}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Border Width="10" Height="5" CornerRadius="2" Background="{DynamicResource Ogive.SenseDownFill}" BorderBrush="{DynamicResource Ogive.SenseDown}" BorderThickness="1" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{l:T Sense.OnePercentLess}" />
+              </StackPanel>
+            </WrapPanel>
+            <ItemsControl Grid.Row="3" ItemsSource="{Binding SenseLines}" Margin="20,4,20,0" VerticalAlignment="Top" IsVisible="{Binding SenseAlone}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="v:CanvasViewModel+SenseLine">
+                  <Grid ColumnDefinitions="0.9*,*,64" MinHeight="30" AutomationProperties.Name="{Binding Spoken}">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                    <c:SenseBar Grid.Column="1" Up="{Binding Up}" Down="{Binding Down}" Scale="{Binding Scale}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Spoken}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- two inputs together -->
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,*" Margin="20,10,14,2" IsVisible="{Binding SenseTogether}">
+              <TextBlock Classes="small muted" Text="{l:T Sense.Down}" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding SenseInputs}" SelectedItem="{Binding SenseA}" HorizontalAlignment="Stretch" MinWidth="0"
+                        AutomationProperties.Name="{l:T Sense.Down}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="v:SenseInput">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Grid.Column="2" Classes="small muted" Text="{l:T Sense.Across}" VerticalAlignment="Center" Margin="14,0,8,0" />
+              <ComboBox Grid.Column="3" ItemsSource="{Binding SenseInputs}" SelectedItem="{Binding SenseB}" HorizontalAlignment="Stretch" MinWidth="0"
+                        AutomationProperties.Name="{l:T Sense.Across}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="v:SenseInput">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+            <Grid Grid.Row="3" RowDefinitions="*,Auto" Margin="20,8,20,0" IsVisible="{Binding SenseTogether}">
+              <c:HeatGrid Model="{Binding SensePairChart}" IsVisible="{Binding HasSensePair}" MinHeight="150" MaxHeight="250" VerticalAlignment="Top"
+                          AutomationProperties.Name="{l:T Sense.TwoTogether}" />
+              <TextBlock Classes="small muted" Text="{Binding SensePairNote}" TextWrapping="Wrap" IsVisible="{Binding !HasSensePair}" />
+              <WrapPanel Grid.Row="1" Margin="0,8,0,0" IsVisible="{Binding HasSensePair}">
+                <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,18,0">
+                  <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Ogive.AccentSoft}" BorderBrush="{DynamicResource Ogive.Accent}" BorderThickness="1" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{l:T Sense.ResultHigher}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,18,0">
+                  <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Ogive.VelocitySoft}" BorderBrush="{DynamicResource Ogive.Velocity}" BorderThickness="1" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{l:T Sense.ResultLower}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Ogive.DangerSoft}" BorderBrush="{DynamicResource Ogive.Danger}" BorderThickness="1" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{l:T Canvas.OverTheLimit}" />
+                </StackPanel>
+              </WrapPanel>
+            </Grid>
+            <TextBlock Grid.Row="4" Classes="small faint" Text="{l:T Sense.Note}" TextWrapping="Wrap" LineHeight="17" Margin="20,6,20,16" IsVisible="{Binding SenseAlone}" />
+            <TextBlock Grid.Row="4" Classes="small faint" Text="{l:T Sense.PairNote}" TextWrapping="Wrap" LineHeight="17" Margin="20,6,20,16" IsVisible="{Binding SenseTogether}" />
+          </Grid>
+        </Border>
+       </Grid>
+
+       <!-- barrel time against the barrel's nodes -->
+       <Grid ColumnDefinitions="1.45*,16,*" IsVisible="{Binding IsTiming}">
+        <Border Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="Auto,*" Margin="20,16,20,0">
+              <TextBlock Classes="heading" Text="{l:T Canvas.BulletLeadTime}" VerticalAlignment="Top" />
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T Canvas.From10OfPeakPressure}" TextWrapping="Wrap" MaxLines="3"
+                         VerticalAlignment="Center" Margin="8,2,0,0" />
+            </Grid>
+            <c:NodeStrip Grid.Row="1" Model="{Binding Strip}" Margin="12,0,12,0" AutomationProperties.Name="{Binding TimingDetail}" />
+            <StackPanel Grid.Row="2" Margin="20,0,20,16" Spacing="4">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="stat" Text="{Binding TimingHeadline}" VerticalAlignment="Bottom" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding TimingDetail}" VerticalAlignment="Bottom" Margin="10,0,0,3" TextWrapping="Wrap" />
+              </Grid>
+              <TextBlock Classes="small faint" Text="{Binding TimingNote}" TextWrapping="Wrap" LineHeight="17" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="20,12,14,0">
+              <TextBlock Classes="heading" Text="{l:T Canvas.Nodes}" VerticalAlignment="Center" />
+              <c:SegGroup Grid.Column="1" Classes="segments" AutomationProperties.Name="{l:T Canvas.Nodes}">
+                <StackPanel Orientation="Horizontal">
+                  <c:SegButton Classes="o seg" IsOn="{Binding HalfNodes}" Command="{Binding UseHalfNodesCommand}" Content="{l:T Canvas.HalfAndFull}"
+                          ToolTip.Tip="{l:T Canvas.ListTheHalfNodesWith}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding FullNodesOnly}" Command="{Binding UseFullNodesCommand}" Content="{l:T Canvas.FullOnly}"
+                          ToolTip.Tip="{l:T Canvas.ListTheFullNodesOnly}" />
+                </StackPanel>
+              </c:SegGroup>
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="78,0.9*,1.15*,1.5*" Margin="22,12,22,4">
+              <TextBlock Classes="micro" Text="{l:T Canvas.NodeCaps}" />
+              <c:HyphenText Grid.Column="1" Classes="micro" Text="{l:T Canvas.TimeMsCaps}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" Margin="6,0,0,0" />
+              <c:HyphenText Grid.Column="2" Classes="micro" Text="{l:T Canvas.ThisLoadCaps}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Canvas.ToReachItCaps}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" Margin="6,0,0,0" />
+            </Grid>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="12,0,12,10">
+              <ItemsControl ItemsSource="{Binding TimingRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:TimingRowViewModel">
+                    <Border Classes="noderow" Classes.on="{Binding Nearest}">
+                      <Grid ColumnDefinitions="78,0.9*,1.15*,1.5*" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="{Binding Time}" HorizontalAlignment="Right" FontFeatures="tnum" />
+                        <TextBlock Grid.Column="2" Text="{Binding Deviation}" Classes="muted" HorizontalAlignment="Right" FontFeatures="tnum" />
+                        <!-- wraps in a narrow window (A5: the pages are laid out for 1280 wide) -->
+                        <Grid Grid.Column="3" ColumnDefinitions="Auto,*" d:Ui.Tone="{Binding Tone}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="{Binding Tip}" Margin="6,0,0,0">
+                          <c:Icon Kind="{Binding Icon}" Size="12" IsVisible="{Binding HasIcon}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                          <TextBlock Grid.Column="1" Text="{Binding Hint}" Classes="small" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Right" />
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="22,0,22,12" IsVisible="{Binding HasReachNote}">
+              <c:Icon Kind="lock" Size="12" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,7,0" />
+              <TextBlock Grid.Column="1" Classes="small faint" Text="{Binding ReachNote}" TextWrapping="Wrap" />
+            </Grid>
+          </Grid>
+        </Border>
+       </Grid>
+
+        <!-- nothing to draw yet -->
+        <Border Classes="card" IsVisible="{Binding !HasResult}">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="440">
+            <c:LogoMark Size="52" HorizontalAlignment="Center" Opacity="0.9" />
+            <TextBlock Classes="title" Text="{Binding EmptyTitle}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" />
+            <TextBlock Classes="muted" Text="{Binding EmptyText}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="20" />
+          </StackPanel>
+        </Border>
+
+        <!-- what changed since a pin: each differing input run alone on the pinned load -->
+        <Border Classes="overlay" CornerRadius="12" IsVisible="{Binding HasExplain}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Width="470" Margin="0,2,0,0" Padding="18,14,10,14">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Text="{Binding ExplainTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ExplainUnits}" VerticalAlignment="Center" Margin="10,0,6,0" />
+              <Button Grid.Column="2" Classes="o icon" Width="24" Height="24" Command="{Binding CloseExplainCommand}" ToolTip.Tip="{l:T About.Close}"
+                      AutomationProperties.Name="{l:T About.Close}">
+                <c:Icon Kind="close" Size="12" />
+              </Button>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding ExplainRows}" Margin="0,0,8,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="v:ExplainRow">
+                  <Grid ColumnDefinitions="*,Auto,58,68" MinHeight="24">
+                    <TextBlock Text="{Binding Name}" Classes.muted="{Binding Rest}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Change}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    <TextBlock Grid.Column="2" Text="{Binding Velocity}" Foreground="{DynamicResource Ogive.Velocity}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding Pressure}" Foreground="{DynamicResource Ogive.AccentInk}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="muted" Text="{l:T Explain.NothingDiffers}" IsVisible="{Binding ExplainEmpty}" TextWrapping="Wrap" Margin="0,0,8,0" />
+            <Border Classes="rule" Margin="0,2,8,0" />
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Warn}" TextWrapping="Wrap" LineHeight="17" Text="{l:T Explain.ModelChanged}" IsVisible="{Binding ExplainModelChanged}" Margin="0,0,8,0" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="17" Text="{l:T Explain.Note}" Margin="0,0,8,0" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- the charge -->
+      <Border x:Name="ChargeCard" Grid.Row="3" Classes="card" Margin="0,16,0,0" Padding="22,12,14,12">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel VerticalAlignment="Center" Width="150">
+            <c:HyphenText Classes="micro" Text="{l:T Canvas.ChargeCaps}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+              <TextBlock Classes="hero" FontSize="28" Text="{Binding ChargeText}" />
+              <TextBlock Classes="muted" Text="{Binding ChargeUnit}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+            </StackPanel>
+            <TextBlock Classes="small muted" Text="{Binding HeadroomText}" Margin="0,1,0,0" />
+          </StackPanel>
+          <c:ChargeSlider x:Name="Slider" Grid.Column="1" Height="64" Margin="8,0,16,0" VerticalAlignment="Center"
+                          Minimum="{Binding SliderMin}" Maximum="{Binding SliderMax}" Value="{Binding SliderValue}"
+                          NearAt="{Binding SliderNearAt}" LimitAt="{Binding SliderLimitAt}" Stale="{Binding ZonesStale}" TickStep="{Binding SliderTick}" LimitLabel="{l:T Canvas.Limit}"
+                          IsEnabled="{Binding HasCharge}"
+                          UnitLabel="{Binding ChargeUnit}"
+                          AutomationProperties.Name="{Binding ChargeName}" AutomationProperties.HelpText="{l:T Canvas.LeftAndRightArrowsChange}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button x:Name="PinButton" Classes="o soft" Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).PinCommand}" IsEnabled="{Binding HasResult}"
+                    ToolTip.Tip="{l:T Canvas.KeepTheseCurvesToCompare}" AutomationProperties.Name="{l:T Canvas.PinToCompare}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="pin" Size="14" /><TextBlock Text="{l:T Canvas.PinToCompare}" /></StackPanel>
+            </Button>
+            <Button Classes="o soft" Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).GoLadderCommand}" IsEnabled="{Binding HasResult}"
+                    ToolTip.Tip="{l:T Canvas.VelocityAndPressureAcrossA}" AutomationProperties.Name="{l:T Canvas.Ladder}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="ladder" Size="14" /><TextBlock Text="{l:T Canvas.Ladder}" /></StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- GMP's "Not verified yet: …" near the result; it opens the inputs, gone once all eleven are verified -->
+      <Button x:Name="VerifyRow" Grid.Row="4" Classes="o" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Padding="8,3" Margin="0,8,0,0" MinHeight="30" Height="NaN"
+              IsVisible="{Binding HasVerifyNote}" Command="{Binding ShowVerifyCommand}"
+              ToolTip.Tip="{Binding VerifyRowTip}" AutomationProperties.Name="{Binding VerifyNote}" AutomationProperties.HelpText="{Binding VerifyLegend}">
+        <Grid ColumnDefinitions="Auto,*">
+          <StackPanel d:Ui.Tone="danger" VerticalAlignment="Center"><c:Icon Kind="alert" Size="13" Margin="0,0,7,0" /></StackPanel>
+          <TextBlock Grid.Column="1" Classes="small" Text="{Binding VerifyNote}" TextWrapping="Wrap" LineHeight="17" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+
+      <!-- what the engine says, and the standing reminder -->
+      <!-- one line, one height: the most serious message, and a chip that opens the rest -->
+      <Grid x:Name="MessageRow" Grid.Row="5" ColumnDefinitions="*,Auto" Margin="4,8,4,0" Height="36">
+        <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center" IsVisible="{Binding HasNotice}" HorizontalAlignment="Left">
+          <StackPanel d:Ui.Tone="{Binding NoticeTone}" VerticalAlignment="Center">
+            <c:Icon Kind="{Binding NoticeIcon}" Size="13" Margin="0,0,7,0" />
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="{Binding NoticeText}" Classes="small muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding NoticeText}" />
+          <Button Grid.Column="2" Classes="o" Height="22" MinWidth="0" Padding="7,0" Margin="8,0,0,0" FontSize="11.5" IsVisible="{Binding HasMoreNotices}"
+                  Content="{Binding MoreNoticesText}" ToolTip.Tip="{l:T Canvas.ShowAllMessages}" AutomationProperties.Name="{l:T Canvas.ShowAllMessages}">
+            <Button.Flyout>
+              <Flyout Placement="TopEdgeAlignedLeft">
+                <ItemsControl ItemsSource="{Binding Notices}" MaxWidth="460">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:NoticeViewModel">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,4">
+                        <StackPanel d:Ui.Tone="{Binding Tone}"><c:Icon Kind="{Binding Icon}" Size="13" Margin="0,2,8,0" /></StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" Classes="small" TextWrapping="Wrap" LineHeight="17" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+        <StackPanel x:Name="StandRow" Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="24,0,0,0">
+          <!-- The typo check's chip, while a flag is unchecked -->
+          <Button x:Name="TypoChip" x:DataType="ty:TypoViewModel" Classes="o" Height="22" MinWidth="0" Padding="7,0" Margin="0,0,6,0" FontSize="11.5" VerticalAlignment="Center"
+                  DataContext="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).Typo}" IsVisible="{Binding HasChip}"
+                  Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenTypoCommand}"
+                  ToolTip.Tip="{l:T Typo.ChipTip}" AutomationProperties.Name="{Binding ChipText}">
+            <StackPanel Orientation="Horizontal" Spacing="5" d:Ui.Tone="warn"><c:Icon Kind="alert" Size="11" /><TextBlock Text="{Binding ChipText}" /></StackPanel>
+          </Button>
+          <!-- How far the result is backed by the user's own shots -->
+          <Button x:Name="TrustChip" x:DataType="tr:TrustViewModel" Classes="o" Height="22" MinWidth="0" Padding="7,0" Margin="0,0,6,0" FontSize="11.5" VerticalAlignment="Center"
+                  DataContext="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).Trust}" IsVisible="{Binding HasBadge}"
+                  Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).OpenTrustCommand}"
+                  ToolTip.Tip="{Binding BadgeText}" AutomationProperties.Name="{Binding ChipSpoken}">
+            <StackPanel Orientation="Horizontal" Spacing="5" d:Ui.Tone="{Binding BadgeTone}"><c:Icon Kind="{Binding BadgeIcon}" Size="11" /><TextBlock Text="{Binding ChipText}" /></StackPanel>
+          </Button>
+          <Border Classes="chip" Padding="8,2" Margin="0,0,6,0" VerticalAlignment="Center" IsVisible="{Binding HasModelText}"
+                  ToolTip.Tip="{l:T Canvas.TheseNumbersComeFromGmps}">
+            <TextBlock Text="{Binding ModelText}" FontSize="11.5" Foreground="{DynamicResource Ogive.AccentChip}" />
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <!-- GMP's yellow caution line, there at every start until its × is clicked: a line of its own under the messages,
+           so the whole sentence shows (two lines in long languages or a small window) -->
+      <Border x:Name="CautionLine" Grid.Row="6" Classes="chip" d:Ui.Tone="warn" CornerRadius="8" Padding="10,3,3,3" Margin="4,6,4,0"
+              HorizontalAlignment="Left" IsVisible="{Binding CautionShown}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Kind="alert" Size="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+          <TextBlock x:Name="SimNote" Grid.Column="1" Classes="small" VerticalAlignment="Center" TextWrapping="Wrap" LineHeight="17"
+                     Text="{l:T Canvas.Caution}" />
+          <Button x:Name="CautionClose" Grid.Column="2" Classes="o icon" Width="24" Height="24" MinWidth="0" Padding="0" Margin="6,0,0,0" VerticalAlignment="Center"
+                  Command="{Binding CloseCautionCommand}" ToolTip.Tip="{l:T About.Close}" AutomationProperties.Name="{l:T About.Close}">
+            <c:Icon Kind="close" Size="11" />
+          </Button>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

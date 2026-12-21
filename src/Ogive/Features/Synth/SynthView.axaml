@@ -1,0 +1,309 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:y="using:Ogive.Features.Synth"
+             x:Class="Ogive.Features.Synth.SynthView"
+             x:DataType="y:SynthViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" MaxWidth="1000" Height="{Binding $parent[Panel].Bounds.Height, Converter={x:Static y:SynthView.Room}}" Margin="24,72,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="0">
+      <Grid ColumnDefinitions="380,Auto,*" RowDefinitions="Auto,*">
+
+        <!-- header -->
+        <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" Margin="26,22,18,14">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Synth.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Synth.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadName}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding OpenConfigCommand}" IsEnabled="{Binding Idle}"
+                    ToolTip.Tip="{l:T Synth.OpenConfig}" AutomationProperties.Name="{l:T Synth.OpenConfig}">
+              <c:Icon Kind="folder" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding SaveConfigCommand}"
+                    ToolTip.Tip="{l:T Synth.SaveConfig}" AutomationProperties.Name="{l:T Synth.SaveConfig}">
+              <c:Icon Kind="save" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Synth.Close}" AutomationProperties.Name="{l:T Synth.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- In a short window the body keeps the least height its lists need and scrolls as a
+             whole; in a tall one it fills the sheet, and only its lists scroll -->
+        <ScrollViewer Grid.Row="1" Grid.ColumnSpan="3" VerticalScrollBarVisibility="Auto">
+        <Grid ColumnDefinitions="380,Auto,*" Height="{Binding $parent[ScrollViewer].Viewport.Height, Converter={x:Static y:SynthView.Body}}">
+        <!-- via powder data -->
+        <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="26,0,18,22">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="micro" Text="{l:T Synth.TabData}" />
+            <TextBlock Classes="small muted" Text="{l:T Synth.Factor}" />
+            <c:SegGroup Classes="segments" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Synth.Factor}">
+              <UniformGrid Columns="3">
+                <c:SegButton Classes="o seg" IsOn="{Binding Brp}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,0"
+                        Command="{Binding UseBrpCommand}" Content="Brp" ToolTip.Tip="{l:T Synth.FactorBrp}" AutomationProperties.Name="{l:T Synth.FactorBrp}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding Bp}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,0"
+                        Command="{Binding UseBpCommand}" Content="Bp" ToolTip.Tip="{l:T Synth.FactorBp}" AutomationProperties.Name="{l:T Synth.FactorBp}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding Br}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,0"
+                        Command="{Binding UseBrCommand}" Content="Br" ToolTip.Tip="{l:T Synth.FactorBr}" AutomationProperties.Name="{l:T Synth.FactorBr}" />
+              </UniformGrid>
+            </c:SegGroup>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="small muted" Text="{l:T Synth.LoadFactor}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding LoadFactorText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,90">
+              <TextBlock Classes="small muted" Text="{l:T Synth.Tolerance}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding ToleranceBad}" Text="{Binding ToleranceText}" AutomationProperties.Name="{l:T Synth.Tolerance}" />
+            </Grid>
+            <c:SegGroup Classes="segments" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Synth.Range}">
+              <Grid ColumnDefinitions="Auto,*,*">
+                <c:SegButton Classes="o seg" IsOn="{Binding Both}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,0" Command="{Binding UseBothCommand}" AutomationProperties.Name="{l:T Synth.RangeBoth}">
+                  <TextBlock Text="{l:T Synth.RangeBoth}" TextTrimming="CharacterEllipsis" />
+                </c:SegButton>
+                <c:SegButton Classes="o seg" IsOn="{Binding Above}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="2,0" Grid.Column="1" Command="{Binding UseAboveCommand}" AutomationProperties.Name="{l:T Synth.RangeAbove}">
+                  <TextBlock Text="{l:T Synth.RangeAbove}" TextTrimming="CharacterEllipsis" />
+                </c:SegButton>
+                <c:SegButton Classes="o seg" IsOn="{Binding Below}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="2,0" Grid.Column="2" Command="{Binding UseBelowCommand}" AutomationProperties.Name="{l:T Synth.RangeBelow}">
+                  <TextBlock Text="{l:T Synth.RangeBelow}" TextTrimming="CharacterEllipsis" />
+                </c:SegButton>
+              </Grid>
+            </c:SegGroup>
+            <c:SegGroup Classes="segments" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Synth.Source}">
+              <UniformGrid Columns="3">
+                <c:SegButton Classes="o seg" IsOn="{Binding All}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,0" Command="{Binding UseAllCommand}" AutomationProperties.Name="{l:T Synth.SourceAll}">
+                  <TextBlock Text="{l:T Synth.SourceAll}" TextTrimming="CharacterEllipsis" />
+                </c:SegButton>
+                <c:SegButton Classes="o seg" IsOn="{Binding DbOnly}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,0" Command="{Binding UseDbCommand}"
+                        ToolTip.Tip="{l:T Synth.SourceDb}" AutomationProperties.Name="{l:T Synth.Library}">
+                  <TextBlock Text="{l:T Synth.Library}" TextTrimming="CharacterEllipsis" />
+                </c:SegButton>
+                <c:SegButton Classes="o seg" IsOn="{Binding UserOnly}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="4,0" Command="{Binding UseUserCommand}" AutomationProperties.Name="{l:T Synth.SourceUser}">
+                  <TextBlock Text="{l:T Synth.SourceUser}" TextTrimming="CharacterEllipsis" />
+                </c:SegButton>
+              </UniformGrid>
+            </c:SegGroup>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Button Classes="o primary" Content="{l:T Synth.Find}" Command="{Binding FindCommand}" IsEnabled="{Binding Idle}" />
+              <TextBlock Grid.Column="1" Classes="small faint" Text="{Binding FindStatus}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="2" Classes="o soft" Height="30" Padding="10,0" Content="{l:T Synth.AddAll}" Command="{Binding AddAllCommand}"
+                      IsVisible="{Binding HasFound}" IsEnabled="{Binding Idle}" />
+            </Grid>
+          </StackPanel>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-6,8,-6,0" MinHeight="90">
+            <ItemsControl ItemsSource="{Binding Found}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="y:SynthPowder">
+                  <Grid ColumnDefinitions="*,Auto" Margin="6,3">
+                    <StackPanel Spacing="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="Medium" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Classes="small faint" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="o icon" Width="28" Height="28" Padding="0" VerticalAlignment="Center"
+                            Command="{Binding $parent[UserControl].((y:SynthViewModel)DataContext).AddCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{l:T Synth.Add}" AutomationProperties.Name="{l:T Synth.Add}">
+                      <c:Icon Kind="plus" Size="14" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <TextBlock Grid.Row="2" Classes="micro" Text="{l:T Synth.Powders}" Margin="0,12,0,4" />
+          <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" MaxHeight="150" Margin="-6,0">
+            <Panel>
+              <ItemsControl ItemsSource="{Binding Powders}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="y:SynthPowder">
+                    <Grid ColumnDefinitions="*,Auto" Margin="6,2">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" />
+                      <Button Grid.Column="1" Classes="o icon" Width="26" Height="26" Padding="0"
+                              Command="{Binding $parent[UserControl].((y:SynthViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{l:T Synth.Delete}" AutomationProperties.Name="{l:T Synth.Delete}">
+                        <c:Icon Kind="close" Size="12" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="small faint" Text="{l:T Synth.NoneYet}" IsVisible="{Binding !HasPowders}" TextWrapping="Wrap" Margin="6,2" />
+            </Panel>
+          </ScrollViewer>
+        </Grid>
+
+        <Border Grid.Column="1" Width="1" Background="{DynamicResource Ogive.Border}" Margin="0,0,0,22" />
+
+        <!-- via shot development -->
+        <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" Margin="22,0,26,22">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="micro" Text="{l:T Synth.TabShot}" />
+            <!-- target rows, and GMP's "discard results" ticks beside them (< min, > max) -->
+            <Grid ColumnDefinitions="*,72,72,72,40,42,42">
+              <TextBlock Grid.Column="1" Classes="small faint" Text="{l:T Synth.Target}" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{l:T Synth.Min}" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="3" Classes="small faint" Text="{l:T Synth.Max}" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="5" Classes="small faint" Text="{l:T Synth.FilterMin}" HorizontalAlignment="Center" ToolTip.Tip="{l:T Synth.FilterTip}" />
+              <TextBlock Grid.Column="6" Classes="small faint" Text="{l:T Synth.FilterMax}" HorizontalAlignment="Center" ToolTip.Tip="{l:T Synth.FilterTip}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="y:SynthTargetRow">
+                  <Grid ColumnDefinitions="*,72,72,72,40,42,42" Margin="0,0,0,6">
+                    <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center">
+                      <c:HyphenText Classes="small" Text="{Binding Label}" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <TextBox Grid.Column="1" Classes="field num" Margin="3,0" Text="{Binding TargetText}" IsEnabled="{Binding Enabled}" AutomationProperties.Name="{l:T Synth.Target}" />
+                    <TextBox Grid.Column="2" Classes="field num" Margin="3,0" Text="{Binding MinText}" IsEnabled="{Binding Enabled}" AutomationProperties.Name="{l:T Synth.Min}" />
+                    <TextBox Grid.Column="3" Classes="field num" Margin="3,0" Text="{Binding MaxText}" IsEnabled="{Binding Enabled}" AutomationProperties.Name="{l:T Synth.Max}" />
+                    <TextBlock Grid.Column="4" Classes="small faint" Text="{Binding Unit}" VerticalAlignment="Center" Margin="5,0,0,0" TextTrimming="CharacterEllipsis" />
+                    <CheckBox Grid.Column="5" HorizontalAlignment="Center" MinWidth="0" IsChecked="{Binding Filter.Min}" IsEnabled="{Binding Filter.Enabled}"
+                              ToolTip.Tip="{Binding Filter.Label}" AutomationProperties.Name="{Binding Filter.Label}" AutomationProperties.HelpText="{l:T Synth.FilterMin}" />
+                    <CheckBox Grid.Column="6" HorizontalAlignment="Center" MinWidth="0" IsChecked="{Binding Filter.Max}" IsEnabled="{Binding Filter.Enabled}"
+                              ToolTip.Tip="{Binding Filter.Label}" AutomationProperties.Name="{Binding Filter.Label}" AutomationProperties.HelpText="{l:T Synth.FilterMax}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,72,72,72,40,42,42">
+              <CheckBox IsChecked="{Binding LvEnabled}" VerticalAlignment="Center">
+                <c:HyphenText Classes="small" Text="{l:T Synth.Lv}" TextWrapping="Wrap" />
+              </CheckBox>
+              <TextBox Grid.Column="2" Classes="field num" Margin="3,0" Text="{Binding LvMinText}" IsEnabled="{Binding LvEnabled}" AutomationProperties.Name="{l:T Synth.Min}" />
+              <TextBox Grid.Column="3" Classes="field num" Margin="3,0" Text="{Binding LvMaxText}" IsEnabled="{Binding LvEnabled}" AutomationProperties.Name="{l:T Synth.Max}" />
+              <TextBlock Grid.Column="4" Classes="small faint" Text="%" VerticalAlignment="Center" Margin="5,0,0,0" />
+              <CheckBox Grid.Column="5" HorizontalAlignment="Center" MinWidth="0" IsChecked="{Binding LvFilter.Min}" IsEnabled="{Binding LvFilter.Enabled}"
+                        ToolTip.Tip="{Binding LvFilter.Label}" AutomationProperties.Name="{Binding LvFilter.Label}" AutomationProperties.HelpText="{l:T Synth.FilterMin}" />
+              <CheckBox Grid.Column="6" HorizontalAlignment="Center" MinWidth="0" IsChecked="{Binding LvFilter.Max}" IsEnabled="{Binding LvFilter.Enabled}"
+                        ToolTip.Tip="{Binding LvFilter.Label}" AutomationProperties.Name="{Binding LvFilter.Label}" AutomationProperties.HelpText="{l:T Synth.FilterMax}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,72,72,72,40,42,42">
+              <CheckBox IsChecked="{Binding ZEnabled}" VerticalAlignment="Center">
+                <TextBlock Classes="small" Text="{l:T Synth.Z}" TextWrapping="Wrap" />
+              </CheckBox>
+              <TextBox Grid.Column="2" Classes="field num" Margin="3,0" Text="{Binding ZMinText}" IsEnabled="{Binding ZEnabled}" AutomationProperties.Name="{l:T Synth.Min}" />
+              <TextBlock Grid.Column="4" Classes="small faint" Text="%" VerticalAlignment="Center" Margin="5,0,0,0" />
+              <CheckBox Grid.Column="5" HorizontalAlignment="Center" MinWidth="0" IsChecked="{Binding ZFilter.Min}" IsEnabled="{Binding ZFilter.Enabled}"
+                        ToolTip.Tip="{Binding ZFilter.Label}" AutomationProperties.Name="{Binding ZFilter.Label}" AutomationProperties.HelpText="{l:T Synth.FilterMin}" />
+            </Grid>
+          </StackPanel>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,8,0,10">
+            <Button Classes="o primary" Content="{Binding StartText}" Command="{Binding StartCommand}" IsEnabled="{Binding HasPowders}" />
+            <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ProgressText}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" />
+          </Grid>
+          <Border Grid.Row="2" Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10">
+            <Grid RowDefinitions="Auto,*">
+              <!-- GMP's two result tabs, as one segmented choice. The tabs share what sort and export leave, each its half,
+                   and a name too long for it ends in an ellipsis with the whole name as its tip (Greek at 960 x 540 ran the sort's
+                   label past the card; a second line would take the room the diagram needs) -->
+              <Grid ColumnDefinitions="*,Auto,Auto" Margin="10,8,10,2">
+                <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Synth.TabResults}">
+                  <UniformGrid Rows="1">
+                    <c:SegButton Classes="o seg" IsOn="{Binding ShowList}" Padding="10,0" Height="26" Command="{Binding UseListCommand}" AutomationProperties.Name="{l:T Synth.TabResults}">
+                      <TextBlock Text="{l:T Synth.TabResults}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Synth.TabResults}" />
+                    </c:SegButton>
+                    <c:SegButton Classes="o seg" IsOn="{Binding ShowDiagram}" Padding="10,0" Height="26" Command="{Binding UseDiagramCommand}" AutomationProperties.Name="{l:T Synth.DiagramName}">
+                      <TextBlock Text="{l:T Synth.DiagramName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Synth.DiagramName}" />
+                    </c:SegButton>
+                  </UniformGrid>
+                </c:SegGroup>
+                <Button Grid.Column="1" Classes="o soft" Height="26" Padding="10,0" Margin="6,0,0,0" FontSize="12" Content="{Binding SortLabel}"
+                        ToolTip.Tip="{Binding SortText}" AutomationProperties.Name="{Binding SortText}">
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <ItemsControl ItemsSource="{Binding SortChoices}" MinWidth="170">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="y:SynthSortChoice">
+                            <RadioButton GroupName="SynthSort" Margin="0,2" IsChecked="{Binding Chosen, Mode=OneWay}" Content="{Binding Label}"
+                                         Command="{Binding $parent[UserControl].((y:SynthViewModel)DataContext).SortCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Button Grid.Column="2" Classes="o icon" Width="28" Height="26" Padding="0" Margin="6,0,0,0" IsEnabled="{Binding HasResults}"
+                        ToolTip.Tip="{l:T Synth.Export}" AutomationProperties.Name="{l:T Synth.Export}">
+                  <c:Icon Kind="export" Size="14" />
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <StackPanel Spacing="4" MinWidth="220">
+                        <Button Classes="o soft" HorizontalAlignment="Stretch" Content="{l:T Synth.ExportText}" Command="{Binding ExportTextCommand}" />
+                        <Button Classes="o soft" HorizontalAlignment="Stretch" Content="{l:T Synth.ExportHtml}" Command="{Binding ExportHtmlCommand}" />
+                        <Button Classes="o soft" HorizontalAlignment="Stretch" Content="{l:T Synth.ShowInBrowser}" Command="{Binding ShowInBrowserCommand}"
+                                ToolTip.Tip="{l:T Synth.ShowInBrowserTip}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MinHeight="120" IsVisible="{Binding ShowList}">
+                <Panel>
+                  <ItemsControl ItemsSource="{Binding Results}" Margin="14,0,14,10">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:SynthLine">
+                        <StackPanel Spacing="4" Margin="0,6">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <DockPanel>
+                              <Border DockPanel.Dock="Right" Classes="chip tone-danger" Margin="8,0,8,0" IsVisible="{Binding Over}"><TextBlock Text="{Binding Warning}" /></Border>
+                              <Border DockPanel.Dock="Right" Classes="chip tone-warn" Margin="8,0,8,0" IsVisible="{Binding Near}"><TextBlock Text="{Binding Warning}" /></Border>
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                         ToolTip.Tip="{Binding Name}" />
+                            </DockPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                              <Button Classes="o icon" Width="28" Height="28" Padding="0"
+                                      Command="{Binding $parent[UserControl].((y:SynthViewModel)DataContext).ShowCommand}" CommandParameter="{Binding}"
+                                      ToolTip.Tip="{l:T Synth.ShowDiagramAlt}" AutomationProperties.Name="{l:T Synth.ShowDiagramAlt}">
+                                <c:Icon Kind="wave" Size="14" />
+                              </Button>
+                              <Button Classes="o soft" Height="28" Padding="10,0" Content="{l:T Synth.OpenLoad}"
+                                      Command="{Binding $parent[UserControl].((y:SynthViewModel)DataContext).OpenResultCommand}" CommandParameter="{Binding}" />
+                              <Button Classes="o soft" Height="28" Padding="10,0" Content="{l:T Synth.SavePowder}"
+                                      Command="{Binding $parent[UserControl].((y:SynthViewModel)DataContext).SaveResultCommand}" CommandParameter="{Binding}"
+                                      ToolTip.Tip="{l:T Synth.SavePowderTip}" />
+                            </StackPanel>
+                          </Grid>
+                          <TextBlock Classes="small muted" Text="{Binding Values}" TextWrapping="Wrap" LineHeight="18" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small faint" Text="{l:T Synth.HowTo}" IsVisible="{Binding !HasResults}" TextWrapping="Wrap" LineHeight="19" Margin="14,4,14,12" />
+                </Panel>
+              </ScrollViewer>
+              <!-- GMP's results diagram: the selected result's curves and its nine values -->
+              <!-- (words, 960x540): 12 px lower, so the diagram fits the least window when its heading takes two lines -->
+              <Panel Grid.Row="1" IsVisible="{Binding ShowDiagram}" MinHeight="164">
+                <Grid ColumnDefinitions="*,200" RowDefinitions="Auto,*,*" Margin="10,2,14,10" IsVisible="{Binding HasSelected}">
+                  <TextBlock Grid.ColumnSpan="2" Text="{Binding DiagramTitle}" FontWeight="SemiBold" Margin="4,0,0,4" TextTrimming="CharacterEllipsis" />
+                  <c:CurveChart Grid.Row="1" Model="{Binding PressureChart}" MinHeight="64" AutomationProperties.Name="{l:T Synth.RepP}" />
+                  <c:CurveChart Grid.Row="2" Model="{Binding VelocityChart}" MinHeight="64" AutomationProperties.Name="{l:T Synth.RepV}" />
+                  <!-- The nine values are taller than the two charts in a short window; they scroll -->
+                  <ScrollViewer Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="12,4,0,0">
+                  <ItemsControl ItemsSource="{Binding DiagramValues}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:SynthValue">
+                        <StackPanel Margin="0,0,0,5">
+                          <c:HyphenText Classes="small faint" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                          <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Text}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  </ScrollViewer>
+                </Grid>
+                <TextBlock Classes="small faint" Text="{l:T Synth.NoDiagram}" IsVisible="{Binding !HasSelected}" TextWrapping="Wrap" LineHeight="19" Margin="14,4,14,12" />
+              </Panel>
+            </Grid>
+          </Border>
+        </Grid>
+        </Grid>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

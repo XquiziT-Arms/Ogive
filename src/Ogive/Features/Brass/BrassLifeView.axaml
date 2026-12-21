@@ -1,0 +1,216 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Brass"
+             x:Class="Ogive.Features.Brass.BrassLifeView"
+             x:DataType="n:BrassViewModel">
+  <!-- The chosen lot's life. Reminders only: nothing here blocks anything. -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="LifeRow" x:DataType="n:BrassEventRow">
+      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5">
+        <Grid ColumnDefinitions="104,130,*,Auto">
+          <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Kind}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Classes="muted" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+            <TextBlock Classes="muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+          </StackPanel>
+          <Button Grid.Column="3" Classes="o icon" Width="28" Height="28" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).CanEdit}"
+                  Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).DeleteEventCommand}" CommandParameter="{Binding}"
+                  ToolTip.Tip="{l:T Brass.DeleteEntry}" AutomationProperties.Name="{l:T Brass.DeleteEntry}">
+            <c:Icon Kind="trash" Size="13" />
+          </Button>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+    <StackPanel Spacing="16" Margin="0,0,10,0">
+
+      <!-- retired: said, with the way back -->
+      <Border Background="{DynamicResource Ogive.AccentSoft}" CornerRadius="8" Padding="12,10" IsVisible="{Binding IsRetired}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.AccentChip}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <StackPanel Grid.Column="1" Spacing="3">
+            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding RetiredText}" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Brass.Life.RetiredKept}" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="o soft" Margin="10,0,0,0" VerticalAlignment="Center" Command="{Binding BringBackCommand}" IsEnabled="{Binding CanEdit}"
+                  Content="{l:T Brass.Life.BringBack}" AutomationProperties.Name="{l:T Brass.Life.BringBack}" />
+        </Grid>
+      </Border>
+
+      <!-- the user's own rules reached -->
+      <Border Background="{DynamicResource Ogive.WarnSoft}" CornerRadius="8" Padding="12,10" IsVisible="{Binding HasReminders}">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <StackPanel Grid.Column="1" Spacing="3">
+            <ItemsControl ItemsSource="{Binding Reminders}" AutomationProperties.Name="{l:T Brass.Life.RemindersName}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding}" AutomationProperties.Name="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Brass.Life.RemindersOnly}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- firings, and the range days of the lot's loads -->
+      <StackPanel Spacing="8">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.FiringsCaps}" />
+        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding LifeFiringsText}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding DaysText}" />
+          <Button Grid.Column="1" Classes="o soft" Margin="10,0,0,0" Command="{Binding AddDayFiringsCommand}" IsVisible="{Binding HasDays}" IsEnabled="{Binding CanEdit}"
+                  ToolTip.Tip="{l:T Brass.Life.AddDaysTip}" AutomationProperties.Name="{l:T Brass.Life.AddDays}">
+            <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Brass.Life.AddDays}" /></StackPanel>
+          </Button>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Days}" IsVisible="{Binding HasDays}" AutomationProperties.Name="{l:T Brass.Life.DaysName}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="n:BrassDayRow">
+              <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5" AutomationProperties.Name="{Binding Spoken}">
+                <Grid ColumnDefinitions="104,*">
+                  <TextBlock Text="{Binding DateText}" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- the date new entries take -->
+      <Grid ColumnDefinitions="Auto,8,130,*" IsEnabled="{Binding CanEdit}">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.DateCaps}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="2" Classes="field" Classes.bad="{Binding LifeDateBad}" Text="{Binding LifeDate}" PlaceholderText="{Binding DateHint}"
+                 AutomationProperties.Name="{l:T Brass.Life.Date}" ToolTip.Tip="{Binding DateHint}" />
+        <TextBlock Grid.Column="3" Classes="small muted" Margin="10,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" Text="{l:T Brass.Life.DateHelp}" />
+      </Grid>
+
+      <!-- case length, with its growth chart -->
+      <StackPanel Spacing="8">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.LengthCaps}" />
+        <c:BrassLengthChart Height="210" Model="{Binding LengthChart}" AutomationProperties.Name="{Binding ChartName}" IsVisible="{Binding HasLengths}" />
+        <WrapPanel IsVisible="{Binding HasLengths}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,2">
+            <Ellipse Width="9" Height="9" Fill="{DynamicResource Ogive.Accent}" VerticalAlignment="Center" />
+            <TextBlock Classes="small muted" Text="{l:T Brass.Kind.measured}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,2">
+            <Ellipse Width="9" Height="9" Stroke="{DynamicResource Ogive.Accent}" StrokeThickness="1.8" Fill="{DynamicResource Ogive.Surface}" VerticalAlignment="Center" />
+            <TextBlock Classes="small muted" Text="{l:T Brass.Life.TrimmedTo}" />
+          </StackPanel>
+          <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding GrowthText}" />
+        </WrapPanel>
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Brass.Life.NoLengthsHelp}" IsVisible="{Binding !HasLengths}" />
+        <Grid ColumnDefinitions="Auto,8,Auto,14,Auto,8,Auto,14,*,8,Auto" IsEnabled="{Binding CanEdit}">
+          <TextBox Classes="field" MinWidth="96" Classes.bad="{Binding MeasuredBad}" Text="{Binding MeasuredText}" PlaceholderText="{l:T Brass.Life.Measured}"
+                   AutomationProperties.Name="{l:T Brass.Life.Measured}" ToolTip.Tip="{l:T Brass.Life.MeasuredTip}">
+            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddLengthCommand}" /></TextBox.KeyBindings>
+          </TextBox>
+          <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" />
+          <TextBox Grid.Column="4" Classes="field" MinWidth="96" Classes.bad="{Binding TrimmedBad}" Text="{Binding TrimmedText}" PlaceholderText="{l:T Brass.Life.TrimmedTo}"
+                   AutomationProperties.Name="{l:T Brass.Life.TrimmedTo}">
+            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddLengthCommand}" /></TextBox.KeyBindings>
+          </TextBox>
+          <TextBlock Grid.Column="6" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" />
+          <TextBox Grid.Column="8" Classes="field" Text="{Binding LengthNote}" PlaceholderText="{l:T Brass.NoteHint}" AutomationProperties.Name="{l:T Brass.Note}">
+            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddLengthCommand}" /></TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="10" Classes="o" Height="34" Padding="12,0" Command="{Binding AddLengthCommand}" AutomationProperties.Name="{l:T Brass.Life.AddLength}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Brass.Life.AddLength}" /></StackPanel>
+          </Button>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding LengthRows}" ItemTemplate="{StaticResource LifeRow}" IsVisible="{Binding HasLengths}" AutomationProperties.Name="{l:T Brass.Life.LengthsName}" />
+      </StackPanel>
+
+      <!-- annealing -->
+      <StackPanel Spacing="8">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.AnnealCaps}" />
+        <Grid ColumnDefinitions="*,8,Auto" IsEnabled="{Binding CanEdit}">
+          <TextBox Classes="field" Text="{Binding AnnealNote}" PlaceholderText="{l:T Brass.Life.AnnealHint}" AutomationProperties.Name="{l:T Brass.Note}">
+            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddAnnealCommand}" /></TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="2" Classes="o" Height="34" Padding="12,0" Command="{Binding AddAnnealCommand}" AutomationProperties.Name="{l:T Brass.Life.AddAnneal}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Brass.Life.AddAnneal}" /></StackPanel>
+          </Button>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding AnnealRows}" ItemTemplate="{StaticResource LifeRow}" IsVisible="{Binding HasAnneals}" AutomationProperties.Name="{l:T Brass.Life.AnnealsName}" />
+      </StackPanel>
+
+      <!-- primer pockets -->
+      <StackPanel Spacing="8">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.PocketCaps}" />
+        <Grid ColumnDefinitions="Auto,10,*,8,Auto" IsEnabled="{Binding CanEdit}">
+          <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Brass.Life.FeelName}">
+            <ItemsControl ItemsSource="{Binding Feels}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="n:BrassChoice">
+                  <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="64" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                               Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).ChooseFeelCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </c:SegGroup>
+          <TextBox Grid.Column="2" Classes="field" Text="{Binding PocketNote}" PlaceholderText="{l:T Brass.Life.PocketHint}" AutomationProperties.Name="{l:T Brass.Note}">
+            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddPocketCommand}" /></TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="4" Classes="o" Height="34" Padding="12,0" Command="{Binding AddPocketCommand}" AutomationProperties.Name="{l:T Brass.Life.AddPocket}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Brass.Life.AddPocket}" /></StackPanel>
+          </Button>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding PocketRows}" ItemTemplate="{StaticResource LifeRow}" IsVisible="{Binding HasPockets}" AutomationProperties.Name="{l:T Brass.Life.PocketsName}" />
+      </StackPanel>
+
+      <!-- the user's own retire rules: reminders only -->
+      <StackPanel x:Name="RuleBoxes" Spacing="8" IsEnabled="{Binding CanEdit}">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.RulesCaps}" />
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Brass.Life.RulesHelp}" />
+        <Grid ColumnDefinitions="*,10,*,10,*">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Brass.Life.RuleFirings}" />
+            <TextBox Classes="field" Classes.bad="{Binding RuleFiringsBad}" Text="{Binding RuleFiringsText}" AutomationProperties.Name="{l:T Brass.Life.RuleFirings}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="5">
+            <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Brass.Life.RuleAnneal}" />
+            <TextBox Classes="field" Classes.bad="{Binding RuleAnnealBad}" Text="{Binding RuleAnnealText}" AutomationProperties.Name="{l:T Brass.Life.RuleAnneal}" />
+          </StackPanel>
+          <StackPanel Grid.Column="4" Spacing="5">
+            <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding RuleTrimLabel}" />
+            <TextBox Classes="field" Classes.bad="{Binding RuleTrimBad}" Text="{Binding RuleTrimText}" AutomationProperties.Name="{Binding RuleTrimLabel}" />
+          </StackPanel>
+        </Grid>
+        <CheckBox IsChecked="{Binding RuleLoose}" Content="{l:T Brass.Life.RuleLoose}" AutomationProperties.Name="{l:T Brass.Life.RuleLoose}" />
+      </StackPanel>
+
+      <!-- the case measurements -->
+      <StackPanel Spacing="8">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.CasesCaps}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding CasesText}" />
+          <Button Grid.Column="1" Classes="o soft" Margin="10,0,0,0" Command="{Binding OpenCasesCommand}" ToolTip.Tip="{l:T Cases.OpenTip}" AutomationProperties.Name="{l:T Cases.Open}">
+            <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="ruler" Size="14" /><TextBlock Text="{l:T Cases.Open}" /></StackPanel>
+          </Button>
+        </Grid>
+      </StackPanel>
+
+      <!-- retire the lot: its history kept -->
+      <StackPanel Spacing="8" IsVisible="{Binding InUse}" Margin="0,0,0,6">
+        <TextBlock Classes="micro" Text="{l:T Brass.Life.RetireCaps}" />
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Brass.Life.RetireHelp}" />
+        <Grid ColumnDefinitions="*,8,Auto" IsEnabled="{Binding CanEdit}">
+          <TextBox Classes="field" Text="{Binding RetireNote}" PlaceholderText="{l:T Brass.Life.RetireHint}" AutomationProperties.Name="{l:T Brass.Life.RetireNote}" />
+          <Button Grid.Column="2" Classes="o soft" Height="34" Padding="12,0" Command="{Binding RetireLotCommand}" AutomationProperties.Name="{l:T Brass.Life.Retire}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="lock" Size="13" /><TextBlock Text="{l:T Brass.Life.Retire}" /></StackPanel>
+          </Button>
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

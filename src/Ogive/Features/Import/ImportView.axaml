@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:y="using:Ogive.Features.Import"
+             x:Class="Ogive.Features.Import.ImportView"
+             x:DataType="y:ImportViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Margin="24,72,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,20">
+      <!-- The heading and the buttons stay put, only the middle scrolls (a low window, 250 % display scale) -->
+      <Grid RowDefinitions="Auto,*,Auto" Width="500">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <TextBlock Classes="heading" Text="{l:T Import.Title}" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Command="{Binding CloseSheetCommand}"
+                  ToolTip.Tip="{l:T Import.CloseSheet}" AutomationProperties.Name="{l:T Import.CloseSheet}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="small muted" Text="{l:T Import.Device}" />
+        <ComboBox x:Name="First" ItemsSource="{Binding Devices}" SelectedItem="{Binding Device}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Import.Device}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="y:ImportDeviceRow">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <Button Classes="o" Command="{Binding BrowseCommand}" Content="{l:T Import.Browse}" />
+          <TextBlock Grid.Column="1" Classes="small muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     Text="{Binding FilesText}" ToolTip.Tip="{Binding FilesText}" />
+        </Grid>
+        <StackPanel Spacing="6" IsVisible="{Binding IsProChrono}">
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Import.UnitsQuestion}" />
+          <!-- Radio buttons (as GMP asks), so the two answers look like choices before either is ticked -->
+          <!-- The group is named by its question, as the segment group was -->
+          <StackPanel x:Name="ProUnits" Orientation="Horizontal" Spacing="18" AutomationProperties.Name="{l:T Import.UnitsQuestion}"
+                      AutomationProperties.ControlTypeOverride="Group" AutomationProperties.AccessibilityView="Control">
+            <RadioButton GroupName="ProUnits" IsChecked="{Binding ProMetricOn}" Content="{l:T Import.Metric}" />
+            <RadioButton GroupName="ProUnits" IsChecked="{Binding ProImperialOn}" Content="{l:T Import.Imperial}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding AsksGarmin}">
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Import.GarminUnitsQuestion}" />
+          <StackPanel x:Name="GarminUnits" Spacing="6" AutomationProperties.Name="{l:T Import.GarminUnitsQuestion}"
+                      AutomationProperties.ControlTypeOverride="Group" AutomationProperties.AccessibilityView="Control">
+            <RadioButton GroupName="GarminUnits" IsChecked="{Binding GarminFpsOn}" AutomationProperties.Name="{l:T Import.GarminAsFile}">
+              <TextBlock Text="{l:T Import.GarminAsFile}" TextWrapping="Wrap" />
+            </RadioButton>
+            <RadioButton GroupName="GarminUnits" IsChecked="{Binding GarminMsOn}" AutomationProperties.Name="{l:T Import.GarminMs}">
+              <TextBlock Text="{l:T Import.GarminMs}" TextWrapping="Wrap" />
+            </RadioButton>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Hint}" IsVisible="{Binding HasHint}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock Classes="small muted" Text="{l:T Import.Reading}" IsVisible="{Binding Busy}" AutomationProperties.LiveSetting="Polite" />
+        <ItemsControl ItemsSource="{Binding FileRows}" IsVisible="{Binding HasFileRows}" AutomationProperties.LiveSetting="Polite">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="y:ImportPreviewRow">
+              <TextBlock Classes="small" TextWrapping="Wrap" Margin="0,2" Text="{Binding Shots}" Foreground="{DynamicResource Ogive.Warn}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- The load's test plan, to file the strings under its charges (off until ticked) -->
+        <CheckBox IsChecked="{Binding UsePlan}" IsVisible="{Binding HasPlanOffer}" ToolTip.Tip="{l:T Import.PlanTip}">
+          <TextBlock Text="{Binding PlanOffer}" TextWrapping="Wrap" />
+        </CheckBox>
+        <StackPanel Spacing="6" IsVisible="{Binding HasRows}">
+          <TextBlock Classes="small muted" Text="{l:T Import.WillAdd}" />
+          <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" Focusable="True" IsTabStop="True" AutomationProperties.Name="{l:T Import.WillAdd}">
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="y:ImportPreviewRow">
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14" MinHeight="26">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Mass}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="small" Text="{Binding Speed}" VerticalAlignment="Center" ToolTip.Tip="{l:T Import.FirstSpeed}" />
+                    <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding Shots}" VerticalAlignment="Center" MinWidth="90" TextAlignment="Right" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <TextBlock Classes="small" Text="{Binding Summary}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Import.SkipNote}" />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Classes="small muted" Text="{l:T Import.AddTo}" />
+          <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Import.AddTo}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="y:ImportTargetRow">
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </StackPanel>
+      </ScrollViewer>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,14,0,0">
+          <Button Classes="o" Command="{Binding CloseSheetCommand}" Content="{l:T CardExtra.Cancel}" />
+          <Button Classes="o primary" Command="{Binding AddCommand}" IsEnabled="{Binding CanAdd}" Content="{l:T Import.Add}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

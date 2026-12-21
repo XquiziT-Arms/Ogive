@@ -1,0 +1,45 @@
+GMP's notice, as Ogive ships it
+===============================
+Ogive's numbers come from GMP (GRTMultiPlatform): Ogive compiles GMP's engine and core
+(Grt.Core, Grt.Engine, Grt.DbCodec and Grt.Delta) from GMP's source, unchanged. GMP is under
+the GNU General Public License, version 3 only; its text is LICENSE.txt beside this file.
+The parts of GMP's own notice that apply to that code follow word for word ("see LICENSE"
+there means LICENSE.txt here). GMP's third-party components that Ogive ships are listed in
+THIRD-PARTY-NOTICES.txt. Ogive's program zips also carry GMP's Database folder, the same one
+GMP ships; it is not under the GPL (see the first "Not covered" part below).
+
+
+GRTMultiPlatform — Copyright © 2026 XquiziT Arms
+
+The code written for GRTMultiPlatform is free software: you can redistribute
+it and/or modify it under the terms of the GNU General Public License,
+version 3, as published by the Free Software Foundation (see LICENSE). It
+comes with no warranty. That licence covers our code only; see "Not covered"
+below.
+
+
+Not covered by the GPL: material of Gordon's Reloading Tool
+-----------------------------------------------------------
+The following are material of Gordon's Reloading Tool. They belong to its
+rights holders, all rights reserved. The GPL does not apply to them, and it gives no rights to
+them:
+  - its help pages and report pages (not shipped; GRTMultiPlatform has its
+    own in help/ and reports/);
+  - its database and the data in it (shipped as the Database folder, kept up
+    to date by Charlie; GordonsReloadingTool.db itself is not shipped). The
+    powder pictures in it are John Perry's, in the public domain;
+  - its translations (not shipped; GRTMultiPlatform has its own in
+    locales/gmp.<code>.locale);
+  - its wording: short UI labels and messages taken from it (some of the
+    strings in src/Grt.App/Strings.resx).
+
+
+Not covered by the GPL: book data
+---------------------------------
+The BNP1 model's starting powder values (src/Grt.Core/Data/bnp1-book-powders.csv)
+are the powder vivacities of Table A4.1 of Geoffrey Kolbe, "Classical Internal
+Ballistics: For the Digital Age" (Pisces Press, 2025), used with the author's
+permission. All rights stay with the author.
+The Black Powder Calculator's powder factors (src/Grt.Core/BlackPowderCalculator.cs)
+are fitted to Don Miller's formula with the K values of eq. 9.71 of the same book;
+its kernel diameters are from Table 10.5.

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:a="using:Ogive.Features.Assist"
+             x:Class="Ogive.Features.Assist.TempCoeffView"
+             x:DataType="a:TempCoeffViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="660" MaxHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Text="{l:T Assist.PtTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Assist.PtDescr}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,120,44,120,56" RowDefinitions="Auto,40,40,40" ColumnSpacing="4" RowSpacing="6">
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T Assist.PtTemperature}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="3" Classes="small muted" Text="{l:T Assist.PtVelocity}" TextWrapping="Wrap" />
+
+              <TextBlock Grid.Row="1" Classes="muted" Text="{l:T Assist.PtCold}" VerticalAlignment="Center" />
+              <TextBox x:Name="First" Grid.Row="1" Grid.Column="1" Classes="field num" Classes.bad="{Binding ColdTempBad}" Text="{Binding ColdTempText}" AutomationProperties.Name="{Binding ColdTempName}" />
+              <TextBlock Grid.Row="1" Grid.Column="2" Classes="small faint" Text="{Binding TempUnit}" VerticalAlignment="Center" Margin="4,0,0,0" />
+              <TextBox Grid.Row="1" Grid.Column="3" Classes="field num" Classes.bad="{Binding ColdVBad}" Text="{Binding ColdVText}" AutomationProperties.Name="{Binding ColdVName}" />
+              <TextBlock Grid.Row="1" Grid.Column="4" Classes="small faint" Text="{Binding VelocityUnit}" VerticalAlignment="Center" Margin="4,0,0,0" />
+
+              <TextBlock Grid.Row="2" Classes="muted" Text="{l:T Assist.PtNormal}" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Classes="small" Text="{Binding NormalTempText}" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <TextBlock Grid.Row="2" Grid.Column="2" Classes="small faint" Text="{Binding TempUnit}" VerticalAlignment="Center" Margin="4,0,0,0" />
+              <TextBox Grid.Row="2" Grid.Column="3" Classes="field num" Classes.bad="{Binding NormalVBad}" Text="{Binding NormalVText}" AutomationProperties.Name="{Binding NormalVName}" />
+              <TextBlock Grid.Row="2" Grid.Column="4" Classes="small faint" Text="{Binding VelocityUnit}" VerticalAlignment="Center" Margin="4,0,0,0" />
+
+              <TextBlock Grid.Row="3" Classes="muted" Text="{l:T Assist.PtHot}" VerticalAlignment="Center" />
+              <TextBox Grid.Row="3" Grid.Column="1" Classes="field num" Classes.bad="{Binding HotTempBad}" Text="{Binding HotTempText}" AutomationProperties.Name="{Binding HotTempName}" />
+              <TextBlock Grid.Row="3" Grid.Column="2" Classes="small faint" Text="{Binding TempUnit}" VerticalAlignment="Center" Margin="4,0,0,0" />
+              <TextBox Grid.Row="3" Grid.Column="3" Classes="field num" Classes.bad="{Binding HotVBad}" Text="{Binding HotVText}" AutomationProperties.Name="{Binding HotVName}" />
+              <TextBlock Grid.Row="3" Grid.Column="4" Classes="small faint" Text="{Binding VelocityUnit}" VerticalAlignment="Center" Margin="4,0,0,0" />
+            </Grid>
+            <Button Classes="o soft" Height="34" Padding="14,0" HorizontalAlignment="Left" Content="{Binding CalculateText}"
+                    Command="{Binding CalculateCommand}" IsEnabled="{Binding CanCalculate}" />
+            <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,12">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,140">
+                  <TextBlock FontWeight="SemiBold" Text="{l:T Assist.PtTcc}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding TccBad}" Text="{Binding TccText}" FontWeight="SemiBold" AutomationProperties.Name="{l:T Assist.PtTcc}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,140">
+                  <TextBlock FontWeight="SemiBold" Text="{l:T Assist.PtTch}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding TchBad}" Text="{Binding TchText}" FontWeight="SemiBold" AutomationProperties.Name="{l:T Assist.PtTch}" />
+                </Grid>
+                <TextBlock Classes="small faint" IsVisible="{Binding HasModelText}" Text="{Binding ModelText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Assist.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{l:T Assist.Apply}" Command="{Binding UseCommand}" IsEnabled="{Binding CanApply}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

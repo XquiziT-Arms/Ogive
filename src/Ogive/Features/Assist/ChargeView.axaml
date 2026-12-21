@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:a="using:Ogive.Features.Assist"
+             x:Class="Ogive.Features.Assist.ChargeView"
+             x:DataType="a:ChargeViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="700" MaxHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Text="{l:T Assist.McTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Assist.McIntro}" />
+              <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Warn}" TextWrapping="Wrap" Text="{l:T Assist.McWarning}" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="a:ChargeTargetViewModel">
+                  <Grid ColumnDefinitions="22,*,130,56,30,30" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                    <c:Icon Kind="check" Size="14" Foreground="{DynamicResource Ogive.Ok}" IsVisible="{Binding IsReached}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox Grid.Column="2" Classes="field num" Classes.bad="{Binding IsInvalid}" Text="{Binding Text}" AutomationProperties.Name="{Binding Label}" />
+                    <TextBlock Grid.Column="3" Classes="small faint" Text="{Binding Unit}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                    <Button Grid.Column="4" Classes="o icon" Width="28" Height="28" Padding="0" Command="{Binding TakeCurrentCommand}" IsEnabled="{Binding HasCurrent}"
+                            ToolTip.Tip="{Binding TakeName}" AutomationProperties.Name="{Binding TakeName}">
+                      <c:Icon Kind="down" Size="13" />
+                    </Button>
+                    <Button Grid.Column="5" Classes="o icon" Width="28" Height="28" Padding="0" Command="{Binding ClearCommand}"
+                            ToolTip.Tip="{Binding ClearName}" AutomationProperties.Name="{Binding ClearName}">
+                      <c:Icon Kind="close" Size="13" />
+                    </Button>
+                    <c:ChargeSlider Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" IsVisible="{Binding HasSlider}" Minimum="0" Maximum="150" TickStep="25" KeyStep="1"
+                                    Value="{Binding SliderValue, Mode=OneWay}" RequestedCommand="{Binding RequestSliderCommand}" UnitLabel="{Binding Unit}"
+                                    AutomationProperties.Name="{Binding SliderName}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <WrapPanel IsVisible="{Binding HasPmax}" Margin="22,0,0,0">
+              <Button Classes="o soft" Height="30" Padding="12,0" Margin="0,0,8,0" Content="{l:T Assist.McPmax15}" Command="{Binding Pmax15Command}" />
+              <Button Classes="o soft" Height="30" Padding="12,0" Content="{l:T Assist.McPmax25}" Command="{Binding Pmax25Command}" />
+            </WrapPanel>
+            <Button Classes="o soft" Height="34" Padding="14,0" HorizontalAlignment="Left" Margin="22,0,0,0" Content="{Binding CalculateText}"
+                    Command="{Binding CalculateCommand}" IsEnabled="{Binding CanCalculate}" />
+            <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,12">
+              <Grid ColumnDefinitions="*,Auto,60">
+                <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                  <TextBlock FontWeight="SemiBold" Text="{l:T Assist.McResult}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small faint" IsVisible="{Binding HasModelText}" Text="{Binding ModelText}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" FontWeight="SemiBold" FontSize="15" Text="{Binding ResultText}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding ResultUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Assist.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{l:T Assist.Apply}" Command="{Binding UseCommand}" IsEnabled="{Binding CanApply}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

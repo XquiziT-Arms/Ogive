@@ -1,0 +1,6 @@
+#!/bin/sh
+# Ogive's self-test on a Mac: checks this Mac without opening a window and writes what it found to the report.
+#   ./OgiveSelfTest report.txt
+# It runs the Ogive inside Ogive.app beside this file (the same as Ogive.app/Contents/MacOS/Ogive --selftest report.txt).
+here=$(cd "$(dirname "$0")" && pwd) || exit 1
+exec "$here/Ogive.app/Contents/MacOS/Ogive" --selftest "$@"

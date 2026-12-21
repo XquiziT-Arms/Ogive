@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Spreads"
+             x:Class="Ogive.Features.Spreads.MeasuredView"
+             x:DataType="n:MeasuredViewModel">
+  <!-- The predicted SD beside each measured string; a model estimate, never advice -->
+  <StackPanel x:Name="MeasuredSection" Spacing="12">
+    <TextBlock Classes="micro" Text="{l:T Spreads.Measured.Caps}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Spreads.Measured.Intro}" />
+    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasFileNote}">
+      <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+      <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Spreads.Measured.None}" IsVisible="{Binding !HasStrings}" />
+
+    <StackPanel Spacing="12" IsVisible="{Binding HasStrings}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="CompareButton" Classes="o soft" Command="{Binding CompareCommand}" IsEnabled="{Binding CanCompare}" AutomationProperties.Name="{l:T Spreads.Measured.Compare}">
+          <TextBlock Text="{l:T Spreads.Measured.Compare}" />
+        </Button>
+        <Button Classes="o soft" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T Spreads.Measured.Cancel}">
+          <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Spreads.Measured.Cancel}" /></StackPanel>
+        </Button>
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasCompareNote}">
+        <c:Icon Kind="info" Size="13" Classes="tone-muted" VerticalAlignment="Top" Margin="0,2,8,0" />
+        <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding CompareNote}" />
+      </Grid>
+      <StackPanel Spacing="6" IsVisible="{Binding Running}">
+        <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Spreads.Measured.Running}" />
+        <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RunNote}" IsVisible="{Binding HasRunNote}" AutomationProperties.LiveSetting="Polite" />
+
+      <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:T Spreads.Measured.Caps}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="n:MeasuredRow">
+            <Border Classes="card" Padding="16,12" Margin="0,0,0,10">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,12,320">
+                  <StackPanel Spacing="2">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <ComboBox Grid.Column="2" VerticalAlignment="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding DayChoices}" SelectedItem="{Binding DayPick}"
+                            IsEnabled="{Binding CanPick}" AutomationProperties.Name="{Binding DayPickName}" ToolTip.Tip="{l:T Spreads.Measured.DayPick}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="n:MeasuredDayChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </Grid>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding DayText}" />
+                <!-- SD, its interval and ES across; measured and the model estimate down -->
+                <Grid ColumnDefinitions="Auto,*,*,*" RowDefinitions="Auto,Auto,Auto">
+                  <StackPanel Grid.Column="1" HorizontalAlignment="Right" Margin="12,0,0,0">
+                    <TextBlock Classes="micro" HorizontalAlignment="Right" Text="{l:T Spreads.SdCaps}" />
+                    <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[ItemsControl].((n:MeasuredViewModel)DataContext).SpeedUnit}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" HorizontalAlignment="Right" Margin="12,0,0,0">
+                    <TextBlock Classes="micro" HorizontalAlignment="Right" Text="{l:T Spreads.Measured.IntervalCaps}" />
+                    <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[ItemsControl].((n:MeasuredViewModel)DataContext).SpeedUnit}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="3" HorizontalAlignment="Right" Margin="12,0,0,0">
+                    <TextBlock Classes="micro" HorizontalAlignment="Right" Text="{l:T Spreads.EsCaps}" />
+                    <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[ItemsControl].((n:MeasuredViewModel)DataContext).SpeedUnit}" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Classes="small" VerticalAlignment="Center" Margin="0,6,16,0" Text="{l:T Spreads.Measured.MeasuredRow}" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="stat" HorizontalAlignment="Right" Margin="0,6,0,0" Text="{Binding MeasuredSd}" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,6,0,0" Text="{Binding MeasuredInterval}" />
+                  <TextBlock Grid.Row="1" Grid.Column="3" Classes="stat" HorizontalAlignment="Right" Margin="0,6,0,0" Text="{Binding MeasuredEs}" />
+                  <TextBlock Grid.Row="2" Classes="small" VerticalAlignment="Center" Margin="0,6,16,0" Text="{l:T Spreads.ModelEstimate}" IsVisible="{Binding HasPrediction}" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="stat" HorizontalAlignment="Right" Margin="0,6,0,0" Text="{Binding PredictedSd}" IsVisible="{Binding HasPrediction}" />
+                  <TextBlock Grid.Row="2" Grid.Column="3" Classes="stat" HorizontalAlignment="Right" Margin="0,6,0,0" Text="{Binding PredictedEs}" IsVisible="{Binding HasPrediction}" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasFewNote}">
+                  <c:Icon Kind="info" Size="13" Classes="tone-muted" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding FewNote}" />
+                </Grid>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding VerdictText}" IsVisible="{Binding HasVerdict}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding EsNote}" IsVisible="{Binding HasResult}" />
+      <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Spreads.Measured.NotAdvice}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,461 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:core="using:Ogive.Core"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:y="using:Ogive.Features.YourData"
+             x:Class="Ogive.Features.YourData.YourDataView"
+             x:DataType="y:YourDataViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T YourData.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T YourData.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding ShowDataFolderCommand}"
+                    ToolTip.Tip="{l:T YourData.ShowFolder}" AutomationProperties.Name="{l:T YourData.ShowFolder}">
+              <c:Icon Kind="folder" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T YourData.Close}" AutomationProperties.Name="{l:T YourData.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- a side file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <!-- the regions -->
+        <c:SegGroup Grid.Row="2" Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,14" AutomationProperties.Name="{l:T YourData.Tabs}">
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="y:YourDataTab">
+                <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="110" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                             Command="{Binding $parent[UserControl].((y:YourDataViewModel)DataContext).ChooseTabCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </c:SegGroup>
+
+        <Panel Grid.Row="3">
+          <!-- ── History: every save kept; two versions field by field; restore ── -->
+          <ScrollViewer x:Name="HistoryRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsHistoryTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="12">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T YourData.History.Intro}" />
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasHistoryNote}">
+                <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding HistoryNote}" />
+              </Grid>
+              <StackPanel Spacing="12" IsVisible="{Binding HasHistoryLoads}">
+                <Grid ColumnDefinitions="Auto,360,*">
+                  <TextBlock Classes="small muted" Text="{l:T YourData.History.Load}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HistoryLoads}" SelectedItem="{Binding HistoryLoad}"
+                            AutomationProperties.Name="{l:T YourData.History.Load}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="y:HistoryLoadChoice">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                          <TextBlock Classes="small faint" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding VersionCountText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                </Grid>
+
+                <!-- the versions, newest first -->
+                <TextBlock Classes="micro" Text="{l:T YourData.History.VersionsCaps}" />
+                <Border Classes="card" Padding="0">
+                  <ItemsControl Classes="rows" ItemsSource="{Binding Versions}" AutomationProperties.Name="{l:T YourData.History.Versions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:VersionRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="14,6" AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="Auto,190,*,80,Auto,Auto">
+                            <TextBlock Classes="small faint" Text="{Binding NumberText}" MinWidth="34" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding When}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding When}" VerticalAlignment="Center" />
+                            <!-- A grid, not a row, so a long "how" ends in an ellipsis instead of running under the size -->
+                            <Grid Grid.Column="2" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                              <TextBlock Classes="small muted" Text="{Binding How}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding How}" VerticalAlignment="Center" />
+                              <Border Grid.Column="1" Classes="chip" IsVisible="{Binding Latest}" Padding="7,1" Margin="8,0,0,0"><TextBlock Classes="small" Text="{l:T YourData.History.Latest}" /></Border>
+                            </Grid>
+                            <TextBlock Grid.Column="3" Classes="small faint" Text="{Binding Size}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <Button Grid.Column="4" Classes="o soft" Height="28" Padding="10,0" Margin="0,0,6,0" IsEnabled="{Binding !Latest}"
+                                    Command="{Binding $parent[UserControl].((y:YourDataViewModel)DataContext).CompareVersionCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T YourData.History.CompareTip}" AutomationProperties.Name="{Binding CompareName}">
+                              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="swap" Size="12" /><TextBlock Classes="small" Text="{l:T YourData.History.CompareThis}" /></StackPanel>
+                            </Button>
+                            <Button Grid.Column="5" Classes="o soft" Height="28" Padding="10,0" IsEnabled="{Binding !Latest}"
+                                    Command="{Binding $parent[UserControl].((y:YourDataViewModel)DataContext).RestoreCommand}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding RestoreName}">
+                              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="undo" Size="12" /><TextBlock Classes="small" Text="{l:T YourData.History.Restore}" /></StackPanel>
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+
+                <!-- two versions, field by field -->
+                <StackPanel Spacing="10" IsVisible="{Binding CanDiff}">
+                  <TextBlock Classes="micro" Text="{l:T YourData.Diff.Caps}" Margin="0,6,0,0" />
+                  <Grid ColumnDefinitions="Auto,240,Auto,240,*">
+                    <TextBlock Classes="small muted" Text="{l:T YourData.Diff.From}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Versions}" SelectedItem="{Binding DiffFrom}" AutomationProperties.Name="{l:T YourData.Diff.From}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="y:VersionRow"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Grid.Column="2" Classes="small muted" Text="{l:T YourData.Diff.To}" VerticalAlignment="Center" Margin="14,0,8,0" />
+                    <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding Versions}" SelectedItem="{Binding DiffTo}" AutomationProperties.Name="{l:T YourData.Diff.To}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="y:VersionRow"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <CheckBox Grid.Column="4" Margin="16,0,0,0" IsChecked="{Binding OnlyChanges}" Content="{l:T YourData.Diff.OnlyChanges}" AutomationProperties.Name="{l:T YourData.Diff.OnlyChanges}" />
+                  </Grid>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding DiffNote}" IsVisible="{Binding HasDiffNote}" AutomationProperties.LiveSetting="Polite" />
+                  <ItemsControl ItemsSource="{Binding DiffLines}" AutomationProperties.Name="{l:T YourData.Diff.Table}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:DiffLine">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,5" AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="Auto,260,*,*">
+                            <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Ogive.Accent}" IsVisible="{Binding Changed}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1" Classes="small" Classes.muted="{Binding !Changed}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Grid.Column="2" Classes="small" Classes.faint="{Binding Changed}" Text="{Binding Before}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Grid.Column="3" Classes="small" FontWeight="SemiBold" Text="{Binding After}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Compare: two to four loads side by side ── -->
+          <ScrollViewer x:Name="CompareRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsCompareTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="12">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T YourData.Compare.Intro}" />
+              <ItemsControl ItemsSource="{Binding Slots}" AutomationProperties.Name="{l:T YourData.Compare.Loads}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="y:CompareSlot">
+                    <Grid ColumnDefinitions="40,*,Auto,28" Margin="0,0,0,6">
+                      <StackPanel d:Ui.Tone="{Binding Tone}" VerticalAlignment="Center">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Letter}" />
+                      </StackPanel>
+                      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Owner.CompareSources}" SelectedItem="{Binding Source}"
+                                PlaceholderText="{l:T YourData.Compare.Choose}" AutomationProperties.Name="{Binding Name}">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="y:CompareSource"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding Line}" VerticalAlignment="Center" Margin="10,0,6,0" MinWidth="100" />
+                      <Button Grid.Column="3" Classes="o icon" Width="28" Height="28" Padding="0" IsVisible="{Binding CanRemove}"
+                              Command="{Binding Owner.RemoveSlotCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{l:T YourData.Compare.Remove}" AutomationProperties.Name="{l:T YourData.Compare.Remove}">
+                        <c:Icon Kind="close" Size="12" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="o primary" Command="{Binding CompareCommand}" IsEnabled="{Binding CanCompare}" AutomationProperties.Name="{l:T YourData.Compare.Run}">
+                  <TextBlock Text="{l:T YourData.Compare.Run}" />
+                </Button>
+                <Button Classes="o" Command="{Binding AddSlotCommand}" IsEnabled="{Binding CanAddSlot}" AutomationProperties.Name="{l:T YourData.Compare.AddSlot}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T YourData.Compare.AddSlot}" /></StackPanel>
+                </Button>
+                <Button Classes="o" Command="{Binding AddFileCommand}" AutomationProperties.Name="{l:T YourData.Compare.AddFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="file" Size="13" /><TextBlock Text="{l:T YourData.Compare.AddFile}" /></StackPanel>
+                </Button>
+                <TextBlock Classes="small muted" Text="{l:T YourData.Compare.Running}" IsVisible="{Binding Running}" VerticalAlignment="Center" Margin="8,0,0,0" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding CompareNote}" IsVisible="{Binding HasCompareNote}" AutomationProperties.LiveSetting="Polite" />
+
+              <StackPanel Spacing="12" IsVisible="{Binding HasCompare}">
+                <!-- the heads: a column per load -->
+                <Grid ColumnDefinitions="230,*">
+                  <CheckBox IsChecked="{Binding CompareOnlyChanges}" Content="{l:T YourData.Diff.OnlyChanges}" VerticalAlignment="Bottom" AutomationProperties.Name="{l:T YourData.Diff.OnlyChanges}" />
+                  <ItemsControl Grid.Column="1" ItemsSource="{Binding CompareHeads}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:CompareHead">
+                        <StackPanel Margin="0,0,8,0" ToolTip.Tip="{Binding Title}">
+                          <StackPanel Orientation="Horizontal" Spacing="6" d:Ui.Tone="{Binding Tone}">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Letter}" />
+                            <TextBlock Classes="small" Text="{Binding Line}" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+
+                <!-- the results: GMP's engine, as the canvas runs it -->
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T YourData.Compare.ModelEstimate}" /></Border>
+                  <TextBlock Grid.Column="1" Classes="micro" Text="{l:T YourData.Compare.ResultsCaps}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding CompareResults}" AutomationProperties.Name="{l:T YourData.Compare.Results}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="y:CompareLine">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,5" AutomationProperties.Name="{Binding Spoken}">
+                        <Grid ColumnDefinitions="230,*">
+                          <TextBlock Classes="small" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                          <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="y:CompareCell">
+                                <TextBlock Classes="stat" FontSize="16" Text="{Binding Text}" Margin="0,0,8,0" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- the curves: the first load's line, the others dashed in their colours -->
+                <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding HasCurves}">
+                  <Border Classes="card" Padding="0">
+                    <Grid RowDefinitions="Auto,200">
+                      <TextBlock Classes="small muted" Text="{Binding ComparePressureCaption}" Margin="12,8,12,0" />
+                      <c:CurveChart Grid.Row="1" Model="{Binding ComparePressure}" Margin="8,8,12,8" AutomationProperties.Name="{Binding ComparePressureCaption}" />
+                    </Grid>
+                  </Border>
+                  <Border Grid.Column="2" Classes="card" Padding="0">
+                    <Grid RowDefinitions="Auto,200">
+                      <TextBlock Classes="small muted" Text="{Binding CompareVelocityCaption}" Margin="12,8,12,0" />
+                      <c:CurveChart Grid.Row="1" Model="{Binding CompareVelocity}" Margin="8,8,12,8" AutomationProperties.Name="{Binding CompareVelocityCaption}" />
+                    </Grid>
+                  </Border>
+                </Grid>
+
+                <!-- the inputs, field by field -->
+                <TextBlock Classes="micro" Text="{l:T YourData.Compare.InputsCaps}" Margin="0,6,0,0" />
+                <ItemsControl ItemsSource="{Binding CompareInputs}" AutomationProperties.Name="{l:T YourData.Compare.Inputs}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="y:CompareLine">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                        <Grid ColumnDefinitions="Auto,222,*">
+                          <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Ogive.Accent}" IsVisible="{Binding Changed}" VerticalAlignment="Center" Margin="0,0,2,0" />
+                          <TextBlock Grid.Column="1" Classes="small" Classes.muted="{Binding !Changed}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                          <ItemsControl Grid.Column="2" ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="y:CompareCell">
+                                <TextBlock Classes="small" FontWeight="{Binding Changed, Converter={x:Static y:YourDataView.Weight}}" Text="{Binding Text}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T YourData.Compare.NotAdvice}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Bundles: one file with the load and its side records ── -->
+          <ScrollViewer x:Name="BundlesRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsBundlesTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="14">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T YourData.Bundle.Intro}" />
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="micro" Text="{l:T YourData.Bundle.ExportCaps}" />
+                  <TextBlock FontWeight="SemiBold" Text="{Binding ExportTitle}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ExportTitle}" />
+                  <ItemsControl ItemsSource="{Binding BundleParts}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,1">
+                          <c:Icon Kind="check" Size="12" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding BundleNote}" IsVisible="{Binding HasBundleNote}" AutomationProperties.LiveSetting="Polite" />
+                  <!-- Made for sharing, and locked with a password -->
+                  <StackPanel x:Name="PrivacyChoices" Spacing="6" Margin="0,2,0,0">
+                    <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Privacy.Bundle.PhotosNote}" />
+                    <CheckBox IsChecked="{Binding ForSharing}" Content="{l:T Privacy.Bundle.ForSharing}" AutomationProperties.Name="{l:T Privacy.Bundle.ForSharing}" />
+                    <StackPanel Spacing="4" Margin="26,0,0,0" IsVisible="{Binding ForSharing}">
+                      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Privacy.Bundle.ShareIntro}" />
+                      <WrapPanel>
+                        <CheckBox IsChecked="{Binding KeepSerials}" Content="{l:T Privacy.Bundle.KeepSerials}" AutomationProperties.Name="{l:T Privacy.Bundle.KeepSerials}" Margin="0,0,18,0" />
+                        <CheckBox IsChecked="{Binding KeepNames}" Content="{l:T Privacy.Bundle.KeepNames}" AutomationProperties.Name="{l:T Privacy.Bundle.KeepNames}" Margin="0,0,18,0" />
+                        <CheckBox IsChecked="{Binding KeepNotes}" Content="{l:T Privacy.Bundle.KeepNotes}" AutomationProperties.Name="{l:T Privacy.Bundle.KeepNotes}" Margin="0,0,18,0" />
+                        <CheckBox IsChecked="{Binding KeepPlaces}" Content="{l:T Privacy.Bundle.KeepPlaces}" AutomationProperties.Name="{l:T Privacy.Bundle.KeepPlaces}" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding LockBundle}" Content="{l:T Privacy.Lock.LockBundle}" AutomationProperties.Name="{l:T Privacy.Lock.LockBundle}" />
+                    <StackPanel Spacing="6" Margin="26,0,0,0" IsVisible="{Binding LockBundle}">
+                      <Grid ColumnDefinitions="220,12,220">
+                        <c:PasswordBox Classes="field" Text="{Binding BundlePassword}" PlaceholderText="{l:T Privacy.Lock.Password}" AutomationProperties.Name="{l:T Privacy.Lock.Password}" />
+                        <c:PasswordBox Grid.Column="2" Classes="field" Text="{Binding BundlePasswordAgain}" PlaceholderText="{l:T Privacy.Lock.Again}" AutomationProperties.Name="{l:T Privacy.Lock.Again}" />
+                      </Grid>
+                      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding BundleLockNote}" IsVisible="{Binding HasBundleLockNote}" AutomationProperties.LiveSetting="Polite" />
+                      <Grid ColumnDefinitions="Auto,*">
+                        <c:Icon Kind="alert" Size="13" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                        <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding LostPasswordText}" />
+                      </Grid>
+                    </StackPanel>
+                  </StackPanel>
+                  <Button Classes="o primary" HorizontalAlignment="Left" Command="{Binding ExportBundleCommand}" IsEnabled="{Binding CanExport}" AutomationProperties.Name="{l:T YourData.Bundle.Export}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="export" Size="13" /><TextBlock Text="{l:T YourData.Bundle.Export}" /></StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="micro" Text="{l:T YourData.Bundle.ImportCaps}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T YourData.Bundle.ImportIntro}" />
+                  <Button Classes="o" HorizontalAlignment="Left" Command="{Binding ImportBundleCommand}" IsEnabled="{Binding !Busy}" AutomationProperties.Name="{l:T YourData.Bundle.Import}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="file" Size="13" /><TextBlock Text="{l:T YourData.Bundle.Import}" /></StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="lock" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" Text="{l:T YourData.LocalOnly}" />
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Backups: dated copies of the side files ── -->
+          <ScrollViewer x:Name="BackupsRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsBackupsTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="12">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T YourData.Backup.Intro}" />
+              <Grid x:Name="KeepBox" ColumnDefinitions="Auto,Auto,80,Auto,*" RowDefinitions="Auto">
+                <CheckBox IsChecked="{Binding AutoBackup}" IsEnabled="{Binding CanEditBackups}" Content="{l:T YourData.Backup.Auto}" AutomationProperties.Name="{l:T YourData.Backup.Auto}" Margin="0,0,24,0" />
+                <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T YourData.Backup.Keep}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="KeepText" Grid.Column="2" Classes="field" Classes.bad="{Binding KeepBad}" Text="{Binding KeepText}" IsEnabled="{Binding CanEditBackups}"
+                         ToolTip.Tip="{Binding KeepRange}" AutomationProperties.Name="{l:T YourData.Backup.Keep}" />
+                <TextBlock Grid.Column="3" Classes="small faint" Text="{Binding KeepRange}" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+              <!-- A backup made now may be locked with a password -->
+              <StackPanel x:Name="BackupLock" Spacing="6">
+                <CheckBox IsChecked="{Binding LockBackup}" Content="{l:T Privacy.Lock.LockBackup}" AutomationProperties.Name="{l:T Privacy.Lock.LockBackup}" />
+                <StackPanel Spacing="6" Margin="26,0,0,0" IsVisible="{Binding LockBackup}">
+                  <Grid ColumnDefinitions="220,12,220">
+                    <c:PasswordBox Classes="field" Text="{Binding BackupPassword}" PlaceholderText="{l:T Privacy.Lock.Password}" AutomationProperties.Name="{l:T Privacy.Lock.Password}" />
+                    <c:PasswordBox Grid.Column="2" Classes="field" Text="{Binding BackupPasswordAgain}" PlaceholderText="{l:T Privacy.Lock.Again}" AutomationProperties.Name="{l:T Privacy.Lock.Again}" />
+                  </Grid>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding BackupLockNote}" IsVisible="{Binding HasBackupLockNote}" AutomationProperties.LiveSetting="Polite" />
+                  <Grid ColumnDefinitions="Auto,*">
+                    <c:Icon Kind="alert" Size="13" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                    <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T Privacy.Lock.LostBackup}" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="o primary" Command="{Binding BackUpNowCommand}" IsEnabled="{Binding !Busy}" AutomationProperties.Name="{l:T YourData.Backup.Now}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="shield" Size="13" /><TextBlock Text="{l:T YourData.Backup.Now}" /></StackPanel>
+                </Button>
+                <Button Classes="o" Command="{Binding ShowBackupFolderCommand}" AutomationProperties.Name="{l:T YourData.Backup.ShowFolder}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="folder" Size="13" /><TextBlock Text="{l:T YourData.Backup.ShowFolder}" /></StackPanel>
+                </Button>
+              </StackPanel>
+              <TextBlock Classes="small faint" Text="{Binding BackupFolder}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding BackupFolder}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T YourData.Backup.None}" IsVisible="{Binding !HasBackups}" />
+              <Border Classes="card" Padding="0" IsVisible="{Binding HasBackups}">
+                <ItemsControl ItemsSource="{Binding BackupRows}" AutomationProperties.Name="{l:T YourData.Backup.List}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="y:BackupRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="14,6" AutomationProperties.Name="{Binding Spoken}">
+                        <Grid ColumnDefinitions="Auto,*,90,Auto">
+                          <c:Icon Kind="lock" Size="12" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                  IsVisible="{Binding Locked}" ToolTip.Tip="{Binding LockedTip}" />
+                          <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding When}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding Size}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+                          <Button Grid.Column="3" Classes="o soft" Height="28" Padding="10,0"
+                                  Command="{Binding $parent[UserControl].((y:YourDataViewModel)DataContext).RestoreBackupCommand}" CommandParameter="{Binding}"
+                                  AutomationProperties.Name="{Binding RestoreName}">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="undo" Size="12" /><TextBlock Classes="small" Text="{l:T YourData.Backup.Restore}" /></StackPanel>
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="lock" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" Text="{l:T YourData.LocalOnly}" />
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Open data: everything to one plain folder and back; if Ogive stops ── -->
+          <ScrollViewer x:Name="OpenRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsOpenDataTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="14">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T YourData.Open.Intro}" />
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="micro" Text="{l:T YourData.Open.ExportCaps}" />
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T YourData.Open.ExportIntro}" />
+                  <Button Classes="o primary" HorizontalAlignment="Left" Command="{Binding ExportEverythingCommand}" IsEnabled="{Binding !Busy}" AutomationProperties.Name="{l:T YourData.Open.Export}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="export" Size="13" /><TextBlock Text="{l:T YourData.Open.Export}" /></StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="micro" Text="{l:T YourData.Open.ImportCaps}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T YourData.Open.ImportIntro}" />
+                  <Button Classes="o" HorizontalAlignment="Left" Command="{Binding ImportFolderCommand}" IsEnabled="{Binding !Busy}" AutomationProperties.Name="{l:T YourData.Open.Import}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="folder" Size="13" /><TextBlock Text="{l:T YourData.Open.Import}" /></StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding OpenNote}" IsVisible="{Binding HasOpenNote}" AutomationProperties.LiveSetting="Polite" />
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Guide.ifstops.Title}" />
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Guide.ifstops.Body}" />
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="small faint" Text="{Binding DataFolder}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DataFolder}" />
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="lock" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" Text="{l:T YourData.LocalOnly}" />
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- The password of a locked bundle or backup, asked for over the tab -->
+          <Border x:Name="AskPanel" Background="{DynamicResource Ogive.Surface}" IsVisible="{Binding AskOpen}" Margin="-4">
+            <Border Classes="card" Padding="18,16" Width="460" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="lock" Size="15" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding AskTitle}" />
+                </Grid>
+                <c:PasswordBox x:Name="AskBox" Classes="field" Text="{Binding AskText}" PlaceholderText="{l:T Privacy.Lock.Password}" AutomationProperties.Name="{Binding AskTitle}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Privacy.Lock.AskText}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="o primary" Command="{Binding AskDoneCommand}" Content="{l:T Privacy.Lock.Open}" AutomationProperties.Name="{l:T Privacy.Lock.Open}" />
+                  <Button Classes="o" Command="{Binding AskBackCommand}" Content="{l:T Privacy.Lock.Back}" AutomationProperties.Name="{l:T Privacy.Lock.Back}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Border>
+        </Panel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

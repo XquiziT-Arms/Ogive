@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Lessons"
+             x:Class="Ogive.Features.Lessons.LessonsView"
+             x:DataType="n:LessonsViewModel">
+  <UserControl.Styles>
+    <!-- the step that is the sample as it is: a faint ring under its label -->
+    <Style Selector="c|SegButton.start">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Lessons.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Lessons.Detail}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Lessons.Close}" AutomationProperties.Name="{l:T Lessons.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- on every lesson screen, never scrolled away: this is a teaching example, not load data -->
+        <Border x:Name="Banner" Grid.Row="1" Background="{DynamicResource Ogive.WarnSoft}" CornerRadius="9" Padding="14,10" Margin="0,0,0,14"
+                AutomationProperties.Name="{l:T Lessons.Banner}" AutomationProperties.HelpText="{l:T Lessons.BannerDetail}">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="alert" Size="16" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,1,10,0" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{l:T Lessons.Banner}" />
+              <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{l:T Lessons.BannerDetail}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="236,20,*">
+          <!-- the progress list -->
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,8">
+              <TextBlock Classes="micro" Text="{l:T Lessons.List}" />
+              <TextBlock x:Name="ProgressText" Classes="small muted" Text="{Binding Progress}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl x:Name="LessonList" ItemsSource="{Binding Lines}" AutomationProperties.Name="{l:T Lessons.List}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:LessonLine">
+                    <Button Classes="o row" Classes.on="{Binding On}" Height="NaN" MinHeight="32" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,6,10,6" Margin="0,0,0,2"
+                            AutomationProperties.Name="{Binding Spoken}"
+                            Command="{Binding $parent[UserControl].((n:LessonsViewModel)DataContext).ChooseLessonCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <c:Icon Kind="{Binding Icon}" Size="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <c:Icon Grid.Column="2" Kind="check" Size="13" IsVisible="{Binding Done}" Foreground="{DynamicResource Ogive.Ok}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+
+          <!-- the lesson -->
+          <ScrollViewer x:Name="LessonScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="12">
+              <StackPanel Spacing="3">
+                <TextBlock Classes="small faint" Text="{Binding Position}" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <c:Icon Kind="{Binding Icon}" Size="20" VerticalAlignment="Center" Foreground="{DynamicResource Ogive.Accent}" />
+                  <TextBlock x:Name="LessonTitle" Classes="heading" Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" Focusable="True"
+                             AutomationProperties.Name="{Binding Title}" />
+                </StackPanel>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Paragraphs}" AutomationProperties.Name="{Binding Title}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,10" Focusable="True" AutomationProperties.Name="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- try it yourself -->
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                      <TextBlock FontWeight="SemiBold" Text="{l:T Lessons.TryItYourself}" />
+                      <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{Binding TryText}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="o" Height="30" Padding="12,0" VerticalAlignment="Top" Margin="12,0,0,0" Content="{l:T Lessons.Reset}"
+                            Command="{Binding ResetCommand}" IsEnabled="{Binding CanReset}" AutomationProperties.Name="{l:T Lessons.ResetSpoken}" />
+                  </Grid>
+                  <TextBlock Classes="micro" Text="{Binding StepName}" />
+                  <c:SegGroup x:Name="StepGroup" Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{Binding StepName}">
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:LessonStep">
+                          <c:SegButton Classes="o seg" Classes.start="{Binding IsStart}" IsOn="{Binding On}" MinWidth="74" Content="{Binding Text}" AutomationProperties.Name="{Binding Spoken}"
+                                       Command="{Binding $parent[UserControl].((n:LessonsViewModel)DataContext).ChooseStepCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Lessons.StepsHint}" />
+
+                  <!-- the step's curve over the sample's -->
+                  <Grid RowDefinitions="Auto,Auto">
+                    <c:CurveChart x:Name="Chart" Height="220" Model="{Binding Chart}" IsVisible="{Binding HasResult}" AutomationProperties.Name="{Binding ChartName}" />
+                    <TextBlock Grid.Row="1" Classes="small muted" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding Legend}" IsVisible="{Binding HasResult}" />
+                  </Grid>
+                  <TextBlock Classes="small muted" Text="{l:T Lessons.Running}" IsVisible="{Binding Busy}" />
+
+                  <!-- model estimates -->
+                  <StackPanel Spacing="6" IsVisible="{Binding HasResult}">
+                    <TextBlock Classes="micro" Text="{l:T Lessons.ModelEstimate}" />
+                    <ItemsControl x:Name="ReadoutList" ItemsSource="{Binding Readouts}" AutomationProperties.Name="{l:T Lessons.ModelEstimate}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:LessonReadout">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,0,8,8" MinWidth="150"
+                                  Focusable="True" AutomationProperties.Name="{Binding Spoken}">
+                            <StackPanel Spacing="2">
+                              <TextBlock Classes="small muted" Text="{Binding Name}" />
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Value}" />
+                                <TextBlock Classes="small muted" Text="{Binding Unit}" VerticalAlignment="Bottom" />
+                              </StackPanel>
+                              <TextBlock Classes="small faint" Text="{Binding Change}" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Lessons.ModelNote}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasNote}">
+                    <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                    <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding Note}" AutomationProperties.LiveSetting="Polite" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <!-- what to look for -->
+              <StackPanel Spacing="4">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Lessons.WhatToLookFor}" />
+                <TextBlock TextWrapping="Wrap" LineHeight="21" Text="{Binding LookText}" Focusable="True" AutomationProperties.Name="{Binding LookText}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- back, done, next -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+          <TextBlock Classes="small faint" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding StepNow}" AutomationProperties.LiveSetting="Polite" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Lessons.Back}" Command="{Binding BackCommand}" IsEnabled="{Binding CanBack}"
+                    AutomationProperties.Name="{l:T Lessons.BackSpoken}" />
+            <Button x:Name="DoneButton" Classes="o" Height="34" Padding="14,0" Content="{Binding DoneLabel}" Command="{Binding ToggleDoneCommand}"
+                    AutomationProperties.Name="{Binding DoneLabel}" />
+            <Button Classes="o primary" Content="{l:T Lessons.Next}" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}"
+                    AutomationProperties.Name="{l:T Lessons.NextSpoken}" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

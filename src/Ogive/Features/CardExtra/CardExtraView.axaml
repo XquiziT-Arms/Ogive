@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:y="using:Ogive.Features.CardExtra"
+             x:Class="Ogive.Features.CardExtra.CardExtraView"
+             x:DataType="y:CardExtraViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Margin="24,96,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,20">
+      <Grid ColumnDefinitions="Auto,Auto">
+      <!-- In a short window the choices scroll -->
+      <!-- The buttons stay under what scrolls, always in view -->
+      <Grid RowDefinitions="*,Auto">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12" Width="388">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="heading" Text="{l:T CardExtra.Title}" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T CardExtra.CloseSheet}" AutomationProperties.Name="{l:T CardExtra.CloseSheet}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+        <TextBlock Classes="micro" Text="{l:T Card.PaperCaps}" />
+        <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Card.Paper}">
+          <StackPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding IsA4}" Padding="14,0" Command="{Binding UseA4Command}" Content="A4" />
+            <c:SegButton Classes="o seg" IsOn="{Binding IsLetter}" Padding="14,0" Command="{Binding UseLetterCommand}" Content="{l:T Card.Letter}" />
+          </StackPanel>
+        </c:SegGroup>
+        <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T CardExtra.Intro}" IsVisible="{Binding HasExtras}" />
+        <CheckBox IsChecked="{Binding ShowMeasurements}" IsVisible="{Binding HasMeasurements}">
+          <TextBlock Text="{l:T CardExtra.Measurements}" TextWrapping="Wrap" />
+        </CheckBox>
+        <ScrollViewer MaxHeight="120" Margin="26,0,0,0" IsVisible="{Binding CanPickCharges}" AutomationProperties.Name="{l:T CardExtra.PickCharges}">
+          <ItemsControl ItemsSource="{Binding Charges}" IsEnabled="{Binding ShowMeasurements}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="y:CardPickRow">
+                <CheckBox IsChecked="{Binding IsOn}" MinHeight="26">
+                  <TextBlock Classes="small" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <CheckBox IsChecked="{Binding ShowShotGroup}" IsVisible="{Binding HasShotGroup}">
+          <TextBlock Text="{l:T CardExtra.ShotGroup}" TextWrapping="Wrap" />
+        </CheckBox>
+        <ScrollViewer MaxHeight="120" Margin="26,0,0,0" IsVisible="{Binding CanPickGroups}" AutomationProperties.Name="{l:T CardExtra.PickGroups}">
+          <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding ShowShotGroup}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="y:CardPickRow">
+                <CheckBox IsChecked="{Binding IsOn}" MinHeight="26">
+                  <TextBlock Classes="small" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <CheckBox IsChecked="{Binding ShowNotes}" IsVisible="{Binding HasNotes}">
+          <TextBlock Text="{l:T CardExtra.Notes}" TextWrapping="Wrap" />
+        </CheckBox>
+        <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T CardExtra.Flow}" IsVisible="{Binding ShowsFlow}" />
+      </StackPanel>
+      </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
+          <Button Classes="o" Command="{Binding CloseCommand}" Content="{l:T CardExtra.Cancel}" />
+          <Button Classes="o" Command="{Binding PrintCommand}" Content="{l:T Card.PrintButton}" ToolTip.Tip="{l:T Card.PrintHint}" />
+          <Button Classes="o primary" Command="{Binding SaveCommand}" Content="{l:T CardExtra.Save}" IsDefault="True" />
+        </StackPanel>
+      </Grid>
+      <!-- the PDF's pages as they will print, drawn by the PDF's own painter; paged through when there are more -->
+      <StackPanel Grid.Column="1" Width="202" Margin="24,2,0,0" Spacing="8" IsVisible="{Binding HasPreview}">
+        <TextBlock Classes="micro" Text="{l:T Sturdy.PreviewCaps}" />
+        <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="1" Width="202" Height="{Binding PreviewHeight}" HorizontalAlignment="Left" ClipToBounds="True">
+          <c:BytesImage Data="{Binding PagePicture}" Stretch="Uniform" VerticalAlignment="Top" AutomationProperties.Name="{Binding PageText}" />
+        </Border>
+        <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding CanPage}">
+          <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoBack}"
+                  ToolTip.Tip="{l:T Sturdy.PreviousPage}" AutomationProperties.Name="{l:T Sturdy.PreviousPage}">
+            <c:Icon Kind="back" Size="15" />
+          </Button>
+          <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PageText}" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="2" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoOn}"
+                  ToolTip.Tip="{l:T Sturdy.NextPage}" AutomationProperties.Name="{l:T Sturdy.NextPage}">
+            <c:Icon Kind="chevron" Size="15" />
+          </Button>
+        </Grid>
+      </StackPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

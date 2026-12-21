@@ -1,0 +1,29 @@
+Ogive
+Copyright (C) 2026 XquiziT Arms
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, version 3 of the License only.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+The full licence text is in LICENSE.txt.
+
+Ogive is an interface for GMP (GRTMultiPlatform, https://github.com/XquiziT-Arms/GRTMultiPlatform), the XquiziT Arms
+rewrite of Gordon's Reloading Tool, also under the GNU General Public License v3.0. Ogive builds GMP's engine and core
+from GMP's source unchanged; GMP's own notice is in packaging/GMP-NOTICE.txt and in each release zip.
+
+Ogive is not affiliated with Gordon's Reloading Tool.
+
+Credits
+- Gordon, who wrote Gordon's Reloading Tool.
+- Charlie, who keeps the database up to date.
+- XquiziT Arms, who wrote GMP and Ogive.
+Designed by Claude.
+
+Not covered by the GPL
+- The database of Gordon's Reloading Tool (GordonsReloadingTool.db and the Database folder in the release zips) and
+  the short labels of Gordon's Reloading Tool belong to its rights holders. The release zips carry the database as
+  GMP ships it; it is not in this repository, and Ogive's licence does not cover it.
+- The powder pictures in that database are John Perry's, who made them for Gordon's Reloading Tool and gave them to
+  the public domain. Never use them to identify an unknown powder.
+- Third-party packages in the release builds keep their own licences, listed in THIRD-PARTY-NOTICES.txt in each zip.

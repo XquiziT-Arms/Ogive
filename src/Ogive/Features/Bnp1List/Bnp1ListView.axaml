@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:b="using:Ogive.Features.Bnp1List"
+             xmlns:t="using:Ogive.Features.TextAsk"
+             x:Class="Ogive.Features.Bnp1List.Bnp1ListView"
+             x:DataType="b:Bnp1ListViewModel">
+  <UserControl.Styles>
+    <!-- A Kolbe default's Ba box is read-only and says so with a lock; it keeps the text's full ink (never faded) -->
+    <Style Selector="TextBox.field.locked">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="22,4,8,4" />
+    </Style>
+    <Style Selector="TextBox.field.locked:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    </Style>
+    <Style Selector="TextBox.field.locked:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBlock.cap">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="TextBlock.cell">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1240" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="24,64,24,24" Padding="0" ClipToBounds="True"
+            MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}"
+            MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}">
+      <Panel>
+      <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" IsEnabled="{Binding !AskOpen}">
+        <StackPanel Spacing="6" Margin="26,20,26,10">
+          <TextBlock Classes="heading" Text="{l:T KolbeList.Title}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T KolbeList.Intro}" />
+        </StackPanel>
+        <!-- the filter (maker or name), Only mine and Kolbe defaults (one or the other), and how many show -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="26,0,26,8">
+          <c:Icon Kind="search" Size="16" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBox x:Name="Box" Grid.Column="1" Classes="field" Text="{Binding Query, Mode=TwoWay}" PlaceholderText="{l:T KolbeList.Filter}"
+                   AutomationProperties.Name="{l:T KolbeList.Filter}" />
+          <CheckBox Grid.Column="2" IsChecked="{Binding OnlyMine}" Margin="14,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T KolbeList.OnlyMine}">
+            <TextBlock Text="{l:T KolbeList.OnlyMine}" />
+          </CheckBox>
+          <CheckBox Grid.Column="3" IsChecked="{Binding KolbeDefaults}" Margin="10,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T KolbeList.KolbeDefaults}">
+            <TextBlock Text="{l:T KolbeList.KolbeDefaults}" />
+          </CheckBox>
+          <TextBlock Grid.Column="4" Classes="small faint" Text="{Binding CountText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+        <!-- the column heads: the same widths as the rows (the code gives room for the scroll bar); a cut head shows itself whole on hover -->
+        <Grid x:Name="Heads" Grid.Row="2" ColumnDefinitions="245*,170*,100,90*,126,86*,150*,120*,88*" Margin="40,4,29,6">
+          <TextBlock Classes="micro cap" Text="{l:T Bnp1List.PowderCaps}" ToolTip.Tip="{l:T Bnp1List.PowderCaps}" />
+          <TextBlock Grid.Column="1" Classes="micro cap" Text="{l:T KolbeList.LineCaps}" ToolTip.Tip="{l:T KolbeList.LineCaps}" />
+          <TextBlock Grid.Column="2" Classes="micro cap" Text="{l:T Bnp1List.BaCaps}" ToolTip.Tip="{l:T Bnp1List.BaCaps}" />
+          <TextBlock Grid.Column="3" Classes="micro cap" Text="{l:T KolbeList.StartingCaps}" ToolTip.Tip="{l:T KolbeList.StartingCaps}" />
+          <TextBlock Grid.Column="4" Classes="micro cap" Text="{l:T Bnp1List.BaseCaps}" ToolTip.Tip="{l:T Bnp1List.BaseCaps}" />
+          <TextBlock Grid.Column="5" Classes="micro cap" Text="{l:T KolbeList.BaseFromCaps}" ToolTip.Tip="{l:T KolbeList.BaseFromCaps}" />
+          <TextBlock Grid.Column="6" Classes="micro cap" Text="{l:T KolbeList.NoteCaps}" ToolTip.Tip="{l:T KolbeList.NoteCaps}" />
+          <TextBlock Grid.Column="7" Classes="micro cap" Text="{l:T Bnp1List.SourceCaps}" ToolTip.Tip="{l:T Bnp1List.SourceCaps}" />
+          <TextBlock Grid.Column="8" Classes="micro cap" Text="{l:T KolbeList.ChangedCaps}" ToolTip.Tip="{l:T KolbeList.ChangedCaps}" />
+        </Grid>
+        <ListBox x:Name="List" Grid.Row="3" Classes="plain" ItemsSource="{Binding Rows}" SelectedIndex="{Binding Selected, Mode=TwoWay}" SelectionMode="Multiple"
+                 Margin="14,0,14,6" MinHeight="120" IsVisible="{Binding !IsEmpty}" AutomationProperties.Name="{l:T KolbeList.Title}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="b:Bnp1ListRow">
+              <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}" Height="36" Padding="12,0,14,0"
+                      AutomationProperties.Name="{Binding Spoken}">
+                <Grid ColumnDefinitions="245*,170*,100,90*,126,86*,150*,120*,88*">
+                  <Grid ColumnDefinitions="Auto,*" Margin="0,0,8,0">
+                    <Ellipse Width="5" Height="5" Fill="{DynamicResource Ogive.Text}" IsVisible="{Binding IsLoad}" VerticalAlignment="Center" Margin="0,0,6,0"
+                             ToolTip.Tip="{l:T Bnp1List.TheLoadsPowder}" />
+                    <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="Medium" Margin="0" />
+                  </Grid>
+                  <!-- A User line's name, typed and saved as its Ba is; the Kolbe default is named as such -->
+                  <Panel Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBox x:Name="NameBox" Classes="field" MinHeight="28" Height="28" Padding="8,3" IsVisible="{Binding CanEditName}"
+                             Text="{Binding LineText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="{Binding LineText}"
+                             AutomationProperties.Name="{l:T KolbeList.LineCaps}" AutomationProperties.HelpText="{Binding Title}" />
+                    <TextBlock Classes="cell small muted" Text="{Binding LineText}" ToolTip.Tip="{Binding LineText}" IsVisible="{Binding ShowLineText}" Margin="0" />
+                  </Panel>
+                  <!-- Ba: typed and saved in the User line on Enter or leaving the box; a Kolbe default is read-only, with a lock -->
+                  <Panel Grid.Column="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBox x:Name="BaBox" Classes="field num" Classes.locked="{Binding IsLocked}" Classes.bad="{Binding HasProblem}" MinHeight="28" Height="28" Padding="8,3"
+                             Text="{Binding BaText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding IsLocked}"
+                             ToolTip.Tip="{Binding BaTip}" AutomationProperties.Name="{Binding Full}" AutomationProperties.HelpText="{Binding BaTip}" />
+                    <c:Icon Kind="lock" Size="12" Foreground="{DynamicResource Ogive.TextMuted}" IsVisible="{Binding IsLocked}" HorizontalAlignment="Left"
+                            VerticalAlignment="Center" Margin="7,0,0,0" IsHitTestVisible="False" />
+                  </Panel>
+                  <TextBlock Grid.Column="3" Classes="cell small muted" Text="{Binding StartingText}" ToolTip.Tip="{Binding StartingTip}" />
+                  <Panel Grid.Column="4" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding BaseChoices}" SelectedIndex="{Binding BaseIndex, Mode=TwoWay}" IsVisible="{Binding CanEditBase}" Height="28"
+                              HorizontalAlignment="Stretch" FontSize="12" ToolTip.Tip="{Binding BaseTip}" AutomationProperties.Name="{l:T Bnp1List.BaseCaps}" />
+                    <TextBlock Classes="cell small" Text="{Binding BaseText}" ToolTip.Tip="{Binding BaseText}" IsVisible="{Binding ShowBaseText}" Margin="0" />
+                  </Panel>
+                  <TextBlock Grid.Column="5" Classes="cell small muted" Text="{Binding BaseFromText}" ToolTip.Tip="{Binding BaseFromTip}" />
+                  <!-- the note: typed in a User line, else the powder's -->
+                  <Panel Grid.Column="6" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBox x:Name="NoteBox" Classes="field" MinHeight="28" Height="28" Padding="8,3" FontSize="12" IsVisible="{Binding CanEditNote}"
+                             Text="{Binding NoteText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="{Binding NoteText}"
+                             AutomationProperties.Name="{l:T KolbeList.NoteCaps}" AutomationProperties.HelpText="{Binding Full}" />
+                    <TextBlock Classes="cell small muted" Text="{Binding NoteText}" ToolTip.Tip="{Binding NoteText}" IsVisible="{Binding ShowNoteText}" Margin="0" />
+                  </Panel>
+                  <TextBlock Grid.Column="7" Classes="cell small muted" Text="{Binding SourceText}" ToolTip.Tip="{Binding SourceTip}" />
+                  <TextBlock Grid.Column="8" Classes="cell small faint" Text="{Binding ChangedText}" ToolTip.Tip="{Binding ChangedText}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="3" Classes="muted" Text="{l:T KolbeList.Empty}" IsVisible="{Binding IsEmpty}" Margin="26,10,26,20" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="3" Classes="muted" Text="{l:T Sturdy.FindingPowders}" IsVisible="{Binding Busy}" Margin="26,10,26,20" TextWrapping="Wrap" VerticalAlignment="Top" />
+        <TextBlock Grid.Row="4" Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource Ogive.Danger}" TextWrapping="Wrap" Margin="26,0,26,6" />
+        <!-- what the list changes: GMP's calls; the buttons say why they are off on hover -->
+        <WrapPanel Grid.Row="5" Orientation="Horizontal" Margin="26,2,26,10" ItemSpacing="8" LineSpacing="6">
+          <Button Classes="o soft" Command="{Binding AddLineCommand}" IsEnabled="{Binding CanAddLine}" ToolTip.Tip="{l:T KolbeList.AddLineTip}"
+                  ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{l:T KolbeList.AddLine}" AutomationProperties.HelpText="{l:T KolbeList.AddLineTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T KolbeList.AddLine}" /></StackPanel>
+          </Button>
+          <Button Classes="o soft" Command="{Binding DeleteLinesCommand}" IsEnabled="{Binding CanDeleteLines}" ToolTip.Tip="{l:T KolbeList.DeleteLinesTip}"
+                  ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{l:T KolbeList.DeleteLines}" AutomationProperties.HelpText="{l:T KolbeList.DeleteLinesTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="trash" Size="13" /><TextBlock Text="{l:T KolbeList.DeleteLines}" /></StackPanel>
+          </Button>
+          <Button Classes="o soft" Command="{Binding BackToStartingCommand}" IsEnabled="{Binding CanBackToStarting}" ToolTip.Tip="{l:T KolbeList.ResetTip}"
+                  ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{l:T KolbeList.Reset}" AutomationProperties.HelpText="{l:T KolbeList.ResetTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="undo" Size="13" /><TextBlock Text="{l:T KolbeList.Reset}" /></StackPanel>
+          </Button>
+          <Button Classes="o soft" Command="{Binding DeletePropellantCommand}" IsEnabled="{Binding CanDeletePropellant}" ToolTip.Tip="{l:T KolbeList.DeleteTip}"
+                  ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{l:T KolbeList.Delete}" AutomationProperties.HelpText="{l:T KolbeList.DeleteTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="trash" Size="13" /><TextBlock Text="{l:T KolbeList.Delete}" /></StackPanel>
+          </Button>
+          <Button Classes="o soft" Command="{Binding ExportUserCommand}" IsEnabled="{Binding CanExportUser}" ToolTip.Tip="{l:T KolbeList.ExportUserTip}"
+                  ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{l:T KolbeList.ExportUser}" AutomationProperties.HelpText="{l:T KolbeList.ExportUserTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="export" Size="13" /><TextBlock Text="{l:T KolbeList.ExportUser}" /></StackPanel>
+          </Button>
+          <Button Classes="o soft" Command="{Binding ExportCommand}" ToolTip.Tip="{l:T KolbeList.ExportTip}" AutomationProperties.Name="{l:T KolbeList.Export}"
+                  AutomationProperties.HelpText="{l:T KolbeList.ExportTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="export" Size="13" /><TextBlock Text="{l:T KolbeList.Export}" /></StackPanel>
+          </Button>
+          <Button Classes="o soft" Command="{Binding ImportCommand}" ToolTip.Tip="{l:T KolbeList.ImportTip}" AutomationProperties.Name="{l:T KolbeList.Import}"
+                  AutomationProperties.HelpText="{l:T KolbeList.ImportTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="file" Size="13" /><TextBlock Text="{l:T KolbeList.Import}" /></StackPanel>
+          </Button>
+          <Button Classes="o soft" Command="{Binding RemoveOldSeededCommand}" IsVisible="{Binding HasOldSeeded}" ToolTip.Tip="{l:T KolbeList.RemoveSeededTip}"
+                  AutomationProperties.Name="{Binding RemoveSeededText}" AutomationProperties.HelpText="{l:T KolbeList.RemoveSeededTip}">
+            <TextBlock Text="{Binding RemoveSeededText}" />
+          </Button>
+        </WrapPanel>
+        <Border Grid.Row="6" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,1,0,0" Padding="26,12,26,16">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" VerticalAlignment="Center" Text="{l:T Bnp1List.Note}" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding CloseCommand}" />
+              <Button Classes="o primary" Content="{l:T Bnp1List.UseThisPowder}" Command="{Binding ChooseCommand}" CommandParameter="{x:Null}" IsEnabled="{Binding CanChoose}" IsDefault="True"
+                      ToolTip.Tip="{l:T KolbeList.UseTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{l:T KolbeList.UseTip}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+      <b:ImportLinesView DataContext="{Binding ImportLines}" />
+      <t:TextAskView DataContext="{Binding TextAsk}" />
+      </Panel>
+    </Border>
+  </Panel>
+</UserControl>

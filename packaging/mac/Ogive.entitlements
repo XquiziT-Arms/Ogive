@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The entitlements of Ogive.app's apphost when package.sh signs with the hardened runtime
+     (OGIVE_SIGN_ID, or OGIVE_SIGN_TEST=1 for the ad hoc dry run). What .NET 8 and Avalonia need to start:
+     - allow-jit: .NET compiles the IL to machine code at run time (RyuJIT, libclrjit.dylib) into MAP_JIT pages,
+       which the hardened runtime refuses without it. Ogive is not ahead-of-time compiled, so this one is needed.
+       Checked: signed without it, the dry run stops at once ("Failed to create CoreCLR, HRESULT: 0x80070008").
+     - allow-unsigned-executable-memory: on an Intel Mac, .NET 8 writes JIT code through a second,
+       writable mapping of the MAP_JIT region (W^X double mapping, vm_remap). Under Rosetta .NET turns double mapping
+       off, so the osx-x64 dry run under arch -x86_64 never reached that path, and no Intel Mac has run Ogive yet.
+       Microsoft's default entitlements for a notarized .NET apphost include this one; Apple notarizes with it.
+       It costs a little hardening and removes an untested risk on both builds.
+     Left out on purpose:
+     - disable-library-validation: every dylib Ogive loads is inside Contents/MacOS and signed with the same
+       Developer ID (one Team ID), so library validation passes; nothing is loaded from elsewhere. Only the ad hoc
+       dry run adds it (package.sh), since an ad hoc signature has no Team ID.
+     - allow-dyld-environment-variables, debugger, get-task-allow: for debugging only, never in a release. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key><true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+</dict>
+</plist>

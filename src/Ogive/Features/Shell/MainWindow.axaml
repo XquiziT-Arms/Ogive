@@ -1,0 +1,422 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+        xmlns:c="using:Ogive.Controls"
+        xmlns:s="using:Ogive.Features.Shell"
+        xmlns:canvas="using:Ogive.Features.Canvas"
+        xmlns:ladder="using:Ogive.Features.Ladder"
+        xmlns:library="using:Ogive.Features.Library"
+        xmlns:palette="using:Ogive.Features.Palette"
+        xmlns:about="using:Ogive.Features.About"
+        xmlns:update="using:Ogive.Features.Update"
+        xmlns:tour="using:Ogive.Features.Tour"
+        xmlns:entry="using:Ogive.Features.Entry"
+        xmlns:entries="using:Ogive.Features.Entries"
+        xmlns:jump="using:Ogive.Features.Jump"
+        xmlns:bore="using:Ogive.Features.Bore"
+        xmlns:assist="using:Ogive.Features.Assist"
+        xmlns:synth="using:Ogive.Features.Synth"
+        xmlns:group="using:Ogive.Features.Group"
+        xmlns:notes="using:Ogive.Features.Notes"
+        xmlns:brass="using:Ogive.Features.Brass"
+        xmlns:cases="using:Ogive.Features.Cases"
+        xmlns:plan="using:Ogive.Features.Plan"
+        xmlns:stock="using:Ogive.Features.Stock"
+        xmlns:cond="using:Ogive.Features.Conditions"
+        xmlns:spreads="using:Ogive.Features.Spreads"
+        xmlns:explorer="using:Ogive.Features.Explorer"
+        xmlns:downrange="using:Ogive.Features.Downrange"
+        xmlns:lots="using:Ogive.Features.Lots"
+        xmlns:insights="using:Ogive.Features.Insights"
+        xmlns:weather="using:Ogive.Features.Weather"
+        xmlns:barrel="using:Ogive.Features.BarrelPlanner"
+        xmlns:workup="using:Ogive.Features.Workup"
+        xmlns:batch="using:Ogive.Features.Batch"
+        xmlns:manual="using:Ogive.Features.Manual"
+        xmlns:paper="using:Ogive.Features.Paper"
+        xmlns:groupstats="using:Ogive.Features.GroupStats"
+        xmlns:flatspots="using:Ogive.Features.FlatSpots"
+        xmlns:traces="using:Ogive.Features.Traces"
+        xmlns:handguns="using:Ogive.Features.Handguns"
+        xmlns:find="using:Ogive.Features.Find"
+        xmlns:optics="using:Ogive.Features.Optics"
+        xmlns:privacy="using:Ogive.Features.Privacy"
+        xmlns:transfer="using:Ogive.Features.Transfer"
+        xmlns:profiles="using:Ogive.Features.Profiles"
+        xmlns:learn="using:Ogive.Features.Learn"
+        xmlns:rifles="using:Ogive.Features.Rifles"
+        xmlns:bullets="using:Ogive.Features.Bullets"
+        xmlns:typo="using:Ogive.Features.Typo"
+        xmlns:trust="using:Ogive.Features.Trust"
+        xmlns:movein="using:Ogive.Features.MoveIn"
+        xmlns:cast="using:Ogive.Features.Cast"
+        xmlns:lessons="using:Ogive.Features.Lessons"
+        xmlns:access="using:Ogive.Features.Access"
+        xmlns:wildcat="using:Ogive.Features.Wildcat"
+        xmlns:checklists="using:Ogive.Features.Checklists"
+        xmlns:matchlog="using:Ogive.Features.Match"
+        xmlns:cardextra="using:Ogive.Features.CardExtra"
+        xmlns:rangemode="using:Ogive.Features.RangeMode"
+        xmlns:import="using:Ogive.Features.Import"
+        xmlns:burn="using:Ogive.Features.BurnRate"
+        xmlns:bnp1="using:Ogive.Features.Bnp1List"
+        xmlns:measure="using:Ogive.Features.Measure"
+        xmlns:calib="using:Ogive.Features.Calib"
+        xmlns:autofit="using:Ogive.Features.AutoFit"
+        xmlns:yourdata="using:Ogive.Features.YourData"
+        xmlns:hands="using:Ogive.Features.RangeHands"
+        xmlns:equip="using:Ogive.Features.Equipment"
+        xmlns:second="using:Ogive.Features.SecondOpinion"
+        xmlns:suppressor="using:Ogive.Features.Suppressor"
+        xmlns:season="using:Ogive.Features.Season"
+        xmlns:dbchange="using:Ogive.Features.DbChange"
+        xmlns:yours="using:Ogive.Features.Yours"
+        xmlns:editing="using:Ogive.Features.Editing"
+        x:Class="Ogive.Features.Shell.MainWindow"
+        x:DataType="s:ShellViewModel"
+        Icon="/Assets/Ogive.ico"
+        Title="Ogive" Width="1440" Height="900"
+        WindowStartupLocation="CenterScreen" DragDrop.AllowDrop="True">
+  <!-- The text size draws the whole window larger (MainWindow.Yours.cs), so every layout reflows -->
+  <LayoutTransformControl x:Name="Scaled">
+  <Grid x:Name="Root" RowDefinitions="48,Auto,*">
+
+    <!-- top bar -->
+    <Border x:Name="TopBar" Background="{DynamicResource Ogive.Bg}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1">
+      <Grid x:Name="BarGrid" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="14,0,12,0">
+        <Border x:Name="Lights" Width="0" />
+        <StackPanel x:Name="Brand" Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+          <c:LogoMark Size="22" VerticalAlignment="Center" />
+          <TextBlock Text="Ogive" FontSize="14" FontWeight="SemiBold" LetterSpacing="-0.2" VerticalAlignment="Center" />
+          <!-- which of GMP's models the loads run with -->
+          <Button x:Name="ModelPill" Classes="o model" Classes.on="{Binding Bnp1}" Margin="10,0,0,0" Command="{Binding ShowModelCommand}"
+                  ToolTip.Tip="{Binding ModelTip}" AutomationProperties.Name="{Binding ModelTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="micro" Text="{l:T Shell.ModelCaps}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ModelName}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <c:Icon Kind="down" Size="11" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <StackPanel x:Name="BarTools" Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="SearchButton" Classes="o search" Width="250" Command="{Binding OpenPaletteCommand}" ToolTip.Tip="{l:T Shell.SearchAndCommands}"
+                  AutomationProperties.Name="{l:T Shell.SearchOrJumpTo}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <c:Icon Kind="search" Size="14" VerticalAlignment="Center" />
+              <TextBlock x:Name="SearchText" Grid.Column="1" Text="{l:T Shell.SearchOrJumpTo}" FontSize="12.5" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Border x:Name="SearchKey" Grid.Column="2" Classes="key" VerticalAlignment="Center"><TextBlock Text="{Binding PaletteKey}" /></Border>
+            </Grid>
+          </Button>
+          <c:SegGroup Classes="segments" VerticalAlignment="Center" AutomationProperties.Name="{l:T Shell.Units}">
+            <StackPanel Orientation="Horizontal">
+              <c:SegButton Classes="o seg" IsOn="{Binding Imperial}" Command="{Binding UseImperialCommand}" Content="{l:T Shell.Imperial}" ToolTip.Tip="{l:T Shell.InchesGrainsPsiFtS}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding Metric}" Command="{Binding UseMetricCommand}" Content="{l:T Shell.Metric}" ToolTip.Tip="{l:T Shell.MillimetresGramsBarMS}" />
+            </StackPanel>
+          </c:SegGroup>
+          <Button Classes="o icon" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="{l:T Shell.LightOrDark}" AutomationProperties.Name="{l:T Shell.LightOrDark}">
+            <c:Icon Kind="{Binding ThemeIcon}" Size="16" />
+          </Button>
+          <!-- The way to the help on every screen; inside a sheet it opens that sheet's page, as F1 does -->
+          <Button x:Name="HelpButton" Classes="o icon" Command="{Binding ShowHelpCommand}" ToolTip.Tip="{l:T Help.ButtonTip}" AutomationProperties.Name="{l:T Learn.Tab.Help}">
+            <c:Icon Kind="help" Size="16" />
+          </Button>
+          <Button Classes="o icon" Command="{Binding ShowAboutCommand}" ToolTip.Tip="{l:T Shell.AboutOgive}" AutomationProperties.Name="{l:T Shell.AboutOgive}">
+            <c:Icon Kind="info" Size="16" />
+          </Button>
+        </StackPanel>
+
+        <!-- Windows: room for the minimise, maximise and close buttons the window draws here -->
+        <Border x:Name="CaptionRoom" Grid.Column="4" Width="0" />
+
+        <!-- the four places, centred on the window -->
+        <c:SegGroup x:Name="Places" Grid.ColumnSpan="5" Classes="segments" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{l:T Keys.Places}">
+          <StackPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding IsCanvas}" Command="{Binding GoCanvasCommand}" IsEnabled="{Binding HasLoad}" AutomationProperties.Name="{l:T Shell.Canvas}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="canvas" Size="14" /><TextBlock Text="{l:T Shell.Canvas}" /></StackPanel>
+            </c:SegButton>
+            <c:SegButton Classes="o seg" IsOn="{Binding IsLadder}" Command="{Binding GoLadderCommand}" IsEnabled="{Binding HasLoad}" AutomationProperties.Name="{l:T Canvas.Ladder}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="ladder" Size="14" /><TextBlock Text="{l:T Canvas.Ladder}" /></StackPanel>
+            </c:SegButton>
+            <c:SegButton Classes="o seg" IsOn="{Binding IsMeasured}" Command="{Binding GoMeasuredCommand}" IsEnabled="{Binding HasLoad}" AutomationProperties.Name="{l:T Measure.Measured}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="target" Size="14" /><TextBlock Text="{l:T Measure.Measured}" /></StackPanel>
+            </c:SegButton>
+            <c:SegButton Classes="o seg" IsOn="{Binding IsLibrary}" Command="{Binding GoLibraryCommand}" AutomationProperties.Name="{l:T Shell.Library}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="library" Size="14" /><TextBlock Text="{l:T Shell.Library}" /></StackPanel>
+            </c:SegButton>
+          </StackPanel>
+        </c:SegGroup>
+      </Grid>
+    </Border>
+
+    <!-- the open loads, one tab each: click to show, drag to reorder, middle-click or × to close; below them, while a
+         "what if" copy is open, its banner on a strip of its own -->
+    <StackPanel Grid.Row="1">
+    <Border x:Name="TabStrip" Classes="tabstrip" IsVisible="{Binding HasTabs}">
+      <Grid ColumnDefinitions="Auto,Auto,*">
+        <ItemsControl x:Name="TabItems" ItemsSource="{Binding Tabs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="s:TabViewModel">
+              <c:TabChip Classes="tab" IsSelected="{Binding IsActive}" ActivateCommand="{Binding ActivateCommand}" CloseCommand="{Binding CloseCommand}"
+                         ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding SpokenName}">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                  <Ellipse Width="6" Height="6" Margin="0,0,7,0" Fill="{DynamicResource Ogive.Accent}" VerticalAlignment="Center"
+                           IsVisible="{Binding Changed}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" VerticalAlignment="Center"
+                             MaxWidth="190" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tip}" />
+                  <!-- This tab runs Kolbe's model -->
+                  <Border Grid.Column="2" Classes="chip" Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Center"
+                          IsVisible="{Binding HasModelTag}">
+                    <TextBlock Text="{Binding ModelTag}" FontSize="10.5" Foreground="{DynamicResource Ogive.AccentChip}" />
+                  </Border>
+                  <Button Grid.Column="3" Classes="o icon tabclose" Command="{Binding CloseCommand}" Focusable="False"
+                          ToolTip.Tip="{x:Static s:Shortcuts.CloseTabTip}" AutomationProperties.Name="{l:T Shell.CloseTab}">
+                    <c:Icon Kind="close" Size="12" />
+                  </Button>
+                </Grid>
+              </c:TabChip>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Grid.Column="1" Classes="o icon" Width="26" Height="26" Margin="4,0,0,0" VerticalAlignment="Center"
+                Command="{Binding NewLoadCommand}" ToolTip.Tip="{l:T Library.NewLoad}" AutomationProperties.Name="{l:T Library.NewLoad}">
+          <c:Icon Kind="plus" Size="13" />
+        </Button>
+      </Grid>
+    </Border>
+    <!-- A "what if" copy says so, with its three ways out. On a strip of its own under the tabs,
+         the window's whole width, so the banner reads whole at 1366 wide in de, fi and ru (it was cut at 320 beside the
+         tabs); in a window narrower still it wraps to two lines, its tooltip holds it all, and the three buttons stay inside -->
+    <Border x:Name="WhatIfStrip" Classes="tabstrip" Height="NaN" MinHeight="38" Padding="10,4" IsVisible="{Binding IsWhatIf}">
+      <Grid x:Name="WhatIfBar" ColumnDefinitions="Auto,*,Auto,Auto,Auto" VerticalAlignment="Center" Margin="2,0,6,0">
+        <c:Icon Kind="copy" Size="13" Foreground="{DynamicResource Ogive.Accent}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock x:Name="WhatIfText" Grid.Column="1" Text="{Binding WhatIfBanner}" ToolTip.Tip="{Binding WhatIfBanner}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                   Foreground="{DynamicResource Ogive.Text}" />
+        <Button Grid.Column="2" Classes="o primary" Padding="10,3" Margin="12,0,0,0" Command="{Binding KeepWhatIfCommand}" Content="{l:T WhatIf.Keep}" ToolTip.Tip="{l:T WhatIf.KeepTip}" />
+        <Button Grid.Column="3" Classes="o soft" Padding="10,3" Margin="6,0,0,0" Command="{Binding CompareWhatIfCommand}" Content="{l:T WhatIf.Compare}" ToolTip.Tip="{l:T WhatIf.CompareTip}" />
+        <Button Grid.Column="4" Classes="o soft" Padding="10,3" Margin="6,0,0,0" Command="{Binding ThrowAwayWhatIfCommand}" Content="{l:T WhatIf.ThrowAway}" ToolTip.Tip="{l:T WhatIf.ThrowAwayTip}" />
+      </Grid>
+    </Border>
+    </StackPanel>
+
+    <!-- pages: disabled while a sheet holds the load, so nothing behind the sheet can be reached or set; in a window
+         smaller than they are laid out for (MainWindow.PageFloor) they keep that size and scroll -->
+    <ScrollViewer x:Name="PageScroll" Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <Panel x:Name="Pages" IsEnabled="{Binding !SheetHoldsLoad}" HorizontalAlignment="Left" VerticalAlignment="Top">
+      <library:LibraryView IsVisible="{Binding IsLibrary}" />
+      <canvas:CanvasView IsVisible="{Binding IsCanvas}" />
+      <c:LazyView Open="{Binding IsLadder}" View="{x:Type ladder:LadderView}" />
+      <c:LazyView Open="{Binding IsMeasured}" View="{x:Type measure:MeasureView}" />
+    </Panel>
+    </ScrollViewer>
+
+    <!-- Running from a removable drive, the note that the stick stays in until Ogive is closed -->
+    <Border x:Name="PortableNoteBar" Grid.Row="2" Classes="card" IsVisible="{Binding ShowPortableNote}" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+            MaxWidth="560" Margin="14,0,0,14" Padding="12,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <c:Icon Kind="alert" Size="15" Foreground="{DynamicResource Ogive.Accent}" VerticalAlignment="Top" Margin="0,1,10,0" />
+        <TextBlock Grid.Column="1" TextWrapping="Wrap" LineHeight="18" FontSize="12.5" Text="{Binding PortableNote}" AutomationProperties.LiveSetting="Polite" />
+        <Button Grid.Column="2" Classes="o icon" Width="26" Height="26" Padding="0" Margin="10,0,0,0" VerticalAlignment="Top" Command="{Binding HidePortableNoteCommand}"
+                ToolTip.Tip="{l:T Portable.Hide}" AutomationProperties.Name="{l:T Portable.Hide}">
+          <c:Icon Kind="close" Size="12" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- overlays -->
+    <!-- files held over the window -->
+    <Border Grid.Row="1" Grid.RowSpan="2" Classes="drop" IsVisible="{Binding DropOpen}" IsHitTestVisible="False">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <c:Icon Kind="file" Size="34" HorizontalAlignment="Center" Foreground="{DynamicResource Ogive.Accent}" />
+        <TextBlock Classes="heading" Text="{Binding DropTitle}" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" Text="{Binding DropDetail}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Palette}" Open="{Binding IsOpen}" View="{x:Type palette:PaletteView}" />
+    <c:LazyView Grid.RowSpan="3" Open="{Binding AboutOpen}" View="{x:Type about:AboutView}" />
+    <c:LazyView Grid.RowSpan="3" Open="{Binding ShortcutsOpen}" View="{x:Type s:ShortcutsView}" />
+    <c:LazyView Grid.RowSpan="3" Open="{Binding TourOpen}" View="{x:Type tour:TourView}" />
+    <!-- where the printable card is laid out for a moment before it is drawn to a file: no size, nothing shows -->
+    <Canvas x:Name="CardHost" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
+    <!-- the model: which of GMP's two models runs the loads, and BNP1's options -->
+    <Panel x:Name="ModelPanel" Grid.RowSpan="3" IsVisible="{Binding ModelOpen}">
+      <Border x:Name="ModelScrim" Background="Transparent" />
+      <Border x:Name="ModelCard" Classes="overlay" Width="400" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,52,0,0" Padding="20,18,20,16"
+              AutomationProperties.Name="{l:T Shell.Model}">
+        <!-- In a short window the card scrolls -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="micro" Text="{l:T Shell.InteriorBallisticsModelCaps}" />
+            <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Shell.Model}">
+              <StackPanel Orientation="Horizontal">
+                <c:SegButton x:Name="ModelGordon" Classes="o seg" IsOn="{Binding Gordon}" Command="{Binding UseGordonCommand}" Content="Gordon's" />
+                <c:SegButton Classes="o seg" IsOn="{Binding Bnp1}" Command="{Binding UseBnp1Command}" Content="{l:T W79Model.KolbesModel}" />
+              </StackPanel>
+            </c:SegGroup>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{Binding ModelAbout}" />
+          </StackPanel>
+          <!-- One model for every open load, or one per tab -->
+          <StackPanel Spacing="6" x:Name="ModelScope">
+            <TextBlock Classes="micro" Text="{l:T W79Model.AppliesToCaps}" />
+            <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T W79Model.AppliesTo}">
+              <StackPanel Orientation="Horizontal">
+                <c:SegButton Classes="o seg" IsOn="{Binding ModelAllTabs}" Command="{Binding ModelForAllTabsCommand}" Content="{l:T W79Model.AllTabs}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding ModelPerTab}" Command="{Binding ModelForThisTabCommand}" Content="{l:T W79Model.ThisTab}" />
+              </StackPanel>
+            </c:SegGroup>
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T W79Model.AppliesToNote}" />
+          </StackPanel>
+          <!-- only while Kolbe's model runs -->
+          <StackPanel Spacing="16" IsVisible="{Binding Bnp1}" x:Name="ModelOptions">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="micro" Text="{l:T Shell.Bnp1HeatLossCaps}" />
+              <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Shell.Bnp1HeatLoss}">
+                <ItemsControl ItemsSource="{Binding HeatChoices}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="s:HeatChoice">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" Command="{Binding PickCommand}" Content="{Binding Label}" MinWidth="58" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </c:SegGroup>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Shell.HowMuchOfTheModels}" />
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="micro" Text="{l:T Shell.Bnp1CovolumeCaps}" />
+              <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Shell.Bnp1Covolume}">
+                <StackPanel Orientation="Horizontal">
+                  <c:SegButton Classes="o seg" IsOn="{Binding Covolume}" Command="{Binding CovolumeOnCommand}" Content="{l:T Shell.On}" MinWidth="58" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding NoCovolume}" Command="{Binding CovolumeOffCommand}" Content="{l:T Shell.Off}" MinWidth="58" />
+                </StackPanel>
+              </c:SegGroup>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Shell.TheRoomThePowderGas}" />
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="micro" Text="{l:T Shell.CompareWithGordonsReloadingToolCaps}" />
+              <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Shell.CompareWithGordonsReloadingTool}">
+                <StackPanel Orientation="Horizontal">
+                  <c:SegButton Classes="o seg" IsOn="{Binding Compare}" Command="{Binding CompareOnCommand}" Content="{l:T Shell.On}" MinWidth="58" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding NoCompare}" Command="{Binding CompareOffCommand}" Content="{l:T Shell.Off}" MinWidth="58" />
+                </StackPanel>
+              </c:SegGroup>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Shell.DrawsTheSameLoadIn}" />
+            </StackPanel>
+          </StackPanel>
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" Text="{l:T Shell.EitherWayThisIsA}" />
+          </Grid>
+        </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Panel>
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Entries}" Open="{Binding IsOpen}" View="{x:Type entries:EntriesView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Entry}" Open="{Binding IsOpen}" View="{x:Type entry:EntryView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Jump}" Open="{Binding IsOpen}" View="{x:Type jump:JumpView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Bore}" Open="{Binding IsOpen}" View="{x:Type bore:BoreView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding AssistPcd}" Open="{Binding IsOpen}" View="{x:Type assist:PcdView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding AssistCharge}" Open="{Binding IsOpen}" View="{x:Type assist:ChargeView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding AssistStartPressure}" Open="{Binding IsOpen}" View="{x:Type assist:StartPressureView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding AssistTempCoeff}" Open="{Binding IsOpen}" View="{x:Type assist:TempCoeffView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding AssistTail}" Open="{Binding IsOpen}" View="{x:Type assist:TailView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Synth}" Open="{Binding IsOpen}" View="{x:Type synth:SynthView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Group}" Open="{Binding IsOpen}" View="{x:Type group:GroupView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Notes}" Open="{Binding IsOpen}" View="{x:Type notes:NotesView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Brass}" Open="{Binding IsOpen}" View="{x:Type brass:BrassView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Cases}" Open="{Binding IsOpen}" View="{x:Type cases:CasesView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Plan}" Open="{Binding IsOpen}" View="{x:Type plan:PlanView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Stock}" Open="{Binding IsOpen}" View="{x:Type stock:StockView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Conditions}" Open="{Binding IsOpen}" View="{x:Type cond:ConditionsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Spreads}" Open="{Binding IsOpen}" View="{x:Type spreads:SpreadsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Explorer}" Open="{Binding IsOpen}" View="{x:Type explorer:ExplorerView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Downrange}" Open="{Binding IsOpen}" View="{x:Type downrange:DownrangeView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Lots}" Open="{Binding IsOpen}" View="{x:Type lots:LotsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Insights}" Open="{Binding IsOpen}" View="{x:Type insights:InsightsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Weather}" Open="{Binding IsOpen}" View="{x:Type weather:WeatherView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Barrel}" Open="{Binding IsOpen}" View="{x:Type barrel:BarrelView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Workup}" Open="{Binding IsOpen}" View="{x:Type workup:WorkupView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding PaperSheet}" Open="{Binding IsOpen}" View="{x:Type paper:PaperView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Traces}" Open="{Binding IsOpen}" View="{x:Type traces:TracesView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Handguns}" Open="{Binding IsOpen}" View="{x:Type handguns:HandgunsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Find}" Open="{Binding IsOpen}" View="{x:Type find:FindView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Optics}" Open="{Binding IsOpen}" View="{x:Type optics:OpticsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Privacy}" Open="{Binding IsOpen}" View="{x:Type privacy:PrivacyView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Transfer}" Open="{Binding IsOpen}" View="{x:Type transfer:TransferView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Profiles}" Open="{Binding IsOpen}" View="{x:Type profiles:ProfilesView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Batch}" Open="{Binding IsOpen}" View="{x:Type batch:BatchView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Manual}" Open="{Binding IsOpen}" View="{x:Type manual:ManualView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding YourData}" Open="{Binding IsOpen}" View="{x:Type yourdata:YourDataView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding GroupStats}" Open="{Binding IsOpen}" View="{x:Type groupstats:GroupStatsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding FlatSpots}" Open="{Binding IsOpen}" View="{x:Type flatspots:FlatSpotsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Learn}" Open="{Binding IsOpen}" View="{x:Type learn:LearnView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Rifles}" Open="{Binding IsOpen}" View="{x:Type rifles:RiflesView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Bullets}" Open="{Binding IsOpen}" View="{x:Type bullets:BulletsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Typo}" Open="{Binding IsOpen}" View="{x:Type typo:TypoView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Trust}" Open="{Binding IsOpen}" View="{x:Type trust:TrustView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding MoveIn}" Open="{Binding IsOpen}" View="{x:Type movein:MoveInView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Equipment}" Open="{Binding IsOpen}" View="{x:Type equip:EquipmentView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Cast}" Open="{Binding IsOpen}" View="{x:Type cast:CastView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Lessons}" Open="{Binding IsOpen}" View="{x:Type lessons:LessonsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Access}" Open="{Binding IsOpen}" View="{x:Type access:AccessView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding SecondOpinion}" Open="{Binding IsOpen}" View="{x:Type second:SecondOpinionView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Wildcat}" Open="{Binding IsOpen}" View="{x:Type wildcat:WildcatView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Checklists}" Open="{Binding IsOpen}" View="{x:Type checklists:ChecklistsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Match}" Open="{Binding IsOpen}" View="{x:Type matchlog:MatchView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Suppressor}" Open="{Binding IsOpen}" View="{x:Type suppressor:SuppressorView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Season}" Open="{Binding IsOpen}" View="{x:Type season:SeasonView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding DbChange}" Open="{Binding IsOpen}" View="{x:Type dbchange:DbChangeView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding CardExtra}" Open="{Binding IsOpen}" View="{x:Type cardextra:CardExtraView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Imports}" Open="{Binding IsOpen}" View="{x:Type import:ImportView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding BurnRate}" Open="{Binding IsOpen}" View="{x:Type burn:BurnRateView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Bnp1List}" Open="{Binding IsOpen}" View="{x:Type bnp1:Bnp1ListView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Calib}" Open="{Binding IsOpen}" View="{x:Type calib:CalibView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding AutoFit}" Open="{Binding IsOpen}" View="{x:Type autofit:AutoFitView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding RangeMode}" Open="{Binding IsOpen}" View="{x:Type rangemode:RangeModeView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding RangeHands}" Open="{Binding IsOpen}" View="{x:Type hands:RangeHandsView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding Yours}" Open="{Binding IsOpen}" View="{x:Type yours:YoursView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding EditHistory}" Open="{Binding IsOpen}" View="{x:Type editing:EditHistoryView}" />
+    <!-- A newer Ogive is out; over every sheet (the help's button opens it), under a question -->
+    <c:LazyView Grid.RowSpan="3" Open="{Binding UpdateOpen}" View="{x:Type update:UpdateView}" />
+
+    <Panel Grid.RowSpan="3" IsVisible="{Binding ConfirmOpen}">
+      <Border Classes="scrim" />
+      <!-- a dialog in all but name: Tab stays inside it, Cancel has the keys when it opens, and a screen reader is
+           told its title and text -->
+      <Border x:Name="ConfirmBox" Classes="overlay" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" Margin="24"
+              KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{Binding ConfirmSpoken}"
+              AutomationProperties.ControlTypeOverride="Window" AutomationProperties.LiveSetting="Assertive">
+        <!-- The title on top and the answers under the text, always in view; in a short window the text scrolls, and
+             three long answers wrap to a second row instead of running past the box -->
+        <Grid RowDefinitions="Auto,*,Auto,Auto">
+          <TextBlock Classes="heading" Text="{Binding ConfirmTitle}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <!-- A long list (an import's every change) scrolls instead of running off the window -->
+          <ScrollViewer Grid.Row="1" x:Name="ConfirmScroll" MaxHeight="360" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                        IsVisible="{Binding ConfirmText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="muted" Text="{Binding ConfirmText}" TextWrapping="Wrap" />
+          </ScrollViewer>
+          <!-- A tick box under a note ("Don't show this again"); ticked when the box is closed, it turns the note off -->
+          <CheckBox Grid.Row="2" x:Name="ConfirmTickBox" Margin="0,16,0,0" IsVisible="{Binding ConfirmHasTick}" IsChecked="{Binding ConfirmTicked}" Content="{Binding ConfirmTick}" />
+          <WrapPanel Grid.Row="3" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button x:Name="ConfirmCancel" Classes="o" Height="34" Padding="14,0" Content="{Binding ConfirmCancelText}" Command="{Binding AnswerCancelCommand}" />
+            <Button Classes="o soft" Content="{Binding ConfirmSecondary}" Command="{Binding AnswerSecondaryCommand}" IsVisible="{Binding ConfirmSecondary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Button x:Name="ConfirmPrimary" Classes="o primary" Classes.danger="{Binding ConfirmDanger}" Content="{Binding ConfirmPrimary}" Command="{Binding AnswerPrimaryCommand}" IsVisible="{Binding ConfirmPrimary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </WrapPanel>
+        </Grid>
+      </Border>
+    </Panel>
+
+    <!-- a short message: above every sheet and question, read out politely, held open while the pointer moved onto it, gone at a click; over a
+         sheet it keeps off the card (MainWindow.PlaceToast) -->
+    <Border x:Name="ToastBox" Grid.Row="0" Grid.RowSpan="3" Classes="toast" Classes.open="{Binding ToastOpen}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28">
+      <TextBlock x:Name="ToastText" Text="{Binding Toast}" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" MaxWidth="640" TextAlignment="Center" />
+    </Border>
+  </Grid>
+  </LayoutTransformControl>
+</Window>

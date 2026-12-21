@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Explorer"
+             x:Class="Ogive.Features.Explorer.SeekView"
+             x:DataType="n:ExplorerViewModel">
+  <!-- ── Goal seek: the charge for a target, the seating for a node; each result opens as a new unsaved load ── -->
+  <StackPanel Spacing="12">
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Explorer.Seek.Intro}" />
+
+    <!-- the not-a-load line: always with a found charge or seating -->
+    <Border Classes="card" Padding="14,10">
+      <Grid ColumnDefinitions="Auto,*">
+        <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+        <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T Explorer.Seek.NotALoad}" />
+      </Grid>
+    </Border>
+
+    <!-- one search at a time: its progress and Cancel -->
+    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Seeking}">
+      <StackPanel Spacing="6" VerticalAlignment="Center">
+        <c:Meter Value="{Binding SeekProgress}" Fill="{DynamicResource Ogive.Accent}" IsVisible="{Binding !SeekIndeterminate}" AutomationProperties.Name="{l:T Explorer.Seek.Searching}" />
+        <TextBlock Classes="small muted" Text="{Binding SeekProgressText}" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="o" Margin="12,0,0,0" Command="{Binding CancelSeekCommand}" AutomationProperties.Name="{l:T Explorer.Cancel}">
+        <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Explorer.Cancel}" /></StackPanel>
+      </Button>
+    </Grid>
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding SeekNote}" IsVisible="{Binding HasSeekNote}" AutomationProperties.LiveSetting="Polite" />
+
+    <!-- ── the charge for a target velocity or pressure ── -->
+    <Border Classes="card" Padding="16,14">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="micro" Text="{l:T Explorer.Seek.ChargeCaps}" />
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Explorer.Seek.ChargeIntro}" />
+        <Grid x:Name="TargetBox" ColumnDefinitions="Auto,16,140,Auto,*,Auto">
+          <c:SegGroup Classes="segments" AutomationProperties.Name="{l:T Explorer.Seek.TargetKind}">
+            <StackPanel Orientation="Horizontal">
+              <c:SegButton Classes="o seg" MinWidth="96" IsOn="{Binding !SeekByPressure}" IsEnabled="{Binding CanSeek}" Command="{Binding SeekVelocityCommand}"
+                           Content="{l:T Explorer.Seek.Velocity}" AutomationProperties.Name="{l:T Explorer.Seek.Velocity}" />
+              <c:SegButton Classes="o seg" MinWidth="96" IsOn="{Binding SeekByPressure}" IsEnabled="{Binding CanSeek}" Command="{Binding SeekPressureCommand}"
+                           Content="{l:T Explorer.Seek.Pressure}" AutomationProperties.Name="{l:T Explorer.Seek.Pressure}" />
+            </StackPanel>
+          </c:SegGroup>
+          <TextBox x:Name="TargetText" Grid.Column="2" Classes="field" Classes.bad="{Binding SeekTargetBad}" Text="{Binding SeekTargetText}" IsEnabled="{Binding CanSeek}"
+                   ToolTip.Tip="{Binding SeekTargetName}" AutomationProperties.Name="{Binding SeekTargetName}" />
+          <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding SeekTargetUnit}" VerticalAlignment="Center" Margin="6,0,14,0" />
+          <Button Grid.Column="5" Classes="o primary" Command="{Binding FindChargeCommand}" IsEnabled="{Binding CanSeek}" AutomationProperties.Name="{l:T Explorer.Seek.FindCharge}">
+            <TextBlock Text="{l:T Explorer.Seek.FindCharge}" />
+          </Button>
+        </Grid>
+        <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding ToleranceText}" />
+
+        <StackPanel Spacing="8" IsVisible="{Binding HasChargeResult}" AutomationProperties.Name="{Binding ChargeSpoken}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <!-- Open sits by the heading, so the four numbers below have the row's width (German at 960 x 540) -->
+            <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T Explorer.ModelEstimate}" /></Border>
+            <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding ChargeHeader}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+            <Button Grid.Column="2" Margin="10,0,0,0" Classes="o soft" Height="30" Padding="10,0" VerticalAlignment="Center" Command="{Binding OpenChargeCommand}"
+                    ToolTip.Tip="{l:T Explorer.Seek.OpenTip}" AutomationProperties.Name="{l:T Explorer.Seek.OpenCharge}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Explorer.Seek.Open}" /></StackPanel>
+            </Button>
+          </Grid>
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding ChargeOutcome}" />
+          <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ChargeHasNumbers}">
+            <TextBlock Classes="micro" Text="{l:T Explorer.Seek.Charge}" />
+            <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Explorer.Seek.MuzzleVelocity}" />
+            <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Explorer.Seek.PeakPressure}" />
+            <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Explorer.Seek.CaseFill}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Explorer.Seek.CaseFill}" />
+            <TextBlock Grid.Row="1" FontWeight="SemiBold" Text="{Binding ChargeCharge}" Margin="0,3,0,0" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ChargeVelocity}" Margin="0,3,0,0" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding ChargePressure}" Margin="0,3,0,0" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding ChargeFill}" Margin="0,3,0,0" />
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- ── the seating depth for a barrel-time node ── -->
+    <Border Classes="card" Padding="16,14">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="micro" Text="{l:T Explorer.Seek.SeatingCaps}" />
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Explorer.Seek.SeatingIntro}" />
+        <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding NodesNote}" />
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Classes="small muted" Text="{l:T Explorer.Seek.NodeLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <ComboBox Grid.Column="1" MaxWidth="420" HorizontalAlignment="Left" MinWidth="300" ItemsSource="{Binding SeekNodes}" SelectedItem="{Binding SeekNodePick}" IsEnabled="{Binding CanSeek}"
+                    AutomationProperties.Name="{l:T Explorer.Seek.NodeLabel}" ToolTip.Tip="{l:T Explorer.Seek.NodeTip}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="n:SeekNodeChoice"><TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Grid.Column="2" Classes="o primary" Margin="12,0,0,0" Command="{Binding FindSeatingCommand}" IsEnabled="{Binding CanSeek}" AutomationProperties.Name="{l:T Explorer.Seek.FindSeating}">
+            <TextBlock Text="{l:T Explorer.Seek.FindSeating}" />
+          </Button>
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasNodeLevelNote}">
+          <c:Icon Kind="info" Size="13" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding NodeLevelNote}" />
+        </Grid>
+        <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding SeatingToleranceText}" />
+
+        <StackPanel Spacing="8" IsVisible="{Binding HasSeatingResult}" AutomationProperties.Name="{Binding SeatingSpoken}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <!-- Open sits by the heading, so the four numbers below have the row's width (German at 960 x 540) -->
+            <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T Explorer.ModelEstimate}" /></Border>
+            <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding SeatingHeader}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+            <Button Grid.Column="2" Margin="10,0,0,0" Classes="o soft" Height="30" Padding="10,0" VerticalAlignment="Center" Command="{Binding OpenSeatingCommand}"
+                    ToolTip.Tip="{l:T Explorer.Seek.OpenTip}" AutomationProperties.Name="{l:T Explorer.Seek.OpenSeating}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Explorer.Seek.Open}" /></StackPanel>
+            </Button>
+          </Grid>
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding SeatingOutcome}" />
+          <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" IsVisible="{Binding SeatingHasNumbers}">
+            <TextBlock Classes="micro" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Bottom" Text="{l:T Explorer.Seek.SeatingDepth}" />
+            <TextBlock Grid.Column="1" Classes="micro" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Bottom" Text="{l:T Explorer.Seek.Oal}" />
+            <TextBlock Grid.Column="2" Classes="micro" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Bottom" Text="{l:T Explorer.Seek.BarrelTime}" />
+            <TextBlock Grid.Column="3" Classes="micro" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Bottom" Text="{l:T Explorer.Seek.FromNode}" />
+            <TextBlock Grid.Row="1" FontWeight="SemiBold" Text="{Binding SeatingDepth}" Margin="0,3,0,10" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SeatingOal}" Margin="0,3,0,10" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding SeatingLead}" Margin="0,3,0,10" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding SeatingDeviation}" Margin="0,3,0,10" />
+            <TextBlock Grid.Row="2" Classes="micro" Text="{l:T Explorer.Seek.Charge}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="micro" Text="{l:T Explorer.Seek.MuzzleVelocity}" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Classes="micro" Text="{l:T Explorer.Seek.PeakPressure}" />
+            <TextBlock Grid.Row="3" Text="{Binding SeatingCharge}" Margin="0,3,0,0" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SeatingVelocity}" Margin="0,3,0,0" />
+            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding SeatingPressure}" Margin="0,3,0,0" />
+          </Grid>
+          <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding SeatingRange}" />
+          <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding SeatingExcluded}" IsVisible="{Binding HasSeatingExcluded}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Explorer.Seek.NotAdvice}" />
+  </StackPanel>
+</UserControl>

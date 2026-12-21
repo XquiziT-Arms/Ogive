@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Ogive.Design"
+        xmlns:c="using:Ogive.Controls"
+        xmlns:s="using:Ogive.Features.Screens"
+        x:Class="Ogive.Features.Screens.ScreenWindow"
+        x:DataType="s:ScreenWindowModel"
+        Icon="/Assets/Ogive.ico"
+        Title="{Binding WindowTitle}"
+        MinWidth="320" MinHeight="220"
+        WindowStartupLocation="Manual">
+  <!-- A popped-out tile or the wall view. The system's own title bar (it moves the window between
+       monitors as every window does); a slim bar under it says what the window shows and which load it follows -->
+  <Grid RowDefinitions="Auto,*">
+    <Border Background="{DynamicResource Ogive.Bg}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="16,8,10,8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <TextBlock x:Name="HeadingText" Classes="heading" Text="{Binding Heading}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LoadTitle}" VerticalAlignment="Center" Margin="10,2,10,0"
+                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LoadTitle}" />
+        <Button x:Name="TilesButton" Grid.Column="2" Classes="o soft" IsVisible="{Binding IsWall}" Margin="0,0,8,0"
+                Content="{l:T Screens.ChooseTiles}" ToolTip.Tip="{l:T Screens.ChooseTilesTip}" AutomationProperties.Name="{l:T Screens.ChooseTiles}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="4" MinWidth="240">
+                <TextBlock Classes="micro" Text="{l:T Screens.TilesCaps}" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Choices}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="s:WallChoice">
+                      <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button x:Name="FullButton" Grid.Column="3" Classes="o soft" Command="{Binding ToggleFullScreenCommand}" Content="{Binding FullScreenLabel}"
+                ToolTip.Tip="{l:T Screens.FullScreenTip}" AutomationProperties.Name="{Binding FullScreenLabel}" />
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="1" Classes="muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap"
+               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" />
+    <ContentControl x:Name="Body" Grid.Row="1" IsVisible="{Binding !HasNote}" Margin="12" />
+  </Grid>
+</Window>

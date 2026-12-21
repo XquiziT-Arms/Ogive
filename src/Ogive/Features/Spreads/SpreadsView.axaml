@@ -1,0 +1,217 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Spreads"
+             x:Class="Ogive.Features.Spreads.SpreadsView"
+             x:DataType="n:SpreadsViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="940" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Spreads.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Spreads.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Spreads.Undo}" AutomationProperties.Name="{l:T Spreads.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Spreads.Redo}" AutomationProperties.Name="{l:T Spreads.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Spreads.Close}" AutomationProperties.Name="{l:T Spreads.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read; the load is not saved -->
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+            <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasLoadNote}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadNote}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- the regions: Result, Distribution, Budget; the strip shows once there is more than one -->
+        <c:SegGroup Grid.Row="2" Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,14" IsVisible="{Binding HasTabs}"
+                    AutomationProperties.Name="{l:T Spreads.Tabs}">
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="n:SpreadTab">
+                <c:SegButton Classes="o seg" IsOn="{Binding On}" IsVisible="{Binding Shown}" MinWidth="110" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                             Command="{Binding $parent[UserControl].((n:SpreadsViewModel)DataContext).ChooseTabCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </c:SegGroup>
+
+        <Panel Grid.Row="3">
+          <!-- ── Result ── -->
+          <ScrollViewer x:Name="ResultRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsResultTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="28">
+            <Grid ColumnDefinitions="400,24,*">
+              <!-- the spreads -->
+              <StackPanel x:Name="Boxes" Spacing="12">
+                <TextBlock Classes="micro" Text="{l:T Spreads.SpreadCaps}" />
+                <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:T Spreads.SpreadCaps}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:SpreadRow">
+                      <Grid ColumnDefinitions="*,110,52" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,10">
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding On}" IsEnabled="{Binding CanEdit}" Content="{Binding Title}"
+                                  AutomationProperties.Name="{Binding Title}" />
+                        <TextBox Grid.Column="1" Classes="field" Classes.bad="{Binding Bad}" Text="{Binding SdText}" IsEnabled="{Binding CanEdit}"
+                                 PlaceholderText="0" AutomationProperties.Name="{Binding SdName}" />
+                        <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding UnitText}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="small faint" Text="{Binding OwnText}" Margin="28,2,0,0" TextWrapping="Wrap" />
+                        <!-- Why a box does not read, or that it reads but looks like the value itself -->
+                        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Classes="small tone-danger" Text="{Binding BadText}" IsVisible="{Binding HasBadText}" Margin="28,2,0,0" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Classes="small tone-warn" Text="{Binding LargeText}" IsVisible="{Binding HasLargeText}" Margin="28,2,0,0" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- where the powder temperature is centred -->
+                <StackPanel Spacing="6" IsVisible="{Binding HasDays}">
+                  <TextBlock Classes="micro" Text="{l:T Spreads.CentreCaps}" />
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Spreads.CentreCaps}">
+                    <ItemsControl ItemsSource="{Binding DayChoices}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:SpreadDay">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:SpreadsViewModel)DataContext).ChooseDayCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Spreads.SamplesCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding SamplesBad}" Text="{Binding SamplesText}" IsEnabled="{Binding CanEdit}"
+                             ToolTip.Tip="{l:T Spreads.SamplesTip}" AutomationProperties.Name="{l:T Spreads.Samples}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Spreads.SeedCaps}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="stat" Text="{Binding SeedText}" VerticalAlignment="Center" AutomationProperties.Name="{l:T Spreads.Seed}" />
+                      <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding ReRollCommand}" IsEnabled="{Binding CanEdit}"
+                              ToolTip.Tip="{l:T Spreads.ReRoll}" AutomationProperties.Name="{l:T Spreads.ReRoll}">
+                        <c:Icon Kind="swap" Size="15" />
+                      </Button>
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Spreads.CutNote}" />
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Spreads.BrassNote}" />
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Spreads.Bnp1Note}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="RunButton" Classes="o primary" Command="{Binding RunCommand}" IsEnabled="{Binding CanRun}" AutomationProperties.Name="{l:T Spreads.Run}">
+                    <TextBlock Text="{l:T Spreads.Run}" />
+                  </Button>
+                  <Button Classes="o" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T Spreads.Cancel}">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Spreads.Cancel}" /></StackPanel>
+                  </Button>
+                </StackPanel>
+                <StackPanel Spacing="6" IsVisible="{Binding Running}">
+                  <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Spreads.Running}" />
+                  <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RunNote}" IsVisible="{Binding HasRunNote}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+
+              <!-- the result: a model estimate -->
+              <StackPanel Grid.Column="2" Spacing="12">
+                <TextBlock Classes="micro" Text="{l:T Spreads.ResultCaps}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Spreads.NoResultYet}" IsVisible="{Binding !HasResult}" />
+                <Border Classes="card" Padding="16,14" IsVisible="{Binding HasResult}">
+                  <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T Spreads.ModelEstimate}" /></Border>
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ResultHeader}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+                    </Grid>
+                    <!-- statistics down, velocity and pressure across: room for long numbers and long words in every language -->
+                    <Grid IsVisible="{Binding HasStats}" ColumnDefinitions="Auto,*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                      <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                        <TextBlock FontWeight="SemiBold" HorizontalAlignment="Right" Text="{l:T Spreads.Velocity}" />
+                        <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding SpeedUnit}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                        <TextBlock FontWeight="SemiBold" HorizontalAlignment="Right" Text="{l:T Spreads.Pressure}" />
+                        <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding PressureUnit}" />
+                      </StackPanel>
+                      <TextBlock Grid.Row="1" Classes="micro" VerticalAlignment="Center" Margin="0,8,16,0" Text="{l:T Spreads.MeanCaps}" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Classes="stat" HorizontalAlignment="Right" Margin="0,10,0,0" Text="{Binding VelocityMean}" />
+                      <TextBlock Grid.Row="1" Grid.Column="2" Classes="stat" HorizontalAlignment="Right" Margin="0,10,0,0" Text="{Binding PressureMean}" />
+                      <TextBlock Grid.Row="2" Classes="micro" VerticalAlignment="Center" Margin="0,8,16,0" Text="{l:T Spreads.SdCaps}" />
+                      <TextBlock Grid.Row="2" Grid.Column="1" Classes="stat" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding VelocitySd}" />
+                      <TextBlock Grid.Row="2" Grid.Column="2" Classes="stat" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding PressureSd}" />
+                      <TextBlock Grid.Row="3" Classes="micro" VerticalAlignment="Center" Margin="0,8,16,0" Text="{l:T Spreads.EsCaps}" />
+                      <TextBlock Grid.Row="3" Grid.Column="1" Classes="stat" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding VelocityEs}" />
+                      <TextBlock Grid.Row="3" Grid.Column="2" Classes="stat" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding PressureEs}" />
+                      <TextBlock Grid.Row="4" Classes="micro" VerticalAlignment="Center" Margin="0,8,16,0" Text="{l:T Spreads.P5Caps}" />
+                      <TextBlock Grid.Row="4" Grid.Column="1" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding VelocityP5}" />
+                      <TextBlock Grid.Row="4" Grid.Column="2" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding PressureP5}" />
+                      <TextBlock Grid.Row="5" Classes="micro" VerticalAlignment="Center" Margin="0,8,16,0" Text="{l:T Spreads.P50Caps}" />
+                      <TextBlock Grid.Row="5" Grid.Column="1" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding VelocityP50}" />
+                      <TextBlock Grid.Row="5" Grid.Column="2" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding PressureP50}" />
+                      <TextBlock Grid.Row="6" Classes="micro" VerticalAlignment="Center" Margin="0,8,16,0" Text="{l:T Spreads.P95Caps}" />
+                      <TextBlock Grid.Row="6" Grid.Column="1" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding VelocityP95}" />
+                      <TextBlock Grid.Row="6" Grid.Column="2" HorizontalAlignment="Right" Margin="0,8,0,0" Text="{Binding PressureP95}" />
+                    </Grid>
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" IsVisible="{Binding ShowOwn}">
+                      <Run Text="{l:T Spreads.OwnRun}" /><Run Text=" " /><Run Text="{Binding VelocityOwn}" /><Run Text=" " /><Run Text="{Binding SpeedUnit}" /><Run Text=" · " /><Run Text="{Binding PressureOwn}" /><Run Text=" " /><Run Text="{Binding PressureUnit}" />
+                    </TextBlock>
+                    <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding CountsText}" />
+                    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasCountsNote}">
+                      <c:Icon Kind="info" Size="13" Classes="tone-muted" VerticalAlignment="Top" Margin="0,2,8,0" />
+                      <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding CountsNote}" />
+                    </Grid>
+                    <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding ModelNote}" IsVisible="{Binding HasModelNote}" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Spreads.NotAdvice}" />
+              </StackPanel>
+            </Grid>
+            <!-- ── Predicted and measured ── -->
+            <n:MeasuredView DataContext="{Binding Measured}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Distribution (histograms, the pressure ceiling, PDF/CSV) ── -->
+          <ScrollViewer x:Name="DistributionRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsDistributionTab}" Margin="0,0,-10,0">
+            <StackPanel x:Name="DistributionPanel" Spacing="12" Margin="0,0,10,0">
+              <n:DistributionView DataContext="{Binding Distribution}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Budget (the tolerance budget, what-if) ── -->
+          <ScrollViewer x:Name="BudgetRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsBudgetTab}" Margin="0,0,-10,0">
+            <StackPanel x:Name="BudgetPanel" Spacing="12" Margin="0,0,10,0">
+              <n:BudgetView DataContext="{Binding Budget}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

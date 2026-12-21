@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The soak runner. Drives the real view models through a scripted session loop, headless
+       (Avalonia.Headless, no window), and logs heap, working set, handles or open files, threads and loop time to CSV;
+       then judges the CSV against the limits.
+         dotnet run -c Release -project tools/Ogive.Soak - -hours 8 -out soak.csv
+         dotnet run -project tools/Ogive.Soak - -verdict soak.csv
+       Not in Ogive.sln: tests/Ogive.Tests references it, so every test run builds it (and tests its verdict). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Ogive.Soak</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.4" />
+    <ProjectReference Include="../../src/Ogive/Ogive.csproj" />
+    <!-- where GMP's example loads are (read in place, copied only to the soak's scratch folder) -->
+    <AssemblyMetadata Include="GmpRoot" Value="$([System.IO.Path]::GetFullPath('$(GmpRoot)'))" />
+  </ItemGroup>
+</Project>

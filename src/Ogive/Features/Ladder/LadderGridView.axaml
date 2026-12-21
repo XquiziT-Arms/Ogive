@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:d="using:Ogive.Design"
+             xmlns:s="using:Ogive.Features.Shell"
+             xmlns:v="using:Ogive.Features.Ladder"
+             x:Class="Ogive.Features.Ladder.LadderGridView"
+             x:DataType="s:ShellViewModel">
+  <!-- the two-input ladder: charge or seating depth across; seating depth, COAL, powder temperature or barrel down -->
+  <Grid ColumnDefinitions="*,388" Margin="20,20,20,14" DataContext="{Binding Ladder.TwoWay}" x:DataType="v:LadderGridViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="1.6*,16,*">
+        <Border Classes="card" Padding="20,16" BorderBrush="{DynamicResource Ogive.AccentLine}">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="micro" Text="{l:T Ladder.SelectedCellCaps}" TextWrapping="Wrap" />
+            <TextBlock Classes="stat" Text="{Binding SelectedTitle}" TextWrapping="Wrap" />
+            <TextBlock Classes="small muted" Text="{Binding SelectedDetail}" TextWrapping="Wrap" />
+            <WrapPanel ItemSpacing="14" LineSpacing="8" Margin="0,8,0,0">
+              <Button Classes="o soft" IsEnabled="{Binding HasSelection}" VerticalAlignment="Center"
+                      Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).ApplyLadderStepCommand}" Content="{l:T Ladder.ApplyToTheLoad}" />
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding HasSelection}">
+                <c:Icon Kind="{Binding SelectedIcon}" Size="13" d:Ui.Tone="{Binding SelectedTone}" VerticalAlignment="Center" />
+                <TextBlock Classes="small" Text="{Binding SelectedStatus}" d:Ui.Tone="{Binding SelectedTone}" FontWeight="Medium" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </StackPanel>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card" Padding="20,16">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="micro" Text="{l:T Ladder.CellsUnderTheLimitCaps}" TextWrapping="Wrap" />
+            <TextBlock Classes="stat" Text="{Binding UnderTitle}" />
+            <TextBlock Classes="small muted" Text="{Binding UnderDetail}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="1" Classes="card" Margin="0,16,0,0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid ColumnDefinitions="*,Auto" Margin="20,16,20,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="heading" Text="{Binding Title}" />
+              <TextBlock Classes="small muted" Text="{Binding CountText}" VerticalAlignment="Center" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Ogive.DangerSoft}" BorderBrush="{DynamicResource Ogive.Danger}" BorderThickness="1" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{l:T Ladder.OverTheLimit}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Border Width="10" Height="10" CornerRadius="2" BorderBrush="{DynamicResource Ogive.Warn}" BorderThickness="1.2" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{l:T Ladder.NearTheLimit}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Ellipse Width="5" Height="5" Fill="{DynamicResource Ogive.Text}" VerticalAlignment="Center" />
+                <TextBlock Classes="small muted" Text="{l:T Ladder.TheLoadAsItIs}" VerticalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <c:HeatGrid x:Name="Cells" Grid.Row="1" Model="{Binding Chart}" Selected="{Binding Selected}" Pickable="True" Margin="20,12,20,8" FocusAdorner="{x:Null}"
+                      AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{l:T Ladder.GridKeys}" />
+          <TextBlock Grid.Row="2" Classes="small faint" Margin="20,0,20,14" TextWrapping="Wrap">
+            <Run Text="{l:T Ladder.GridTint}" /><Run Text=" " /><Run Text="{l:T Ladder.GridKeys}" />
+          </TextBlock>
+        </Grid>
+      </Border>
+
+      <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="7" Margin="4,12,0,0">
+        <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" />
+        <TextBlock Classes="small faint" VerticalAlignment="Center" Text="{Binding FootText}" />
+      </StackPanel>
+    </Grid>
+
+    <!-- inputs and ranges -->
+    <Border Grid.Column="1" Classes="card" Margin="16,0,0,26" ClipToBounds="True">
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="10,14,10,8">
+            <TextBlock Classes="micro" Text="{l:T Ladder.InputsCaps}" Margin="10,0,0,6" />
+            <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="10,0,0,12" AutomationProperties.Name="{l:T Ladder.InputsCaps}">
+              <StackPanel Orientation="Horizontal">
+                <c:SegButton Classes="o seg" Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).Ladder.OneInputModeCommand}" Content="{l:T Ladder.OneInput}" ToolTip.Tip="{l:T Ladder.OneInputTip}" />
+                <c:SegButton Classes="o seg" IsOn="True" Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).Ladder.TwoInputsModeCommand}" Content="{l:T Ladder.TwoInputs}" ToolTip.Tip="{l:T Ladder.TwoInputsTip}" />
+              </StackPanel>
+            </c:SegGroup>
+            <TextBlock Classes="micro" Text="{l:T Ladder.AcrossCaps}" Margin="10,0,0,6" />
+            <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="10,0,0,10" AutomationProperties.Name="{l:T Ladder.AcrossCaps}">
+              <StackPanel Orientation="Horizontal">
+                <c:SegButton Classes="o seg" IsOn="{Binding AcrossCharge}" Command="{Binding ByChargeAcrossCommand}" Content="{l:T Ladder.Charge}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding AcrossSeating}" Command="{Binding BySeatingAcrossCommand}" Content="{l:T Ladder.SeatingDepth}" ToolTip.Tip="{l:T Ladder.StepTheSeatingDepthThe}" />
+              </StackPanel>
+            </c:SegGroup>
+            <c:ScrubField Field="{Binding AcrossFrom}" />
+            <c:ScrubField Field="{Binding AcrossTo}" />
+            <c:ScrubField Field="{Binding AcrossStep}" />
+            <TextBlock Classes="micro" Text="{l:T Ladder.DownCaps}" Margin="10,12,0,6" />
+            <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="10,0,0,10" AutomationProperties.Name="{l:T Ladder.DownCaps}">
+              <WrapPanel Orientation="Horizontal">
+                <c:SegButton Classes="o seg" IsOn="{Binding BySeating}" Command="{Binding BySeatingDownCommand}" Content="{l:T Ladder.SeatingDepth}" ToolTip.Tip="{l:T Ladder.StepTheSeatingDepthThe}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding ByOal}" Command="{Binding ByOalDownCommand}" Content="{l:T Ladder.Coal}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding ByTemperature}" Command="{Binding ByTemperatureDownCommand}" Content="{l:T Fields.PowderTemperature}" />
+                <c:SegButton Classes="o seg" IsOn="{Binding ByBarrel}" Command="{Binding ByBarrelDownCommand}" Content="{l:T Ladder.BarrelLength}" ToolTip.Tip="{l:T Ladder.StepTheBarrelLength}" />
+              </WrapPanel>
+            </c:SegGroup>
+            <c:ScrubField Field="{Binding DownFrom}" />
+            <c:ScrubField Field="{Binding DownTo}" />
+            <c:ScrubField Field="{Binding DownStep}" />
+            <TextBlock Classes="micro" Text="{l:T Ladder.ShowCaps}" Margin="10,12,0,6" />
+            <Panel Margin="10,0,0,4">
+              <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Ladder.ShowCaps}">
+                <WrapPanel Orientation="Horizontal">
+                  <c:SegButton Classes="o seg" IsOn="{Binding ShowsVelocity}" Command="{Binding ShowVelocityCommand}" Content="{l:T Ladder.Velocity}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding ShowsPressure}" Command="{Binding ShowPressureCommand}" Content="{l:T Ladder.Pressure}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding ShowsBarrelTime}" Command="{Binding ShowBarrelTimeCommand}" Content="{l:T Ladder.BarrelTime}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding ShowsFill}" Command="{Binding ShowFillCommand}" Content="{l:T Ladder.Fill}" />
+                </WrapPanel>
+              </c:SegGroup>
+            </Panel>
+          </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,1,0,0" Padding="12,10">
+          <StackPanel Spacing="6">
+            <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsEnabled="{Binding HasCells}"
+                    Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).CopyLadderCommand}"
+                    ToolTip.Tip="{l:T Ladder.CopyTheTableItPastes}" AutomationProperties.Name="{l:T Ladder.CopyTable}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="copy" Size="14" /><TextBlock Text="{l:T Ladder.CopyTable}" /></StackPanel>
+            </Button>
+            <Button Classes="o soft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsEnabled="{Binding HasCells}"
+                    Command="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).ExportLadderCommand}"
+                    ToolTip.Tip="{l:T Ladder.SaveTheTableAsA}" AutomationProperties.Name="{l:T Ladder.ExportCsv}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="export" Size="14" /><TextBlock Text="{l:T Ladder.ExportCsv}" /></StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

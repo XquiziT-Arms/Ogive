@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:t="using:Ogive.Features.Trust"
+             x:Class="Ogive.Features.Trust.TrustView"
+             x:DataType="t:TrustViewModel">
+  <!-- How far the result is backed by the user's own shots -->
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="760" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Trust.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Trust.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Trust.Close}" AutomationProperties.Name="{l:T Trust.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <ScrollViewer x:Name="TrustRegion" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="12">
+            <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <!-- the badge and what it means -->
+            <StackPanel Spacing="6" IsVisible="{Binding HasBadge}">
+              <Border Classes="chip" d:Ui.Tone="{Binding BadgeTone}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="{Binding BadgeIcon}" Size="13" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding BadgeText}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="18" Text="{Binding Summary}" />
+            </StackPanel>
+
+            <!-- every check, the passed ones too -->
+            <ItemsControl x:Name="ReasonList" ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}" AutomationProperties.Name="{l:T Trust.ListName}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="t:TrustItem">
+                  <Border Classes="card" Padding="14,12" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
+                      <StackPanel d:Ui.Tone="{Binding Tone}" VerticalAlignment="Top" Margin="0,2,10,0"><c:Icon Kind="{Binding Icon}" Size="14" /></StackPanel>
+                      <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding ToneText}" Margin="10,1,0,0" VerticalAlignment="Top" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="small" Text="{Binding Why}" TextWrapping="Wrap" LineHeight="18" Margin="0,4,0,0" />
+                      <Button Grid.Row="2" Grid.Column="1" Classes="o soft" Height="28" Padding="10,0" Margin="0,8,0,0" HorizontalAlignment="Left"
+                              Command="{Binding GoCommand}" IsVisible="{Binding HasLink}"
+                              ToolTip.Tip="{Binding LinkName}" AutomationProperties.Name="{Binding LinkName}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="arrow" Size="12" /><TextBlock Text="{Binding LinkText}" /></StackPanel>
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- what it is not -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="7" Margin="0,12,0,0">
+          <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,0,0" />
+          <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="17" MaxWidth="680" Text="{l:T Trust.NotAdvice}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

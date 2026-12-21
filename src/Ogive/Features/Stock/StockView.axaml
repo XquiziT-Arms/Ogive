@@ -1,0 +1,359 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Stock"
+             x:Class="Ogive.Features.Stock.StockView"
+             x:DataType="n:StockViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="StockRowTemplate" x:DataType="n:StockRow">
+      <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                   Command="{Binding $parent[UserControl].((n:StockViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                   AutomationProperties.Name="{Binding Spoken}">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="1">
+            <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="low" Margin="6,0,0,0" IsVisible="{Binding Low}"><TextBlock Text="{Binding LowText}" /></Border>
+        </Grid>
+      </c:SegButton>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <!-- a component or a lot at its low-stock mark: the word "Low" in the warning tone as well as the colour -->
+    <Style Selector="Border.low">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="7,1" />
+      <Setter Property="Background" Value="{DynamicResource Ogive.WarnSoft}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.low > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Ogive.Warn}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="980" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Stock.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Stock.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Stock.Undo}" AutomationProperties.Name="{l:T Stock.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Stock.Redo}" AutomationProperties.Name="{l:T Stock.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Stock.Close}" AutomationProperties.Name="{l:T Stock.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="250,*">
+          <!-- the list: the open load's cost, the components, the brass lots -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel x:Name="List" Spacing="4">
+                <c:SegButton x:Name="CostButton" Classes="o seg" DataContext="{Binding CostRow}" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6"
+                             Command="{Binding $parent[UserControl].((n:StockViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                             AutomationProperties.Name="{Binding Spoken}">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                    <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                  </StackPanel>
+                </c:SegButton>
+                <!-- The Costs page -->
+                <c:SegButton x:Name="CostsButton" Classes="o seg" DataContext="{Binding CostsRow}" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6"
+                             Command="{Binding $parent[UserControl].((n:StockViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                             AutomationProperties.Name="{Binding Spoken}">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                    <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                  </StackPanel>
+                </c:SegButton>
+                <TextBlock Classes="micro" Text="{l:T Stock.PowdersCaps}" Margin="2,10,0,2" IsVisible="{Binding HasPowders}" />
+                <ItemsControl Classes="rows" ItemsSource="{Binding Powders}" ItemTemplate="{StaticResource StockRowTemplate}" AutomationProperties.Name="{l:T Stock.Powders}" />
+                <TextBlock Classes="micro" Text="{l:T Stock.PrimersCaps}" Margin="2,10,0,2" IsVisible="{Binding HasPrimers}" />
+                <ItemsControl Classes="rows" ItemsSource="{Binding Primers}" ItemTemplate="{StaticResource StockRowTemplate}" AutomationProperties.Name="{l:T Stock.Primers}" />
+                <TextBlock Classes="micro" Text="{l:T Stock.BulletsCaps}" Margin="2,10,0,2" IsVisible="{Binding HasBullets}" />
+                <ItemsControl Classes="rows" ItemsSource="{Binding Bullets}" ItemTemplate="{StaticResource StockRowTemplate}" AutomationProperties.Name="{l:T Stock.Bullets}" />
+                <TextBlock Classes="micro" Text="{l:T Stock.LotsCaps}" Margin="2,10,0,2" IsVisible="{Binding HasLots}" />
+                <ItemsControl Classes="rows" ItemsSource="{Binding Lots}" ItemTemplate="{StaticResource StockRowTemplate}" AutomationProperties.Name="{l:T Stock.Lots}" />
+              </StackPanel>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o soft" Margin="0,0,6,6" Command="{Binding NewPowderCommand}" AutomationProperties.Name="{l:T Stock.NewPowder}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Stock.NewPowderShort}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Margin="0,0,6,6" Command="{Binding NewPrimerCommand}" AutomationProperties.Name="{l:T Stock.NewPrimer}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Stock.NewPrimerShort}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Margin="0,0,6,6" Command="{Binding NewBulletCommand}" AutomationProperties.Name="{l:T Stock.NewBullet}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Stock.NewBulletShort}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <ScrollViewer x:Name="StockDetail" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+            <Panel Margin="0,0,10,0">
+              <!-- the open load's cost -->
+              <StackPanel x:Name="CostPanel" Spacing="14" IsVisible="{Binding ShowsCost}">
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Stock.LoadCaps}" />
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding LoadText}" />
+                </StackPanel>
+                <StackPanel Spacing="14" IsVisible="{Binding HasLoad}">
+                  <Grid ColumnDefinitions="*,10,*,10,*" IsEnabled="{Binding CanEdit}">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Stock.PowderCaps}" />
+                      <ComboBox x:Name="First" ItemsSource="{Binding PowderChoices}" SelectedItem="{Binding PowderPick}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Stock.PowderPick}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="n:StockChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Stock.PrimerCaps}" />
+                      <ComboBox ItemsSource="{Binding PrimerChoices}" SelectedItem="{Binding PrimerPick}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Stock.PrimerPick}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="n:StockChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Stock.BulletCaps}" />
+                      <ComboBox ItemsSource="{Binding BulletChoices}" SelectedItem="{Binding BulletPick}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Stock.BulletPick}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="n:StockChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                  </Grid>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.BrassCaps}" />
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding BrassText}" />
+                    <StackPanel x:Name="FiringsRow" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasBrassLot}" IsEnabled="{Binding CanEdit}">
+                      <TextBox Classes="field" Width="90" Classes.bad="{Binding CostFiringsBad}" Text="{Binding CostFiringsText}" AutomationProperties.Name="{l:T Stock.Firings}" ToolTip.Tip="{l:T Stock.FiringsTip}" />
+                      <TextBlock Classes="small" Text="{l:T Stock.FiringsExpected}" VerticalAlignment="Center" />
+                      <TextBlock Classes="small muted" Text="{Binding CostFiredText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </StackPanel>
+
+                  <!-- the cost, part by part -->
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Stock.CostCaps}" />
+                    <Grid ColumnDefinitions="110,*,100,110" Margin="2,0,2,2">
+                      <TextBlock Grid.Column="2" Classes="small muted" HorizontalAlignment="Right" Text="{l:T Stock.PerRound}" />
+                      <TextBlock Grid.Column="3" Classes="small muted" HorizontalAlignment="Right" Text="{l:T Stock.Per100}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding CostRows}" AutomationProperties.Name="{l:T Stock.CostName}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:StockCostRow">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6" AutomationProperties.Name="{Binding Spoken}">
+                            <Grid ColumnDefinitions="110,*,100,110">
+                              <TextBlock FontWeight="SemiBold" Text="{Binding Part}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Part}" />
+                              <TextBlock Grid.Column="1" Classes="small muted" Classes.tone-warn="{Binding Missing}" Text="{Binding How}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                              <TextBlock Grid.Column="2" Text="{Binding PerRound}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Per100}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid ColumnDefinitions="110,*,100,110" Margin="2,4,2,0">
+                      <TextBlock FontWeight="SemiBold" Text="{l:T Stock.Total}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding TotalText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" FontWeight="SemiBold" Text="{Binding Total100Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding CostNote}" IsVisible="{Binding HasCostNote}" Margin="2,4,0,0" />
+                  </StackPanel>
+
+                  <!-- what the stock makes -->
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.RoundsCaps}" />
+                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding RoundsText}" />
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RoundsNote}" IsVisible="{Binding HasRoundsNote}" />
+                  </StackPanel>
+
+                  <!-- use stock -->
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="micro" Text="{l:T Stock.UseCaps}" />
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Stock.UseIntro}" />
+                    <WrapPanel IsEnabled="{Binding CanUse}">
+                      <TextBox Classes="field" Width="100" Margin="0,0,8,6" Classes.bad="{Binding UseRoundsBad}" Text="{Binding UseRounds}" PlaceholderText="{l:T Stock.Rounds}" AutomationProperties.Name="{l:T Stock.Rounds}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding UseStockCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <TextBox Classes="field" Width="130" Margin="0,0,8,6" Classes.bad="{Binding UseDateBad}" Text="{Binding UseDate}" PlaceholderText="{Binding DateHint}"
+                               AutomationProperties.Name="{l:T Stock.Date}" ToolTip.Tip="{Binding DateHint}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding UseStockCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <Button Classes="o" Height="34" Padding="12,0" Margin="0,0,0,6" Command="{Binding UseStockCommand}" AutomationProperties.Name="{l:T Stock.UseButton}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="check" Size="13" /><TextBlock Text="{l:T Stock.UseButton}" /></StackPanel>
+                      </Button>
+                    </WrapPanel>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- the log -->
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="micro" Text="{l:T Stock.LogCaps}" />
+                  <TextBlock Classes="small muted" Text="{l:T Stock.NoLog}" IsVisible="{Binding !HasLog}" TextWrapping="Wrap" />
+                  <ItemsControl Classes="rows" ItemsSource="{Binding LogRows}" IsVisible="{Binding HasLog}" AutomationProperties.Name="{l:T Stock.LogName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:StockLogRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6" AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="110,*">
+                            <TextBlock Text="{Binding DateText}" VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1" Spacing="1">
+                              <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                              <TextBlock Classes="small muted" Text="{Binding Taken}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Stock.NotAdvice}" />
+              </StackPanel>
+
+              <!-- a component -->
+              <StackPanel x:Name="ItemBoxes" Spacing="10" IsVisible="{Binding ShowsItem}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="micro" Text="{Binding ItemHeading}" VerticalAlignment="Center" />
+                  <Border Classes="low" IsVisible="{Binding ItemLow}"><TextBlock Text="{l:T Stock.Low}" /></Border>
+                </StackPanel>
+                <StackPanel Spacing="10" IsEnabled="{Binding CanEdit}">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.NameCaps}" />
+                    <TextBox Classes="field" Text="{Binding Name}" AutomationProperties.Name="{l:T Stock.Name}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,10,*,10,*">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Stock.OnHandCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding OnHandBad}" Text="{Binding OnHandText}" AutomationProperties.Name="{l:T Stock.OnHand}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding AmountUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Stock.PriceCaps}" />
+                      <TextBox Classes="field" Classes.bad="{Binding PriceBad}" Text="{Binding PriceText}" PlaceholderText="{Binding CurrencyHint}" AutomationProperties.Name="{l:T Stock.Price}" ToolTip.Tip="{l:T Stock.PriceTip}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Stock.SizeCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding SizeBad}" Text="{Binding SizeText}" AutomationProperties.Name="{l:T Stock.Size}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding AmountUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="small muted" Text="{Binding ItemPerText}" IsVisible="{Binding ItemPerText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.LowCaps}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBox Classes="field" Width="120" Classes.bad="{Binding LowBad}" Text="{Binding LowText}" PlaceholderText="{l:T Stock.LowOff}" AutomationProperties.Name="{l:T Stock.LowMark}" ToolTip.Tip="{l:T Stock.LowTip}" />
+                      <TextBlock Classes="small muted" Text="{Binding AmountUnit}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.NotesCaps}" />
+                    <TextBox Classes="field" Text="{Binding NotesText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" VerticalContentAlignment="Top" AutomationProperties.Name="{l:T Stock.Notes}" />
+                  </StackPanel>
+                </StackPanel>
+                <n:StockBuysView Margin="0,6,0,0" />
+                <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+                  <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Stock.ShowFile}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Stock.ShowFile}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteItemCommand}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Stock.Delete}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Stock.Delete}" /></StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+
+              <!-- a brass lot's price -->
+              <StackPanel x:Name="LotBoxes" Spacing="10" IsVisible="{Binding ShowsLot}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Stock.LotCaps}" VerticalAlignment="Center" />
+                  <Border Classes="low" IsVisible="{Binding LotLow}"><TextBlock Text="{l:T Stock.Low}" /></Border>
+                </StackPanel>
+                <StackPanel Spacing="2">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding LotHeading}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LotHeading}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LotLeftText}" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,10,*,10,*" IsEnabled="{Binding CanEdit}">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.PriceCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding LotPriceBad}" Text="{Binding LotPriceText}" PlaceholderText="{Binding CurrencyHint}" AutomationProperties.Name="{l:T Stock.Price}" ToolTip.Tip="{l:T Stock.PriceTip}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.CasesCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding LotSizeBad}" Text="{Binding LotSizeText}" AutomationProperties.Name="{l:T Stock.Cases}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Stock.FiringsCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding LotFiringsBad}" Text="{Binding LotFiringsText}" AutomationProperties.Name="{l:T Stock.Firings}" ToolTip.Tip="{l:T Stock.FiringsTip}" />
+                  </StackPanel>
+                </Grid>
+                <WrapPanel>
+                  <TextBlock Classes="small muted" Text="{Binding LotFiredText}" Margin="0,0,18,0" />
+                  <TextBlock Classes="small muted" Text="{Binding LotPerText}" />
+                </WrapPanel>
+                <StackPanel Spacing="5" IsEnabled="{Binding CanEdit}">
+                  <TextBlock Classes="micro" Text="{l:T Stock.LowCaps}" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBox Classes="field" Width="120" Classes.bad="{Binding LotLowBad}" Text="{Binding LotLowText}" PlaceholderText="{l:T Stock.LowOff}" AutomationProperties.Name="{l:T Stock.LowMark}" ToolTip.Tip="{l:T Stock.LowTip}" />
+                    <TextBlock Classes="small muted" Text="{l:T Stock.CasesLeftUnit}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+                <!-- The lot's date and shop note, and what its price is spread over -->
+                <Grid ColumnDefinitions="*,10,2*" IsEnabled="{Binding CanEdit}">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Cost.BoughtCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding LotBoughtBad}" Text="{Binding LotBoughtText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Cost.Bought}" ToolTip.Tip="{Binding DateHint}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Cost.ShopCaps}" />
+                    <TextBox Classes="field" Text="{Binding LotShopText}" PlaceholderText="{l:T Cost.ShopHint}" AutomationProperties.Name="{l:T Cost.Shop}" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel Spacing="5" IsEnabled="{Binding CanEdit}">
+                  <TextBlock Classes="micro" Text="{l:T Cost.SpreadCaps}" />
+                  <ComboBox ItemsSource="{Binding SpreadChoices}" SelectedItem="{Binding SpreadPick}" MinWidth="260" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Cost.Spread}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="n:StockChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Classes="small tone-warn" TextWrapping="Wrap" Text="{Binding LotSpreadNote}" IsVisible="{Binding HasLotSpreadNote}" />
+                </StackPanel>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Stock.LotFromBrass}" />
+              </StackPanel>
+              <!-- The Costs page -->
+              <n:StockCostsView x:Name="CostsPanel" IsVisible="{Binding ShowsCosts}" />
+            </Panel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

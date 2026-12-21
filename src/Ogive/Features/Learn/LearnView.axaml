@@ -1,0 +1,239 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Learn"
+             x:Class="Ogive.Features.Learn.LearnView"
+             x:DataType="n:LearnViewModel">
+  <UserControl.Styles>
+    <!-- the whole move: its line in the heavier weight -->
+    <Style Selector="Grid.whole > TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- the glossary entry an input's tip or card opened -->
+    <Style Selector="Border.card.chosen">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" />
+      <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="960" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Learn.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Learn.Detail}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Learn.Close}" AutomationProperties.Name="{l:T Learn.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- the parts: Why it changed and What each input does show with a load -->
+        <c:SegGroup Grid.Row="1" Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,14" AutomationProperties.Name="{l:T Learn.Tabs}">
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="n:LearnTab">
+                <c:SegButton Classes="o seg" IsOn="{Binding On}" IsVisible="{Binding Shown}" MinWidth="110" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                             Command="{Binding $parent[UserControl].((n:LearnViewModel)DataContext).ChooseTabCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </c:SegGroup>
+
+        <Panel Grid.Row="2">
+          <!-- ── Why it changed ── -->
+          <ScrollViewer x:Name="WhyRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsWhyTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="14">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Learn.Why.Intro}" />
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasWhyNote}">
+                <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding WhyNote}" AutomationProperties.LiveSetting="Polite" />
+              </Grid>
+              <StackPanel Spacing="10" IsVisible="{Binding HasWhy}">
+                <TextBlock Classes="title" TextWrapping="Wrap" Text="{Binding WhyHeader}" AutomationProperties.LiveSetting="Polite" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding WhyModelChanged}">
+                  <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T Learn.Why.ModelChanged}" />
+                </Grid>
+                <Border Classes="card" Padding="16,12,16,12">
+                  <StackPanel Spacing="2">
+                    <Grid ColumnDefinitions="200,*,120,76,150,76" Margin="0,0,0,6">
+                      <TextBlock Classes="micro" Text="{l:T Learn.Why.Input}" />
+                      <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Learn.Why.Change}" Margin="8,0,0,0" />
+                      <TextBlock Grid.Column="2" Classes="micro" Text="{Binding VelocityHead}" TextAlignment="Right" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Learn.Why.Share}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="4" Classes="micro" Text="{Binding PressureHead}" TextAlignment="Right" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="5" Classes="micro" Text="{l:T Learn.Why.Share}" TextAlignment="Right" />
+                    </Grid>
+                    <ItemsControl x:Name="WhyRows" ItemsSource="{Binding WhyLines}" AutomationProperties.Name="{l:T Learn.Tab.Why}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:WhyLine">
+                          <StackPanel>
+                            <Border Classes="rule" Margin="0,4,0,4" IsVisible="{Binding IsWhole}" />
+                            <Grid ColumnDefinitions="200,*,120,76,150,76" Margin="0,3,0,3" Focusable="True" Classes.whole="{Binding IsWhole}" AutomationProperties.Name="{Binding Spoken}">
+                              <TextBlock Classes="small" Classes.muted="{Binding IsMuted}"
+                                         Text="{Binding Name}" TextWrapping="Wrap" />
+                              <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Change}" TextWrapping="Wrap" Margin="8,0,0,0" />
+                              <TextBlock Grid.Column="2" Classes="small" Text="{Binding Velocity}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding VelocityShare}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="4" Classes="small" Text="{Binding Pressure}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="5" Classes="small muted" Text="{Binding PressureShare}" TextAlignment="Right" />
+                            </Grid>
+                            <TextBlock Classes="small muted" Text="{Binding Note}" TextWrapping="Wrap" Margin="208,0,0,3" IsVisible="{Binding HasNote}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Learn.Why.Note}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── What each input does ── -->
+          <ScrollViewer x:Name="InputsRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsInputsTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="14">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Learn.Inputs.Intro}" />
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasInputsNote}">
+                <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding InputsNote}" />
+              </Grid>
+              <ItemsControl x:Name="CardList" ItemsSource="{Binding Cards}" IsVisible="{Binding HasCards}" AutomationProperties.Name="{l:T Learn.Tab.Inputs}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:InputCard">
+                    <Border Classes="card" Padding="16,14,16,14" Margin="0,0,12,12">
+                      <StackPanel Spacing="8">
+                        <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small muted" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="18" MaxLines="4" TextTrimming="WordEllipsis" ToolTip.Tip="{Binding Text}" />
+                        <StackPanel Spacing="4" IsVisible="{Binding HasCharts}">
+                          <c:TradeoffChart Height="200" Model="{Binding Chart}" AutomationProperties.Name="{Binding ChartName}" />
+                          <c:HyphenText Classes="micro" Text="{Binding AxisKey}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock Classes="small" Text="{Binding Span}" TextWrapping="Wrap" IsVisible="{Binding HasCharts}" />
+                        <TextBlock Classes="small faint" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Button Classes="o" HorizontalAlignment="Left" Padding="10,4,10,4" IsVisible="{Binding HasTerm}" Content="{l:T Learn.Inputs.InGlossary}"
+                                Command="{Binding $parent[UserControl].((n:LearnViewModel)DataContext).ShowTermCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T Learn.Inputs.Note}" IsVisible="{Binding HasCards}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Glossary ── -->
+          <Grid IsVisible="{Binding IsGlossaryTab}" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="320,*" Margin="0,0,0,12">
+              <TextBox x:Name="GlossBox" Classes="field" Text="{Binding GlossSearch}" PlaceholderText="{l:T Learn.Gloss.Search}" AutomationProperties.Name="{l:T Learn.Gloss.Search}" />
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding GlossCount}" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.LiveSetting="Polite" />
+            </Grid>
+            <ScrollViewer x:Name="GlossScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+              <ItemsControl x:Name="GlossList" ItemsSource="{Binding GlossLines}" Margin="0,0,10,0" AutomationProperties.Name="{l:T Learn.Tab.Glossary}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:GlossLine">
+                    <Border Classes="card" Classes.chosen="{Binding Selected}" Padding="16,10,16,12" Margin="0,0,0,8" Focusable="True"
+                            AutomationProperties.Name="{Binding Term}" AutomationProperties.HelpText="{Binding Text}">
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="title" Text="{Binding Term}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="19" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- ── Help ── -->
+          <Grid IsVisible="{Binding IsHelpTab}" ColumnDefinitions="250,20,*">
+            <!-- The search box over the page list; while it holds enough to search, its hits take the list's place -->
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+              <TextBox x:Name="HelpSearchBox" Classes="field" Text="{Binding HelpQuery}" PlaceholderText="{Binding SearchHint}"
+                       AutomationProperties.Name="{l:T HelpR79.SearchName}" AutomationProperties.HelpText="{l:T HelpR79.SearchHelpText}" Margin="0,0,0,6" />
+              <TextBlock x:Name="HelpCountLine" Grid.Row="1" Classes="small muted" Text="{Binding HelpCount}" TextWrapping="Wrap" Margin="2,0,0,8"
+                         IsVisible="{Binding HasQuery}" AutomationProperties.LiveSetting="Polite" />
+              <Panel Grid.Row="2">
+                <!-- The page list scrolls when it is taller than the card (ja, with the Rifles and Workup pages) -->
+                <ScrollViewer x:Name="PageListScroll" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !Searching}">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="micro" Text="{l:T Learn.Help.Pages}" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding Pages}" AutomationProperties.Name="{l:T Learn.Help.Pages}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:HelpLine">
+                        <Button Classes="o row" Classes.on="{Binding On}" Height="NaN" MinHeight="32" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7,10,7" Margin="0,0,0,2"
+                                AutomationProperties.Name="{Binding Title}"
+                                Command="{Binding $parent[UserControl].((n:LearnViewModel)DataContext).ChoosePageCommand}" CommandParameter="{Binding}">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <c:Icon Kind="{Binding Icon}" Size="15" VerticalAlignment="Center" Margin="0,0,9,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                </ScrollViewer>
+                <ScrollViewer x:Name="HitScroll" VerticalScrollBarVisibility="Auto" IsVisible="{Binding Searching}">
+                  <ItemsControl x:Name="HitList" ItemsSource="{Binding Hits}" AutomationProperties.Name="{l:T HelpR79.HitsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:HelpHitLine">
+                        <Button Classes="o row hit" Height="NaN" MinHeight="32" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,7,10,8" Margin="0,0,0,2"
+                                AutomationProperties.Name="{Binding Spoken}"
+                                Command="{Binding $parent[UserControl].((n:LearnViewModel)DataContext).OpenHitCommand}" CommandParameter="{Binding}">
+                          <StackPanel Spacing="3">
+                            <Grid ColumnDefinitions="Auto,*">
+                              <c:Icon Kind="{Binding Icon}" Size="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                              <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </Grid>
+                            <c:MarkedText Classes="small" Pieces="{Binding Excerpt}" TextWrapping="Wrap" LineHeight="18" IsHitTestVisible="False" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Panel>
+              <!-- The update check, under the pages -->
+              <Button x:Name="HelpCheckUpdates" Grid.Row="3" Classes="o chipbutton" Margin="0,10,0,0" HorizontalAlignment="Left"
+                      Command="{Binding CheckForUpdatesCommand}" ToolTip.Tip="{l:T Update.CheckDetail}" AutomationProperties.Name="{l:T Update.Check}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="download" Size="12" VerticalAlignment="Center" />
+                  <TextBlock Classes="small" Text="{l:T Update.Check}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <ScrollViewer x:Name="PageScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+              <StackPanel Margin="0,0,10,0" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <c:Icon Kind="{Binding PageIcon}" Size="20" VerticalAlignment="Center" Foreground="{DynamicResource Ogive.Accent}" />
+                  <c:MarkedText x:Name="PageHeading" Classes="heading" Pieces="{Binding TitlePieces}" AutomationProperties.Name="{Binding PageTitle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+                <ItemsControl x:Name="ParagraphList" ItemsSource="{Binding Marked}" AutomationProperties.Name="{Binding PageTitle}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:MarkedParagraph">
+                      <c:MarkedText Pieces="{Binding Pieces}" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,12" Focusable="True" AutomationProperties.Name="{Binding Text}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- A glossary entry a hit opened is read here; this opens it in the glossary itself -->
+                <Button Classes="o" HorizontalAlignment="Left" IsVisible="{Binding ShowsTerm}" Content="{l:T HelpR79.OpenInGlossary}"
+                        Command="{Binding ShowShownTermCommand}" />
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Panel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

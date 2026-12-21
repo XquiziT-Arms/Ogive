@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entry"
+             x:Class="Ogive.Features.Entry.EntryView"
+             x:DataType="e:EntryViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="heading" Text="{Binding Heading}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" LineHeight="19" />
+        </StackPanel>
+        <StackPanel Spacing="10">
+          <StackPanel Spacing="5" IsVisible="{Binding HasMaker}">
+            <TextBlock Classes="micro" Text="{l:T Entries.MakerCaps}" />
+            <TextBox x:Name="MakerBox" Classes="field" Text="{Binding Maker}" PlaceholderText="{l:T Entries.Maker}" AutomationProperties.Name="{l:T Entries.Maker}" AutomationProperties.HelpText="{Binding MakerTip}" ToolTip.Tip="{Binding MakerTip, Converter={x:Static c:TipConverter.Instance}}" />
+          </StackPanel>
+          <StackPanel Spacing="5">
+            <TextBlock Classes="micro" Text="{l:T Entries.NameCaps}" />
+            <TextBox x:Name="NameBox" Classes="field" Text="{Binding Name}" PlaceholderText="{l:T Entries.Name}" AutomationProperties.Name="{l:T Entries.Name}" AutomationProperties.HelpText="{Binding NameTip}" ToolTip.Tip="{Binding NameTip, Converter={x:Static c:TipConverter.Instance}}" />
+          </StackPanel>
+          <StackPanel Spacing="5" IsVisible="{Binding HasMaker}">
+            <TextBlock Classes="micro" Text="{l:T Entries.LotCaps}" />
+            <TextBox Classes="field" Text="{Binding Lot}" PlaceholderText="{l:T Entries.Optional}" AutomationProperties.Name="{l:T Entries.Lot}" AutomationProperties.HelpText="{Binding LotTip}" ToolTip.Tip="{Binding LotTip, Converter={x:Static c:TipConverter.Instance}}" />
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Classes="muted" FontSize="12.5" Text="{Binding Status}" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+          <Button Classes="o" Height="34" Padding="14,0" Command="{Binding DeleteCommand}" ToolTip.Tip="{l:T Entry.RemovesThisLoadsOwnEntry}"
+                  IsVisible="{Binding HasOwn}" MaxWidth="250" AutomationProperties.Name="{Binding RemoveText}">
+            <TextBlock Text="{Binding RemoveText}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ogive.Danger}" />
+          </Button>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{Binding Primary}" Command="{Binding ConfirmCommand}" IsEnabled="{Binding CanSave}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

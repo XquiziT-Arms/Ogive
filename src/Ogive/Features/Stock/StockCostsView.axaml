@@ -1,0 +1,164 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Stock"
+             x:Class="Ogive.Features.Stock.StockCostsView"
+             x:DataType="n:StockViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ChoiceTemplate" x:DataType="n:StockChoice">
+      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+    </DataTemplate>
+  </UserControl.Resources>
+  <!-- What rounds cost: each load, the open load's ladder, "what if", spent between two days, and the money -->
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="5">
+      <TextBlock Classes="micro" Text="{l:T Cost.TitleCaps}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Cost.Intro}" />
+    </StackPanel>
+
+    <!-- a round and N rounds of each load with picks -->
+    <StackPanel Spacing="5">
+      <TextBlock Classes="micro" Text="{l:T Cost.LoadsCaps}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBox x:Name="RoundsBox" Classes="field" Width="90" Classes.bad="{Binding CostRoundsBad}" Text="{Binding CostRoundsText}" AutomationProperties.Name="{l:T Cost.RoundsBox}" />
+        <TextBlock Classes="small" Text="{l:T Cost.RoundsLabel}" VerticalAlignment="Center" />
+      </StackPanel>
+      <Grid ColumnDefinitions="*,100,130" Margin="2,4,2,2" IsVisible="{Binding HasLoadCosts}">
+        <TextBlock Grid.Column="1" Classes="small muted" HorizontalAlignment="Right" Text="{l:T Stock.PerRound}" />
+        <TextBlock Grid.Column="2" Classes="small muted" HorizontalAlignment="Right" Text="{Binding ForRoundsHeader}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ForRoundsHeader}" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding LoadCostRows}" IsVisible="{Binding HasLoadCosts}" AutomationProperties.Name="{l:T Cost.LoadsName}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="n:StockLoadCostRow">
+            <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6" AutomationProperties.Name="{Binding Spoken}">
+              <Grid ColumnDefinitions="*,100,130">
+                <StackPanel Spacing="1" Margin="0,0,8,0">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                  <TextBlock Classes="small muted" Classes.tone-warn="{Binding Missing}" Text="{Binding Detail}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding PerRound}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding ForRounds}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadsNote}" IsVisible="{Binding LoadsNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+
+    <!-- the open load's ladder -->
+    <StackPanel Spacing="5">
+      <TextBlock Classes="micro" Text="{l:T Cost.LadderCaps}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LadderSource}" />
+      <StackPanel Spacing="4" IsVisible="{Binding HasLadder}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBox Classes="field" Width="90" Classes.bad="{Binding PerStepBad}" Text="{Binding PerStepText}" AutomationProperties.Name="{l:T Cost.PerStep}" />
+          <TextBlock Classes="small" Text="{l:T Cost.PerStep}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,100,130" Margin="2,4,2,2">
+          <TextBlock Classes="small muted" Text="{l:T Cost.Charge}" />
+          <TextBlock Grid.Column="1" Classes="small muted" HorizontalAlignment="Right" Text="{l:T Stock.PerRound}" />
+          <TextBlock Grid.Column="2" Classes="small muted" HorizontalAlignment="Right" Text="{l:T Cost.Step}" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding StepRows}" AutomationProperties.Name="{l:T Cost.LadderName}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="n:StockStepRow">
+              <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5" AutomationProperties.Name="{Binding Spoken}">
+                <Grid ColumnDefinitions="*,100,130">
+                  <TextBlock Text="{Binding Charge}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding PerRound}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Total}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,130" Margin="2,4,2,0">
+          <TextBlock FontWeight="SemiBold" Text="{Binding LadderRoundsText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding LadderTotalText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LadderNote}" IsVisible="{Binding HasLadderNote}" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- what if -->
+    <StackPanel Spacing="5">
+      <TextBlock Classes="micro" Text="{l:T Cost.WhatIfCaps}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Cost.WhatIfIntro}" />
+      <Grid ColumnDefinitions="*,10,*,10,*,10,*">
+        <StackPanel Spacing="5">
+          <TextBlock Classes="micro" Text="{l:T Stock.PowderCaps}" />
+          <ComboBox ItemsSource="{Binding WhatIfPowders}" SelectedItem="{Binding WhatIfPowder}" ItemTemplate="{StaticResource ChoiceTemplate}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Cost.WhatIfPowder}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Classes="micro" Text="{l:T Stock.PrimerCaps}" />
+          <ComboBox ItemsSource="{Binding WhatIfPrimers}" SelectedItem="{Binding WhatIfPrimer}" ItemTemplate="{StaticResource ChoiceTemplate}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Cost.WhatIfPrimer}" />
+        </StackPanel>
+        <StackPanel Grid.Column="4" Spacing="5">
+          <TextBlock Classes="micro" Text="{l:T Stock.BulletCaps}" />
+          <ComboBox ItemsSource="{Binding WhatIfBullets}" SelectedItem="{Binding WhatIfBullet}" ItemTemplate="{StaticResource ChoiceTemplate}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Cost.WhatIfBullet}" />
+        </StackPanel>
+        <StackPanel Grid.Column="6" Spacing="5">
+          <TextBlock Classes="micro" Text="{l:T Stock.BrassCaps}" />
+          <ComboBox ItemsSource="{Binding WhatIfLots}" SelectedItem="{Binding WhatIfLot}" ItemTemplate="{StaticResource ChoiceTemplate}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Cost.WhatIfLot}" />
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="110,*,*" Margin="2,6,2,2">
+        <TextBlock Grid.Column="1" Classes="small muted" HorizontalAlignment="Right" Text="{l:T Cost.TheLoad}" />
+        <TextBlock Grid.Column="2" Classes="small muted" HorizontalAlignment="Right" Text="{l:T Cost.WhatIf}" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding WhatIfRows}" AutomationProperties.Name="{l:T Cost.WhatIfName}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="n:StockWhatIfRow">
+            <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5" AutomationProperties.Name="{Binding Spoken}">
+              <Grid ColumnDefinitions="110,*,*">
+                <TextBlock FontWeight="SemiBold" Text="{Binding Part}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Part}" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Load}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Load}" Margin="8,0,0,0" />
+                <TextBlock Grid.Column="2" Classes.tone-accent="{Binding Changed}" Text="{Binding WhatIf}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding WhatIf}" Margin="8,0,0,0" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid ColumnDefinitions="110,*,*" Margin="2,4,2,0">
+        <TextBlock FontWeight="SemiBold" Text="{l:T Stock.Total}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding WhatIfLoadTotal}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding WhatIfTotal}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+      <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding WhatIfDifference}" Margin="2,4,0,0" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding WhatIfNote}" IsVisible="{Binding HasWhatIfNote}" />
+    </StackPanel>
+
+    <!-- spent between two days -->
+    <StackPanel Spacing="5">
+      <TextBlock Classes="micro" Text="{l:T Cost.SpentCaps}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Cost.SpentIntro}" />
+      <WrapPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,6">
+          <TextBlock Classes="small" Text="{l:T Cost.From}" VerticalAlignment="Center" />
+          <TextBox Classes="field" Width="130" Classes.bad="{Binding SpentFromBad}" Text="{Binding SpentFrom}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Cost.From}" ToolTip.Tip="{Binding DateHint}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+          <TextBlock Classes="small" Text="{l:T Cost.To}" VerticalAlignment="Center" />
+          <TextBox Classes="field" Width="130" Classes.bad="{Binding SpentToBad}" Text="{Binding SpentTo}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Cost.To}" ToolTip.Tip="{Binding DateHint}" />
+        </StackPanel>
+      </WrapPanel>
+      <Grid ColumnDefinitions="*,130">
+        <TextBlock FontWeight="SemiBold" Text="{Binding SpentRoundsText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding SpentTotalText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding SpentNote}" IsVisible="{Binding HasSpentNote}" />
+    </StackPanel>
+
+    <!-- money -->
+    <StackPanel Spacing="5">
+      <TextBlock Classes="micro" Text="{l:T Cost.MoneyCaps}" />
+      <ComboBox ItemsSource="{Binding MoneyChoices}" SelectedItem="{Binding MoneyPick}" ItemTemplate="{StaticResource ChoiceTemplate}" Width="380" HorizontalAlignment="Left"
+                MaxDropDownHeight="320" AutomationProperties.Name="{l:T Cost.MoneyPick}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding MoneySample}" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Cost.MoneyNote}" />
+    </StackPanel>
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Cost.NotAdvice}" />
+  </StackPanel>
+</UserControl>

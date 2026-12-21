@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:a="using:Ogive.Features.Assist"
+             xmlns:c="using:Ogive.Controls"
+             x:Class="Ogive.Features.Assist.StartPressureView"
+             x:DataType="a:StartPressureViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="680" MaxHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Text="{l:T Assist.PsTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Assist.PsDescr}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,100,60">
+              <TextBlock Classes="small muted" Text="{l:T Assist.PsBaseValue}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <TextBlock Grid.Column="1" Classes="small" Text="{Binding BaseValueText}" TextAlignment="Right" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding UnitLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="small muted" Text="{l:T Assist.PsCaliberType}" />
+              <!-- Radio buttons, as GMP asks: nothing is picked at first, and segments with none on read as words -->
+              <ItemsControl ItemsSource="{Binding Calibers}" AutomationProperties.Name="{l:T Assist.PsCaliberType}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="16" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="a:AssistChoice">
+                    <RadioButton GroupName="PsCaliber" IsChecked="{Binding On}" Command="{Binding PickCommand}" Content="{Binding Label}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding HasCaliber}">
+              <TextBlock Classes="small muted" Text="{l:T Assist.PsProjectileType}" />
+              <ItemsControl ItemsSource="{Binding Projectiles}" AutomationProperties.Name="{l:T Assist.PsProjectileType}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="a:AssistChoice">
+                    <Button Classes="o row" Classes.on="{Binding On}" Command="{Binding PickCommand}" AutomationProperties.Name="{Binding Label}">
+                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding HasCaliber}">
+              <TextBlock Classes="small muted" Text="{l:T Assist.PsPrimerType}" />
+              <!-- Radio buttons, as GMP asks: nothing is picked at first, and segments with none on read as words -->
+              <ItemsControl ItemsSource="{Binding Primers}" AutomationProperties.Name="{l:T Assist.PsPrimerType}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="16" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="a:AssistChoice">
+                    <RadioButton GroupName="PsPrimer" IsChecked="{Binding On}" Command="{Binding PickCommand}" Content="{Binding Label}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,120,60">
+                <TextBlock Classes="muted" Text="{l:T Assist.PsProjectileType}" VerticalAlignment="Center" />
+                <TextBox x:Name="First" Grid.Column="1" Classes="field num" Text="{Binding ProjectileText}" AutomationProperties.Name="{l:T Assist.PsProjectileType}" />
+                <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding UnitLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+              <Grid ColumnDefinitions="*,120,60">
+                <TextBlock Classes="muted" Text="{l:T Assist.PsPrimerType}" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Classes="field num" Text="{Binding PrimerText}" AutomationProperties.Name="{l:T Assist.PsPrimerType}" />
+                <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding UnitLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </StackPanel>
+            <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,12">
+              <Grid ColumnDefinitions="*,120,60">
+                <TextBlock FontWeight="SemiBold" Text="{l:T Assist.PsResult}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding ResultBad}" Text="{Binding ResultText}" FontWeight="SemiBold"
+                         AutomationProperties.Name="{l:T Assist.PsResult}" />
+                <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding UnitLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Assist.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{l:T Assist.Apply}" Command="{Binding UseCommand}" IsEnabled="{Binding CanApply}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

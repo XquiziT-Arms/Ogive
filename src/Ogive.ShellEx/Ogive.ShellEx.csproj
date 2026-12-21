@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Explorer's thumbnails and preview pane for load files. A COM server (Explorer loads it
+       through Ogive.ShellEx.comhost.dll), so it is built for Windows x64 and framework-dependent: the .NET SDK does not
+       host COM self-contained (NETSDK1128). Setup registers it only when a .NET 8 or later x64 runtime is there; without
+       one, Explorer shows its own icons as before. Elsewhere (the tests, the shots) it is a plain library. -->
+  <PropertyGroup>
+    <AssemblyName>Ogive.ShellEx</AssemblyName>
+    <RootNamespace>Ogive.ShellEx</RootNamespace>
+    <Product>Ogive</Product>
+    <AssemblyTitle>Ogive, load thumbnails and preview</AssemblyTitle>
+    <Company></Company>
+    <Authors></Authors>
+    <Copyright></Copyright>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <EnableComHosting>true</EnableComHosting>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- GMP's own code (never copied): the load file reader and the engine -->
+    <ProjectReference Include="..\..\gmp\Grt.Core\Grt.Core.csproj" />
+    <ProjectReference Include="..\..\gmp\Grt.Engine\Grt.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the preview's words, from Ogive's own language files -->
+    <EmbeddedResource Include="..\Ogive\Lang\*.json" LogicalName="Ogive.Lang.%(Filename).json" Link="Lang\%(Filename).json" />
+    <Compile Include="..\Ogive.Setup\SetupLang.cs" Link="SetupLang.cs" />
+    <Compile Include="..\Ogive.Setup\ShellExIds.cs" Link="ShellExIds.cs" />
+    <InternalsVisibleTo Include="Ogive.Tests" />
+    <InternalsVisibleTo Include="Ogive.Shots" />
+  </ItemGroup>
+  <!-- One version source, Ogive's own (src/Ogive/Ogive.csproj), as Setup reads it; never a version of its own -->
+  <Target Name="OgiveVersion" BeforeTargets="GetAssemblyVersion">
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)../Ogive/Ogive.csproj" Query="/Project/PropertyGroup/Version/text()">
+      <Output TaskParameter="Result" PropertyName="Version" />
+    </XmlPeek>
+  </Target>
+</Project>

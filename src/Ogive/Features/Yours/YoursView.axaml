@@ -1,0 +1,265 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:y="using:Ogive.Features.Yours"
+             x:Class="Ogive.Features.Yours.YoursView"
+             x:DataType="y:YoursViewModel">
+  <!-- Make it yours. Text size, the canvas's tiles and panels, layouts, the keys and the favourites. -->
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="900" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Yours.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Yours.Intro}" />
+          </StackPanel>
+          <!-- Undo and Redo take back this sheet's own steps -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Editing.UndoHere}" AutomationProperties.Name="{l:T Editing.UndoHere}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Editing.RedoHere}" AutomationProperties.Name="{l:T Editing.RedoHere}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Yours.Close}" AutomationProperties.Name="{l:T Yours.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" x:Name="Body" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="22" Margin="0,0,10,4">
+
+            <!-- the text size -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T Yours.TextSizeTitle}" />
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding SmallerCommand}"
+                        ToolTip.Tip="{l:T Yours.TextSmaller}" AutomationProperties.Name="{l:T Yours.TextSmaller}">
+                  <TextBlock Text="A" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Button>
+                <!-- First, so the sheet opens at its top (K9); in whole percents, as the screen reader
+                     says it (K10) -->
+                <Slider x:Name="First" Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center"
+                        Minimum="{Binding ScalePercentMin}" Maximum="{Binding ScalePercentMax}" SmallChange="{Binding ScalePercentStep}" LargeChange="25"
+                        TickFrequency="{Binding ScalePercentStep}" IsSnapToTickEnabled="True" Value="{Binding ScalePercent, Mode=TwoWay}"
+                        AutomationProperties.Name="{l:T Yours.TextSizeTitle}">
+                  <!-- the track's page steps are named for the screen reader (the fit check asks every button for a name) -->
+                  <Slider.Styles>
+                    <Style Selector="Slider /template/ RepeatButton#PART_DecreaseButton">
+                      <Setter Property="AutomationProperties.Name" Value="{l:T Yours.TextSmaller}" />
+                    </Style>
+                    <Style Selector="Slider /template/ RepeatButton#PART_IncreaseButton">
+                      <Setter Property="AutomationProperties.Name" Value="{l:T Yours.TextBigger}" />
+                    </Style>
+                  </Slider.Styles>
+                </Slider>
+                <Button Grid.Column="2" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding BiggerCommand}"
+                        ToolTip.Tip="{l:T Yours.TextBigger}" AutomationProperties.Name="{l:T Yours.TextBigger}">
+                  <TextBlock Text="A" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Button>
+                <TextBlock Grid.Column="3" Text="{Binding ScaleText}" FontWeight="SemiBold" MinWidth="54" TextAlignment="Right" VerticalAlignment="Center" Margin="12,0,12,0"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button Grid.Column="4" Classes="o soft" Content="{l:T Yours.TextReset}" Command="{Binding ResetScaleCommand}" VerticalAlignment="Center" />
+              </Grid>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Yours.TextSizeNote}" />
+              <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding ScaleNote}" IsVisible="{Binding HasScaleNote}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+
+            <!-- the canvas: tiles and panels -->
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="micro" Text="{l:T Yours.CanvasTitle}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="o soft" Content="{l:T Yours.TodaysLook}" Command="{Binding TodaysLookCommand}" IsEnabled="{Binding !IsTodaysLook}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,24,*">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Yours.TilesNote}" Margin="0,0,0,4" />
+                  <ItemsControl x:Name="TileList" ItemsSource="{Binding Tiles}" AutomationProperties.Name="{l:T Yours.TilesTitle}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:OrderRow">
+                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+                          <CheckBox IsChecked="{Binding Shown}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}">
+                            <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                          </CheckBox>
+                          <Button Grid.Column="1" Classes="o icon" Width="28" Height="28" Padding="0" Margin="6,0,0,0" Command="{Binding UpCommand}" IsEnabled="{Binding CanUp}"
+                                  ToolTip.Tip="{Binding UpName}" AutomationProperties.Name="{Binding UpName}">
+                            <c:Icon Kind="up" Size="13" />
+                          </Button>
+                          <Button Grid.Column="2" Classes="o icon" Width="28" Height="28" Padding="0" Margin="4,0,0,0" Command="{Binding DownCommand}" IsEnabled="{Binding CanDown}"
+                                  ToolTip.Tip="{Binding DownName}" AutomationProperties.Name="{Binding DownName}">
+                            <c:Icon Kind="down" Size="13" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Yours.PanelsNote}" Margin="0,0,0,4" />
+                  <ItemsControl x:Name="PanelList" ItemsSource="{Binding Panels}" AutomationProperties.Name="{l:T Yours.PanelsTitle}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:OrderRow">
+                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+                          <CheckBox IsChecked="{Binding Shown}" IsEnabled="{Binding CanHide}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}">
+                            <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                          </CheckBox>
+                          <Button Grid.Column="1" Classes="o icon" Width="28" Height="28" Padding="0" Margin="6,0,0,0" Command="{Binding UpCommand}" IsEnabled="{Binding CanUp}"
+                                  ToolTip.Tip="{Binding UpName}" AutomationProperties.Name="{Binding UpName}">
+                            <c:Icon Kind="up" Size="13" />
+                          </Button>
+                          <Button Grid.Column="2" Classes="o icon" Width="28" Height="28" Padding="0" Margin="4,0,0,0" Command="{Binding DownCommand}" IsEnabled="{Binding CanDown}"
+                                  ToolTip.Tip="{Binding DownName}" AutomationProperties.Name="{Binding DownName}">
+                            <c:Icon Kind="down" Size="13" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <CheckBox IsChecked="{Binding InspectorShown}" Margin="0,6,0,0" AutomationProperties.Name="{l:T Yours.ShowInspector}">
+                    <TextBlock Text="{l:T Yours.ShowInspector}" TextWrapping="Wrap" />
+                  </CheckBox>
+                  <CheckBox IsChecked="{Binding InspectorRight}" IsEnabled="{Binding InspectorShown}" AutomationProperties.Name="{l:T Yours.InspectorRight}">
+                    <TextBlock Text="{l:T Yours.InspectorRight}" TextWrapping="Wrap" />
+                  </CheckBox>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+
+            <!-- layouts -->
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="micro" Text="{l:T Yours.LayoutsTitle}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LayoutCount}" VerticalAlignment="Center" />
+              </Grid>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Yours.LayoutsNote}" />
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBox x:Name="LayoutNameBox" Classes="field" Text="{Binding LayoutName}" MaxLength="60" PlaceholderText="{l:T Yours.LayoutName}"
+                         AutomationProperties.Name="{l:T Yours.LayoutName}" />
+                <CheckBox Grid.Column="1" IsChecked="{Binding KeepTextSize}" Margin="12,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T Yours.KeepTextSize}">
+                  <TextBlock Text="{l:T Yours.KeepTextSize}" />
+                </CheckBox>
+                <Button Grid.Column="2" Classes="o primary" Margin="12,0,0,0" Command="{Binding SaveLayoutCommand}" Content="{l:T Yours.SaveLayout}" VerticalAlignment="Center" />
+              </Grid>
+              <TextBlock Classes="small muted" Text="{l:T Yours.NoLayouts}" IsVisible="{Binding NoLayouts}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding Layouts}" IsVisible="{Binding HasLayouts}" AutomationProperties.Name="{l:T Yours.LayoutsTitle}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="y:LayoutRow">
+                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+                      <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="o soft" Margin="8,0,0,0" Content="{l:T Yours.Use}" Command="{Binding UseCommand}"
+                              ToolTip.Tip="{Binding UseName}" AutomationProperties.Name="{Binding UseName}" />
+                      <Button Grid.Column="2" Classes="o icon" Width="30" Height="30" Padding="0" Margin="6,0,0,0" Command="{Binding DeleteCommand}"
+                              ToolTip.Tip="{Binding DeleteName}" AutomationProperties.Name="{Binding DeleteName}">
+                        <c:Icon Kind="trash" Size="14" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- the keys -->
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="micro" Text="{l:T Yours.KeysTitle}" VerticalAlignment="Center" />
+                <Button x:Name="ResetAllButton" Grid.Column="1" Classes="o soft" Content="{l:T Yours.ResetAllKeys}" Command="{Binding ResetAllKeysCommand}" IsEnabled="{Binding AnyKeyChanged}" />
+              </Grid>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Yours.KeysNote}" />
+              <TextBlock x:Name="KeyMessageText" Classes="small" TextWrapping="Wrap" Text="{Binding KeyMessage}" IsVisible="{Binding HasKeyMessage}"
+                         AutomationProperties.LiveSetting="Assertive" />
+              <ItemsControl x:Name="KeyList" ItemsSource="{Binding KeyRows}" AutomationProperties.Name="{l:T Yours.KeysTitle}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="y:KeyRow">
+                    <Grid ColumnDefinitions="*,170,Auto,Auto" Margin="0,0,0,3" MinHeight="32">
+                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Classes.tone-accent="{Binding IsChanged}" Text="{Binding KeysText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding KeysText}" />
+                      <Button Grid.Column="2" Classes="o soft key-change" Classes.on="{Binding IsCapturing}" MinWidth="96" Margin="8,0,0,0" Content="{Binding ChangeText}" Command="{Binding ChangeCommand}"
+                              ToolTip.Tip="{Binding ChangeName}" AutomationProperties.Name="{Binding ChangeName}" />
+                      <Button Grid.Column="3" Classes="o icon" Width="30" Height="30" Padding="0" Margin="6,0,0,0" Command="{Binding ResetCommand}" IsEnabled="{Binding IsChanged}"
+                              ToolTip.Tip="{Binding ResetName}" AutomationProperties.Name="{Binding ResetName}">
+                        <c:Icon Kind="undo" Size="13" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="micro" Text="{l:T Yours.FixedTitle}" Margin="0,8,0,0" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Yours.FixedNote}" />
+              <ItemsControl x:Name="FixedKeyList" ItemsSource="{Binding FixedRows}" AutomationProperties.Name="{l:T Yours.FixedTitle}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="y:FixedKeyRow">
+                    <Grid ColumnDefinitions="*,170" Margin="0,0,0,3" MinHeight="28" AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small muted" Text="{Binding Sheet}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding KeysText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding KeysText}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- favourites -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T Yours.FavouritesTitle}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Yours.FavouritesNote}" />
+              <Grid ColumnDefinitions="*,24,*">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{l:T Yours.FavPowders}" FontWeight="SemiBold" />
+                  <TextBlock Classes="small muted" Text="{l:T Yours.NoFavourites}" IsVisible="{Binding NoPowders}" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding Powders}" AutomationProperties.Name="{l:T Yours.FavPowders}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:FavouriteRow">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,2">
+                          <Path Classes="favstar" Width="10" Height="10" Data="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" VerticalAlignment="Center" Margin="2,0,9,0" />
+                          <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                          <Button Grid.Column="2" Classes="o icon" Width="28" Height="28" Padding="0" Margin="6,0,0,0" Command="{Binding RemoveCommand}"
+                                  ToolTip.Tip="{Binding RemoveName}" AutomationProperties.Name="{Binding RemoveName}">
+                            <c:Icon Kind="close" Size="12" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="{l:T Yours.FavBullets}" FontWeight="SemiBold" />
+                  <TextBlock Classes="small muted" Text="{l:T Yours.NoFavourites}" IsVisible="{Binding NoBullets}" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding Bullets}" AutomationProperties.Name="{l:T Yours.FavBullets}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:FavouriteRow">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,2">
+                          <Path Classes="favstar" Width="10" Height="10" Data="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" VerticalAlignment="Center" Margin="2,0,9,0" />
+                          <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                          <Button Grid.Column="2" Classes="o icon" Width="28" Height="28" Padding="0" Margin="6,0,0,0" Command="{Binding RemoveCommand}"
+                                  ToolTip.Tip="{Binding RemoveName}" AutomationProperties.Name="{Binding RemoveName}">
+                            <c:Icon Kind="close" Size="12" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

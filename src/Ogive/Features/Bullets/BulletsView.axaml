@@ -1,0 +1,330 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Bullets"
+             x:Class="Ogive.Features.Bullets.BulletsView"
+             x:DataType="n:BulletsViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1040" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Bullets.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Bullets.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Bullets.Undo}" AutomationProperties.Name="{l:T Bullets.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Bullets.Redo}" AutomationProperties.Name="{l:T Bullets.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding ShowFileCommand}"
+                    ToolTip.Tip="{l:T Bullets.ShowFile}" AutomationProperties.Name="{l:T Bullets.ShowFile}">
+              <c:Icon Kind="folder" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Bullets.Close}" AutomationProperties.Name="{l:T Bullets.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="220,*">
+          <!-- the lots -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Bullets.Empty}" IsVisible="{Binding NoLots}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasLots}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Lots}" AutomationProperties.Name="{l:T Bullets.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:BulletLotRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:BulletsViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewLotCommand}" ToolTip.Tip="{l:T Bullets.NewLotTip}" AutomationProperties.Name="{l:T Bullets.NewLot}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Bullets.NewLot}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <ScrollViewer x:Name="Region" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+            <StackPanel Spacing="18" Margin="0,0,10,0">
+              <!-- the chosen lot -->
+              <StackPanel Spacing="16" IsVisible="{Binding HasSelected}">
+                <StackPanel x:Name="LotBoxes" Spacing="6" IsEnabled="{Binding CanEdit}">
+                  <Grid ColumnDefinitions="*,10,*,Auto">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Bullets.NameCaps}" />
+                      <TextBox Classes="field" Text="{Binding Name}" AutomationProperties.Name="{l:T Bullets.Name}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Bullets.NotesCaps}" />
+                      <TextBox Classes="field" Text="{Binding NotesText}" AutomationProperties.Name="{l:T Bullets.Notes}" />
+                    </StackPanel>
+                    <Button Grid.Column="3" Classes="o icon" Width="34" Height="34" Padding="0" Margin="10,0,0,0" VerticalAlignment="Bottom" Command="{Binding DeleteLotCommand}"
+                            ToolTip.Tip="{l:T Bullets.DeleteLotTip}" AutomationProperties.Name="{l:T Bullets.DeleteLot}">
+                      <c:Icon Kind="trash" Size="14" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="small muted" Text="{Binding BulletText}" IsVisible="{Binding BulletText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+
+                <!-- the measured bullets -->
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Bullets.PiecesCaps}" />
+                  <Grid ColumnDefinitions="*,8,*,8,*,8,*,8,Auto" RowDefinitions="Auto,Auto" IsEnabled="{Binding CanEdit}">
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"><Run Text="{l:T Bullets.Measure.Weight}" /><Run Text=" · " /><Run Text="{Binding WeightUnit}" /></TextBlock>
+                    <TextBox Grid.Row="1" x:Name="FirstNew" Classes="field" Classes.bad="{Binding NewWeightBad}" Text="{Binding NewWeight}" AutomationProperties.Name="{l:T Bullets.Measure.Weight}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddPieceCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBlock Grid.Column="2" Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"><Run Text="{l:T Bullets.Measure.Bto}" /><Run Text=" · " /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                    <TextBox Grid.Row="1" Grid.Column="2" Classes="field" Classes.bad="{Binding NewBtoBad}" Text="{Binding NewBto}" AutomationProperties.Name="{l:T Bullets.Measure.Bto}" ToolTip.Tip="{l:T Bullets.BtoTip}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddPieceCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBlock Grid.Column="4" Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"><Run Text="{l:T Bullets.Measure.Bearing}" /><Run Text=" · " /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                    <TextBox Grid.Row="1" Grid.Column="4" Classes="field" Classes.bad="{Binding NewBearingBad}" Text="{Binding NewBearing}" AutomationProperties.Name="{l:T Bullets.Measure.Bearing}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddPieceCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBlock Grid.Column="6" Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"><Run Text="{l:T Bullets.Measure.Length}" /><Run Text=" · " /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                    <TextBox Grid.Row="1" Grid.Column="6" Classes="field" Classes.bad="{Binding NewLengthBad}" Text="{Binding NewLength}" AutomationProperties.Name="{l:T Bullets.Measure.Length}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddPieceCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Row="1" Grid.Column="8" Classes="o" Height="34" Padding="12,0" VerticalAlignment="Bottom" Command="{Binding AddPieceCommand}"
+                            ToolTip.Tip="{l:T Bullets.AddTip}" AutomationProperties.Name="{l:T Bullets.Add}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Bullets.Add}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="small muted" Text="{l:T Bullets.NoPieces}" IsVisible="{Binding !HasPieces}" TextWrapping="Wrap" />
+                  <StackPanel IsVisible="{Binding HasPieces}">
+                    <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,4">
+                      <Grid ColumnDefinitions="56,*,*,*,*,36">
+                        <TextBlock Classes="micro" Text="{l:T Bullets.NoCaps}" />
+                        <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Bullets.Measure.Weight}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Bullets.Measure.Bto}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Bullets.Measure.Bearing}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Bullets.Measure.Bearing}" />
+                        <TextBlock Grid.Column="4" Classes="micro" Text="{l:T Bullets.Measure.Length}" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </Border>
+                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                      <ItemsControl Classes="rows" ItemsSource="{Binding Pieces}" AutomationProperties.Name="{l:T Bullets.PiecesName}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:BulletPieceRow">
+                            <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,3">
+                              <Grid ColumnDefinitions="56,*,*,*,*,36">
+                                <TextBlock Classes="muted" Text="{Binding NoText}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding Weight}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding Bto}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding Bearing}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="{Binding Length}" VerticalAlignment="Center" />
+                                <Button Grid.Column="5" Classes="o icon" Width="26" Height="26" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:BulletsViewModel)DataContext).CanEdit}"
+                                        Command="{Binding $parent[UserControl].((n:BulletsViewModel)DataContext).DeletePieceCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="{l:T Bullets.DeletePiece}" AutomationProperties.Name="{l:T Bullets.DeletePiece}">
+                                  <c:Icon Kind="trash" Size="12" />
+                                </Button>
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- the sort -->
+                <StackPanel x:Name="Sort" Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Bullets.SortCaps}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,14,6" AutomationProperties.Name="{l:T Bullets.MeasureName}">
+                      <ItemsControl ItemsSource="{Binding Measures}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:BulletMeasureChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:BulletsViewModel)DataContext).ChooseMeasureCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                      <TextBlock Classes="small muted" Text="{l:T Bullets.BinWidth}" VerticalAlignment="Center" />
+                      <TextBox x:Name="BinBox" Classes="field" Width="90" Classes.bad="{Binding BinBad}" Text="{Binding BinText}" PlaceholderText="{l:T Bullets.BinAuto}"
+                               AutomationProperties.Name="{l:T Bullets.BinWidth}" ToolTip.Tip="{l:T Bullets.BinTip}" />
+                      <TextBlock Classes="small muted" Text="{Binding MeasureUnit}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </WrapPanel>
+                  <TextBlock Classes="small" Text="{Binding StatsText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                  <c:HistogramChart Height="180" Model="{Binding Histogram}" IsVisible="{Binding HasHistogram}" AutomationProperties.Name="{Binding HistogramSpoken}" />
+                  <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding HasHistogram}" AutomationProperties.Name="{l:T Bullets.GroupsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:BulletGroupRow">
+                        <Grid ColumnDefinitions="200,*" Margin="2,2">
+                          <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Range}" />
+                          <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Members}" TextWrapping="Wrap" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- the seating tools and the open load -->
+              <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="micro" Text="{l:T Bullets.SeatingCaps}" />
+                  <Grid x:Name="ToolBoxes" ColumnDefinitions="*,10,*,10,Auto" RowDefinitions="Auto,Auto" IsEnabled="{Binding CanEdit}">
+                    <TextBlock Classes="micro" Text="{l:T Bullets.OffsetCaps}" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding OffsetBad}" Text="{Binding OffsetText}" AutomationProperties.Name="{l:T Bullets.Offset}" ToolTip.Tip="{l:T Bullets.OffsetTip}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                    <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Bullets.MagazineCaps}" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                    <Grid Grid.Row="1" Grid.Column="2" ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding MagazineBad}" Text="{Binding MagazineText}" AutomationProperties.Name="{l:T Bullets.Magazine}" ToolTip.Tip="{l:T Bullets.MagazineTip}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                    <TextBlock Grid.Column="4" Classes="micro" Text="{l:T Bullets.LandsAsCaps}" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                    <c:SegGroup Grid.Row="1" Grid.Column="4" Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Bullets.LandsAsName}" ToolTip.Tip="{l:T Bullets.LandsAsTip}">
+                      <ItemsControl ItemsSource="{Binding LandsKinds}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:LandsKindChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:BulletsViewModel)DataContext).ChooseLandsKindCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                  </Grid>
+                  <TextBlock Classes="small muted" Text="{Binding LoadNote}" TextWrapping="Wrap" IsVisible="{Binding LoadNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Spacing="3" IsVisible="{Binding CanPlan}" AutomationProperties.LiveSetting="Polite">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding OalText}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small" Text="{Binding CbtoText}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small" Text="{Binding ReadingText}" TextWrapping="Wrap" IsVisible="{Binding ReadingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Kind="alert" Size="13" Foreground="{DynamicResource Ogive.Danger}" IsVisible="{Binding MagazineTooLong}" VerticalAlignment="Center" />
+                      <TextBlock Classes="small" Text="{Binding MagazineFitText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Classes="small muted" Text="{Binding LandsText}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding JumpText}" TextWrapping="Wrap" IsVisible="{Binding JumpText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- the bullet, drawn to scale -->
+              <StackPanel x:Name="Drawing" Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Bullets.DrawingCaps}" />
+                <c:BulletDrawing Height="190" Outline="{Binding Outline}" IsVisible="{Binding HasDrawing}" AutomationProperties.Name="{Binding DrawingSpoken}" />
+                <TextBlock Classes="small muted" Text="{Binding DrawingNote}" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <!-- the jump planner -->
+              <StackPanel x:Name="Planner" Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Bullets.PlanCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Bullets.PlanIntro}" />
+                <Grid ColumnDefinitions="*,10,*,10,90,10,Auto" IsEnabled="{Binding CanPlan}">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Bullets.FromCaps}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding FromBad}" Text="{Binding FromText}" AutomationProperties.Name="{l:T Bullets.From}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding RunPlanCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Bullets.ToCaps}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding ToBad}" Text="{Binding ToText}" AutomationProperties.Name="{l:T Bullets.To}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding RunPlanCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Bullets.StepsCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding StepsBad}" Text="{Binding StepsText}" AutomationProperties.Name="{l:T Bullets.Steps}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding RunPlanCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                  </StackPanel>
+                  <Button Grid.Column="6" Classes="o primary" Height="34" Padding="14,0" VerticalAlignment="Bottom" Command="{Binding RunPlanCommand}"
+                          ToolTip.Tip="{l:T Bullets.RunTip}" AutomationProperties.Name="{l:T Bullets.Run}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="ladder" Size="14" /><TextBlock Text="{l:T Bullets.Run}" /></StackPanel>
+                  </Button>
+                </Grid>
+                <TextBlock Classes="small muted" Text="{Binding PlanNote}" TextWrapping="Wrap" IsVisible="{Binding PlanNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+                <StackPanel IsVisible="{Binding HasSteps}">
+                  <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,4">
+                    <Grid ColumnDefinitions="*,*,1.1*,*,1.5*,*,*,*,1.2*">
+                      <TextBlock Classes="micro" TextWrapping="Wrap"><Run Text="{l:T Bullets.Col.Oal}" /><LineBreak /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                      <TextBlock Grid.Column="1" Classes="micro" TextWrapping="Wrap"><Run Text="{l:T Bullets.Col.Cbto}" /><LineBreak /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                      <c:HyphenText Grid.Column="2" Classes="micro" TextWrapping="Wrap"><c:HyphenText.Text><MultiBinding StringFormat="{}{0}&#10;{1}"><l:T Key="Bullets.Col.Reading" /><Binding Path="LengthUnit" /></MultiBinding></c:HyphenText.Text></c:HyphenText>
+                      <TextBlock Grid.Column="3" Classes="micro" TextWrapping="Wrap"><Run Text="{l:T Bullets.Col.Jump}" /><LineBreak /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                      <TextBlock Grid.Column="4" Classes="micro" TextWrapping="Wrap" Text="{l:T Bullets.Col.Magazine}" />
+                      <TextBlock Grid.Column="5" Classes="micro" TextWrapping="Wrap"><Run Text="{l:T Bullets.Col.Pressure}" /><LineBreak /><Run Text="{Binding PressureUnit}" /></TextBlock>
+                      <c:HyphenText Grid.Column="6" Classes="micro" TextWrapping="Wrap"><c:HyphenText.Text><MultiBinding StringFormat="{}{0}&#10;{1}"><l:T Key="Bullets.Col.Velocity" /><Binding Path="VelocityUnit" /></MultiBinding></c:HyphenText.Text></c:HyphenText>
+                      <c:HyphenText Grid.Column="7" Classes="micro" TextWrapping="Wrap"><c:HyphenText.Text><MultiBinding StringFormat="{}{0}&#10;{1}"><l:T Key="Bullets.Col.Time" /><Binding Source="ms" /></MultiBinding></c:HyphenText.Text></c:HyphenText>
+                    </Grid>
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding Steps}" AutomationProperties.Name="{l:T Bullets.StepsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:SeatingStepRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,4" Classes.own="{Binding Own}" AutomationProperties.Name="{Binding Spoken}" Focusable="True">
+                          <Border.Styles>
+                            <Style Selector="Border.own"><Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" /></Style>
+                          </Border.Styles>
+                          <Grid ColumnDefinitions="*,*,1.1*,*,1.5*,*,*,*,1.2*">
+                            <TextBlock Text="{Binding Oal}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Cbto}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Reading}" />
+                            <TextBlock Grid.Column="3" Text="{Binding Jump}" Classes.warn="{Binding Into}">
+                              <TextBlock.Styles><Style Selector="TextBlock.warn"><Setter Property="Foreground" Value="{DynamicResource Ogive.Warn}" /></Style></TextBlock.Styles>
+                            </TextBlock>
+                            <TextBlock Grid.Column="4" Text="{Binding Magazine}" Classes.danger="{Binding TooLong}" TextWrapping="Wrap">
+                              <TextBlock.Styles><Style Selector="TextBlock.danger"><Setter Property="Foreground" Value="{DynamicResource Ogive.Danger}" /></Style></TextBlock.Styles>
+                            </TextBlock>
+                            <TextBlock Grid.Column="5" Text="{Binding Pressure}" />
+                            <TextBlock Grid.Column="6" Text="{Binding Velocity}" />
+                            <TextBlock Grid.Column="7" Text="{Binding Time}" />
+                            <Grid Grid.Column="8" ColumnDefinitions="*,Auto">
+                              <c:HyphenText Classes="small" Text="{Binding OwnText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                              <c:Icon Grid.Column="1" Kind="alert" Size="12" Margin="6,0,0,0" Foreground="{DynamicResource Ogive.Warn}" IsVisible="{Binding Shallow}" VerticalAlignment="Center"
+                                      ToolTip.Tip="{l:T Bullets.ShallowTip}" />
+                            </Grid>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small muted" Margin="2,6,0,0" Text="{l:T Bullets.ModelEstimate}" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

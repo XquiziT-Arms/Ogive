@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Editing"
+             x:Class="Ogive.Features.Editing.EditHistoryView"
+             x:DataType="e:EditHistoryViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="760" MaxWidth="760" MaxHeight="620" Margin="24,64,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Editing.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Editing.Intro}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Editing.Close}" AutomationProperties.Name="{l:T Editing.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- the "what if" copy: start one, or keep, compare or throw away the one shown -->
+        <Border Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+              <TextBlock FontWeight="SemiBold" Text="{l:T WhatIf.Heading}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T WhatIf.Intro}" IsVisible="{Binding !IsWhatIf}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding WhatIfText}" IsVisible="{Binding IsWhatIf}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
+              <Button x:Name="StartButton" Classes="o soft" Command="{Binding WhatIfCommand}" IsVisible="{Binding !IsWhatIf}" IsEnabled="{Binding CanStartWhatIf}"
+                      ToolTip.Tip="{l:T WhatIf.StartTip}" AutomationProperties.Name="{l:T WhatIf.Start}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="copy" Size="14" /><TextBlock Text="{l:T WhatIf.Start}" /></StackPanel>
+              </Button>
+              <Button Classes="o primary" Command="{Binding KeepCommand}" IsVisible="{Binding IsWhatIf}"
+                      ToolTip.Tip="{l:T WhatIf.KeepTip}" AutomationProperties.Name="{l:T WhatIf.Keep}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="check" Size="14" /><TextBlock Text="{l:T WhatIf.Keep}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Command="{Binding CompareCommand}" IsVisible="{Binding IsWhatIf}"
+                      ToolTip.Tip="{l:T WhatIf.CompareTip}" AutomationProperties.Name="{l:T WhatIf.Compare}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="swap" Size="14" /><TextBlock Text="{l:T WhatIf.Compare}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Command="{Binding ThrowAwayCommand}" IsVisible="{Binding IsWhatIf}"
+                      ToolTip.Tip="{l:T WhatIf.ThrowAwayTip}" AutomationProperties.Name="{l:T WhatIf.ThrowAway}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T WhatIf.ThrowAway}" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="2" Classes="muted" TextWrapping="Wrap" Text="{l:T Editing.Empty}" IsVisible="{Binding IsEmpty}" VerticalAlignment="Top" />
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasGroups}">
+          <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}" AutomationProperties.Name="{l:T Editing.ListName}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="e:EditGroup">
+                <StackPanel Spacing="4" Margin="0,0,0,16">
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <StackPanel Spacing="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="small muted" Text="{Binding CountText}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="o icon" Width="30" Height="30" Padding="0" Margin="6,0,0,0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                            ToolTip.Tip="{Binding UndoName}" AutomationProperties.Name="{Binding UndoName}">
+                      <c:Icon Kind="undo" Size="14" />
+                    </Button>
+                    <Button Grid.Column="3" Classes="o icon" Width="30" Height="30" Padding="0" Margin="6,0,0,0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                            ToolTip.Tip="{Binding RedoName}" AutomationProperties.Name="{Binding RedoName}">
+                      <c:Icon Kind="redo" Size="14" />
+                    </Button>
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="e:EditRow">
+                        <c:SegButton Classes="o seg" IsOn="{Binding Current}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="30" Padding="10,4" Margin="0,0,0,2"
+                                     Command="{Binding $parent[UserControl].((e:EditHistoryViewModel)DataContext).GoCommand}" CommandParameter="{Binding}"
+                                     AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="Auto,*,Auto">
+                            <c:Icon Kind="clock" Size="12" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding Done}" />
+                            <c:Icon Kind="redo" Size="12" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding Undone}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Text}" ToolTip.Tip="{Binding Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       Classes.muted="{Binding Undone}" />
+                            <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding WhenText}" IsVisible="{Binding HasWhen}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                          </Grid>
+                        </c:SegButton>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

@@ -1,0 +1,237 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:y="using:Ogive.Features.Group"
+             x:Class="Ogive.Features.Group.GroupView"
+             x:DataType="y:GroupViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" MaxWidth="1000" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static y:GroupView.Room}}" Margin="24,64,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="0">
+      <Grid RowDefinitions="Auto,*">
+
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="26,22,18,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Group.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Group.Intro}" />
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T Group.Close}" AutomationProperties.Name="{l:T Group.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- no sheet yet -->
+        <StackPanel Grid.Row="1" Spacing="12" Margin="26,10,26,30" IsVisible="{Binding NoSheet}" HorizontalAlignment="Left">
+          <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="560" Text="{l:T Group.NoSheets}" />
+          <Button Classes="o primary" HorizontalAlignment="Left" Command="{Binding NewSheetCommand}" AutomationProperties.Name="{l:T Group.NewSheetButton}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Kind="plus" Size="14" />
+              <TextBlock Text="{l:T Group.NewSheetButton}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- the sheet -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,360" IsVisible="{Binding HasSheet}" Margin="26,0,26,22">
+          <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="0,0,20,0">
+            <!-- sheets -->
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+              <ItemsControl ItemsSource="{Binding Sheets}" IsVisible="{Binding ManySheets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="y:GroupTab">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" Padding="10,0" MaxWidth="180"
+                            Command="{Binding $parent[UserControl].((y:GroupViewModel)DataContext).SelectSheetCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Spoken}">
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="o soft" Padding="10,0" Command="{Binding NewSheetCommand}" ToolTip.Tip="{l:T Group.NewSheetButton}" AutomationProperties.Name="{l:T Group.NewSheetButton}">
+                <TextBlock Text="{l:T Group.Sheet}" />
+              </Button>
+            </StackPanel>
+            <!-- groups and mode -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:GroupTab">
+                        <c:SegButton Classes="o seg" IsOn="{Binding On}" Padding="10,0"
+                                Command="{Binding $parent[UserControl].((y:GroupViewModel)DataContext).SelectGroupCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Spoken}">
+                          <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" MaxWidth="140" />
+                        </c:SegButton>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Classes="o soft" Padding="10,0" Command="{Binding AddGroupCommand}" Content="{l:T Group.AddGroup}" />
+                </StackPanel>
+              </ScrollViewer>
+              <c:SegGroup Grid.Column="1" Classes="segments" Margin="10,0,0,0" AutomationProperties.Name="{l:T Group.Mode}">
+                <StackPanel Orientation="Horizontal">
+                  <c:SegButton Classes="o seg" IsOn="{Binding ShotsMode}" Padding="10,0" Command="{Binding UseShotsCommand}" Content="{l:T Group.ModeShots}" ToolTip.Tip="{l:T Group.HintShots}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding PoaMode}" Padding="10,0" Command="{Binding UsePoaCommand}" Content="{l:T Group.ModePoa}" ToolTip.Tip="{l:T Group.HintPoa}" />
+                  <c:SegButton Classes="o seg" IsOn="{Binding ReferenceMode}" Padding="10,0" Command="{Binding UseReferenceCommand}" Content="{l:T Group.ModeScale}" ToolTip.Tip="{l:T Group.HintScale}" />
+                </StackPanel>
+              </c:SegGroup>
+            </Grid>
+            <!-- the target -->
+            <Border Grid.Row="2" Classes="card" Padding="6" MinHeight="150">
+              <Panel>
+                <c:ShotTargetView x:Name="Target" Picture="{Binding Picture}" Interactive="True" MinHeight="136" NoDrag="{Binding ReferenceMode}"
+                                  AutomationProperties.Name="{l:T Group.Target}" Cursor="Cross" />
+                <StackPanel Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding NeedsPicture}" MaxWidth="380">
+                  <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:T Group.NoPicture}" />
+                  <Button Classes="o" HorizontalAlignment="Center" Command="{Binding UsePlainTargetCommand}" Content="{l:T Group.UsePlain}" />
+                </StackPanel>
+              </Panel>
+            </Border>
+            <TextBlock Grid.Row="3" Classes="small faint" Margin="2,8,0,0" TextWrapping="Wrap" Text="{l:T Group.HowTo}" />
+          </Grid>
+
+          <!-- beside the target -->
+          <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="0,0,14,0">
+              <Grid ColumnDefinitions="*,90,Auto">
+                <TextBlock Classes="small muted" Text="{l:T Group.ShootDistance}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <TextBox x:Name="DistanceBox" Grid.Column="1" Classes="field num" Text="{Binding DistanceText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T Group.ShootDistance}" />
+                <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding DistanceUnit}" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="18" />
+              </Grid>
+              <Button Classes="o" HorizontalAlignment="Left" Command="{Binding LoadPhotoCommand}" ToolTip.Tip="{l:T Group.PhotoHint}" AutomationProperties.Name="{l:T Group.LoadPhoto}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Kind="target" Size="14" />
+                  <TextBlock Text="{l:T Group.LoadPhoto}" />
+                </StackPanel>
+              </Button>
+              <CheckBox IsChecked="{Binding ShowOnCard}" Content="{l:T Group.ShowOnCard}" />
+
+              <!-- the scale: two clicks and a distance -->
+              <Border Classes="card" Padding="14,12" IsVisible="{Binding ReferenceMode}">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Group.ScaleTitle}" />
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding RefStep}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Group.RefTyped}" />
+                  <Grid ColumnDefinitions="Auto,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                    <TextBlock Classes="small muted" Text="{l:T Group.RefFrom}" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Classes="field num" Text="{Binding RefX1Text}" PlaceholderText="{l:T Group.RefAcross}" AutomationProperties.Name="{l:T Group.RefFromAcross}" />
+                    <TextBox Grid.Column="2" Classes="field num" Text="{Binding RefY1Text}" PlaceholderText="{l:T Group.RefDown}" AutomationProperties.Name="{l:T Group.RefFromDown}" />
+                    <TextBlock Grid.Row="1" Classes="small muted" Text="{l:T Group.RefTo}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Classes="field num" Text="{Binding RefX2Text}" PlaceholderText="{l:T Group.RefAcross}" AutomationProperties.Name="{l:T Group.RefToAcross}" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Classes="field num" Text="{Binding RefY2Text}" PlaceholderText="{l:T Group.RefDown}" AutomationProperties.Name="{l:T Group.RefToDown}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding RefReady}">
+                    <TextBox x:Name="RefBox" Classes="field num" Text="{Binding RefDistanceText}" PlaceholderText="{l:T Group.RefDistanceHint}" AutomationProperties.Name="{l:T Group.RefDistanceHint}" />
+                    <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0" />
+                    <Button Grid.Column="2" Classes="o primary" Command="{Binding SetScaleCommand}" Content="{l:T Group.SetScale}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Warn}" Text="{l:T Group.NoReference}" IsVisible="{Binding NoScale}" TextWrapping="Wrap" />
+
+              <!-- figures -->
+              <Border Classes="card" Padding="14,12" IsVisible="{Binding HasFigures}">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="micro" Text="{l:T Group.Statistics}" />
+                  <ItemsControl ItemsSource="{Binding Figures}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="y:GroupFigure">
+                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,1">
+                          <c:HyphenText Classes="small muted" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Classes="micro faint" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Angle}" IsVisible="{Binding Angle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <TextBlock Grid.Column="2" Classes="small" FontWeight="SemiBold" MinWidth="62" TextAlignment="Right" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Value}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasScore}" Margin="0,2">
+                    <TextBlock Classes="small muted" Text="{l:T Group.Score}" />
+                    <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{Binding ScoreText}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <!-- rings -->
+              <StackPanel Spacing="6">
+                <CheckBox IsChecked="{Binding RingsOn}" Content="{l:T Group.Rings}" />
+                <Grid ColumnDefinitions="*,80,Auto,Auto" IsVisible="{Binding RingsOn}">
+                  <c:HyphenText Classes="small muted" Text="{l:T Group.RingSpacing}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <TextBox x:Name="RingBox" Grid.Column="1" Classes="field num" Text="{Binding RingText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T Group.RingSpacing}" />
+                  <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0" />
+                  <Button Grid.Column="3" Classes="o soft" Padding="8,0" Command="{Binding ScoreByRingsCommand}" Content="{l:T Group.ScoreRings}" ToolTip.Tip="{l:T Group.ScoreRingsHint}" />
+                </Grid>
+              </StackPanel>
+
+              <!-- notes -->
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="micro" Text="{l:T Group.Notes}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="o soft" Padding="8,0" Command="{Binding AddNoteCommand}" Content="{l:T Group.AddNote}" />
+                  <Button Grid.Column="2" Classes="o icon" Width="26" Height="26" Padding="0" Margin="4,0,0,0" Command="{Binding DeleteNoteCommand}" IsVisible="{Binding NoteSelected}"
+                          ToolTip.Tip="{l:T Group.DeleteNote}" AutomationProperties.Name="{l:T Group.DeleteNote}">
+                    <c:Icon Kind="close" Size="11" />
+                  </Button>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding NoteRows}" IsVisible="{Binding HasNotes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="y:GroupTab">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,1"
+                              Command="{Binding $parent[UserControl].((y:GroupViewModel)DataContext).SelectNoteCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Spoken}">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                      </c:SegButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBox Classes="field" Text="{Binding NoteText, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" IsVisible="{Binding NoteSelected}"
+                         AutomationProperties.Name="{l:T Group.NoteText}" />
+                <TextBlock Classes="small faint" Text="{l:T Group.NoteHint}" IsVisible="{Binding NoteSelected}" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <!-- typed shot -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Group.Type}" />
+                <Grid ColumnDefinitions="*,6,*,Auto,Auto">
+                  <TextBox Classes="field num" Text="{Binding RightText}" PlaceholderText="{l:T Group.Right}" AutomationProperties.Name="{l:T Group.Right}" />
+                  <TextBox Grid.Column="2" Classes="field num" Text="{Binding UpText}" PlaceholderText="{l:T Group.Up}" AutomationProperties.Name="{l:T Group.Up}" />
+                  <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0" />
+                  <Button x:Name="AddShotButton" Grid.Column="4" Classes="o" Command="{Binding AddTypedCommand}" Content="{l:T Group.AddShot}" IsDefault="False" />
+                </Grid>
+              </StackPanel>
+
+              <!-- shots -->
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="micro" Text="{l:T Group.Shots}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="o soft" Padding="8,0" Command="{Binding ClearPoaCommand}" Content="{l:T Group.ClearPoa}" />
+                </Grid>
+                <TextBlock Classes="small faint" Text="{l:T Group.NoShots}" IsVisible="{Binding !HasShots}" TextWrapping="Wrap" />
+                <ItemsControl x:Name="ShotList" ItemsSource="{Binding Shots}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="y:GroupShot">
+                      <Grid ColumnDefinitions="28,*,Auto,Auto" Margin="0,1">
+                        <TextBlock Classes="small faint" Text="{Binding Number}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="small" Text="{Binding Where}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <c:StateButton Grid.Column="2" Classes="o seg" Classes.on="{Binding Flyer}" IsOn="{Binding Flyer}" Padding="8,0"
+                                      Command="{Binding $parent[UserControl].((y:GroupViewModel)DataContext).ToggleFlyerCommand}" CommandParameter="{Binding}"
+                                      Content="{l:T Group.FlyerShort}" ToolTip.Tip="{l:T Group.Flyer}" AutomationProperties.Name="{Binding FlyerName}" />
+                        <Button Grid.Column="3" Classes="o icon" Width="26" Height="26" Padding="0" Margin="4,0,0,0"
+                                Command="{Binding $parent[UserControl].((y:GroupViewModel)DataContext).DeleteShotCommand}" CommandParameter="{Binding}"
+                                ToolTip.Tip="{l:T Group.Delete}" AutomationProperties.Name="{Binding DeleteName}">
+                          <c:Icon Kind="close" Size="11" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

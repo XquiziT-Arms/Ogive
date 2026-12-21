@@ -1,0 +1,357 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Rifles"
+             x:Class="Ogive.Features.Rifles.RiflesView"
+             x:DataType="n:RiflesViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" MaxWidth="980" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Rifles.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Rifles.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Rifles.Undo}" AutomationProperties.Name="{l:T Rifles.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Rifles.Redo}" AutomationProperties.Name="{l:T Rifles.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Rifles.Close}" AutomationProperties.Name="{l:T Rifles.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="230,*">
+          <!-- the rifles -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Rifles.Empty}" IsVisible="{Binding NoRifles}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasRifles}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Rifles}" AutomationProperties.Name="{l:T Rifles.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:RifleRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewRifleCommand}" ToolTip.Tip="{l:T Rifles.NewRifleTip}" AutomationProperties.Name="{l:T Rifles.NewRifle}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Rifles.NewRifle}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the chosen rifle -->
+          <ScrollViewer x:Name="Region" Grid.Column="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasSelected}" Margin="0,0,-10,0">
+            <StackPanel Spacing="16" Margin="0,0,10,0">
+              <StackPanel x:Name="RifleBoxes" Spacing="10" IsEnabled="{Binding CanEdit}">
+                <Grid ColumnDefinitions="*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Rifles.NameCaps}" />
+                    <TextBox Classes="field" Text="{Binding Name}" AutomationProperties.Name="{l:T Rifles.Name}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Rifles.NotesCaps}" />
+                    <TextBox Classes="field" Text="{Binding NotesText}" AutomationProperties.Name="{l:T Rifles.Notes}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+
+              <!-- the barrels -->
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Rifles.BarrelsCaps}" />
+                <WrapPanel Orientation="Horizontal">
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,10,6" IsVisible="{Binding HasBarrel}" AutomationProperties.Name="{l:T Rifles.BarrelsName}">
+                    <ItemsControl ItemsSource="{Binding Barrels}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:BarrelChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="80" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).ChooseBarrelCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                  <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding NewBarrelCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Rifles.NewBarrelTip}" AutomationProperties.Name="{l:T Rifles.NewBarrel}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Rifles.NewBarrel}" /></StackPanel>
+                  </Button>
+                </WrapPanel>
+                <TextBlock Classes="small muted" Text="{l:T Rifles.NoBarrels}" IsVisible="{Binding !HasBarrel}" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <StackPanel Spacing="16" IsVisible="{Binding HasBarrel}">
+                <StackPanel x:Name="BarrelBoxes" Spacing="10" IsEnabled="{Binding CanEdit}">
+                  <Grid ColumnDefinitions="*,10,*,10,*">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Rifles.BarrelNameCaps}" />
+                      <TextBox Classes="field" Text="{Binding BarrelName}" PlaceholderText="{l:T Rifles.BarrelNameHint}" AutomationProperties.Name="{l:T Rifles.BarrelName}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Rifles.FittedCaps}" />
+                      <TextBox Classes="field" Classes.bad="{Binding FittedBad}" Text="{Binding FittedText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Rifles.Fitted}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Rifles.BeforeCaps}" />
+                      <TextBox Classes="field" Classes.bad="{Binding BeforeBad}" Text="{Binding BeforeText}" PlaceholderText="0" AutomationProperties.Name="{l:T Rifles.Before}" ToolTip.Tip="{l:T Rifles.BeforeTip}" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,10,*,10,*">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Rifles.LengthCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding LengthBad}" Text="{Binding LengthText}" AutomationProperties.Name="{l:T Rifles.Length}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Rifles.TwistCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding TwistBad}" Text="{Binding TwistText}" AutomationProperties.Name="{l:T Rifles.Twist}" ToolTip.Tip="{l:T Rifles.TwistTip}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Rifles.ThroatCaps}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding ThroatBad}" Text="{Binding ThroatText}" AutomationProperties.Name="{l:T Rifles.Throat}" ToolTip.Tip="{l:T Rifles.ThroatTip}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding FineUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Rifles.BarrelNotesCaps}" />
+                    <TextBox Classes="field" Text="{Binding BarrelNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" VerticalContentAlignment="Top" AutomationProperties.Name="{l:T Rifles.BarrelNotes}" />
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="3" Margin="2,0,0,0">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding RoundsText}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{Binding CleanText}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{Binding LandsText}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- the log -->
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Rifles.LogCaps}" />
+                  <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}">
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Rifles.KindName}">
+                      <ItemsControl ItemsSource="{Binding Kinds}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:BarrelKindChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).ChooseKindCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                    <Grid ColumnDefinitions="130,8,Auto,*,8,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding NewDateBad}" Text="{Binding NewDate}" PlaceholderText="{Binding DateHint}"
+                               AutomationProperties.Name="{l:T Rifles.Date}" ToolTip.Tip="{Binding DateHint}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0" IsVisible="{Binding ShowsRounds}">
+                        <TextBox Classes="field" Width="96" Classes.bad="{Binding NewAmountBad}" Text="{Binding NewAmount}" PlaceholderText="{l:T Rifles.RoundsBox}"
+                                 AutomationProperties.Name="{l:T Rifles.RoundsBox}">
+                          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                        </TextBox>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0" IsVisible="{Binding ShowsLength}">
+                        <TextBox Classes="field" Width="96" Classes.bad="{Binding NewAmountBad}" Text="{Binding NewAmount}" PlaceholderText="{l:T Rifles.LandsBox}"
+                                 AutomationProperties.Name="{l:T Rifles.LandsBox}" ToolTip.Tip="{l:T Rifles.LandsTip}">
+                          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                        </TextBox>
+                        <TextBlock Classes="small muted" Text="{Binding FineUnit}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBox Grid.Column="3" Classes="field" Text="{Binding NewNote}" PlaceholderText="{l:T Rifles.NoteHint}" AutomationProperties.Name="{l:T Rifles.Note}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <Button Grid.Column="5" Classes="o" Height="34" Padding="12,0" Command="{Binding AddEventCommand}" AutomationProperties.Name="{l:T Rifles.AddEntry}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Rifles.AddEntry}" /></StackPanel>
+                      </Button>
+                    </Grid>
+                  </StackPanel>
+                  <TextBlock Classes="small muted" Text="{l:T Rifles.NoEntries}" IsVisible="{Binding !HasEvents}" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding Events}" IsVisible="{Binding HasEvents}" AutomationProperties.Name="{l:T Rifles.LogName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:BarrelEventRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                          <Grid ColumnDefinitions="110,150,*,Auto">
+                            <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Kind}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                              <TextBlock Classes="muted" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                              <TextBlock Classes="muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+                            </StackPanel>
+                            <Button Grid.Column="3" Classes="o icon" Width="28" Height="28" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).CanEdit}"
+                                    Command="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).DeleteEventCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T Rifles.DeleteEntry}" AutomationProperties.Name="{l:T Rifles.DeleteEntry}">
+                              <c:Icon Kind="trash" Size="13" />
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- the charts: measured muzzle velocity and the distance to the lands, on the round count -->
+                <!-- The two headings wrap in a row of their own, so the charts stay level (de, it at 960x540) -->
+                <Grid x:Name="Charts" ColumnDefinitions="*,16,*" RowDefinitions="Auto,6,Auto">
+                  <TextBlock Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Text="{l:T Rifles.VelocityCaps}" />
+                  <TextBlock Grid.Column="2" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Text="{l:T Rifles.LandsCaps}" />
+                  <StackPanel Grid.Row="2" Spacing="6">
+                    <TextBlock Classes="small muted" Text="{Binding VelocityCaption}" IsVisible="{Binding HasVelocity}" />
+                    <c:RoundsChart Height="200" Model="{Binding VelocityChart}" IsVisible="{Binding HasVelocity}" AutomationProperties.Name="{Binding VelocitySpoken}" />
+                    <TextBlock Classes="small muted" Text="{Binding VelocityNote}" TextWrapping="Wrap" IsVisible="{Binding VelocityNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                  <StackPanel Grid.Row="2" Grid.Column="2" Spacing="6">
+                    <TextBlock Classes="small muted" Text="{Binding LandsCaption}" IsVisible="{Binding HasLandsChart}" />
+                    <c:RoundsChart Height="200" Model="{Binding LandsChart}" IsVisible="{Binding HasLandsChart}" AutomationProperties.Name="{Binding LandsSpoken}" />
+                    <TextBlock Classes="small muted" Text="{l:T Rifles.LandsChartEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasLandsChart}" />
+                  </StackPanel>
+                </Grid>
+
+                <!-- the loads shot in it -->
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Rifles.LoadsCaps}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="small muted" Text="{Binding OpenLoadText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="o soft" Margin="10,0,0,0" Command="{Binding UseForOpenLoadCommand}" IsEnabled="{Binding CanUseForOpenLoad}" IsVisible="{Binding !OpenLoadUsesThis}"
+                            ToolTip.Tip="{l:T Rifles.UseTip}" AutomationProperties.Name="{l:T Rifles.Use}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="barrel" Size="14" /><TextBlock Text="{l:T Rifles.Use}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Loads}" IsVisible="{Binding HasLoads}" AutomationProperties.Name="{l:T Rifles.LoadsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:BarrelLoadRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                              <TextBlock Classes="small muted" Text="{Binding StateText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsEnabled="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).CanEdit}">
+                              <Button Classes="o soft" IsVisible="{Binding CanFind}" Content="{l:T Rifles.FindAgain}" ToolTip.Tip="{l:T Rifles.FindAgainTip}"
+                                      Command="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).FindAgainCommand}" CommandParameter="{Binding}" />
+                              <Button Classes="o soft" IsVisible="{Binding CanKeep}" Content="{l:T Rifles.KeepLink}" ToolTip.Tip="{l:T Rifles.KeepLinkTip}"
+                                      Command="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).KeepLinkCommand}" CommandParameter="{Binding}" />
+                              <Button Classes="o icon" Width="28" Height="28" Padding="0" ToolTip.Tip="{l:T Rifles.StopUsing}" AutomationProperties.Name="{l:T Rifles.StopUsing}"
+                                      Command="{Binding $parent[UserControl].((n:RiflesViewModel)DataContext).StopUsingCommand}" CommandParameter="{Binding}">
+                                <c:Icon Kind="close" Size="12" />
+                              </Button>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- the twist and stability check: the open load's bullet in this barrel's twist (a model estimate) -->
+              <Border x:Name="Stability" Classes="card" Padding="16,14">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Rifles.StabilityCaps}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Rifles.StabilityIntro}" />
+                  <StackPanel Spacing="8" IsVisible="{Binding HasStability}">
+                    <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding BulletText}" />
+                    <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding TwistUsedText}" />
+                    <!-- The four headings wrap in a row of their own, so the boxes stay level (it, ru at 960x540) -->
+                    <Grid ColumnDefinitions="*,10,*,10,*,10,*" RowDefinitions="Auto,5,Auto">
+                      <TextBlock Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Text="{l:T Rifles.MvCaps}" />
+                      <c:HyphenText Grid.Column="2" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Text="{l:T Rifles.AirTempCaps}" />
+                      <TextBlock Grid.Column="4" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Text="{l:T Rifles.PressureCaps}" />
+                      <c:HyphenText Grid.Column="6" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Text="{l:T Rifles.HumidityCaps}" />
+                      <StackPanel Grid.Row="2" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBox x:Name="VelocityBox" Classes="field" Text="{Binding VelocityText}" AutomationProperties.Name="{l:T Rifles.Mv}" AutomationProperties.HelpText="{Binding VelocityHint}" ToolTip.Tip="{l:T Rifles.MvTip}" />
+                          <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding VelocityUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </Grid>
+                        <TextBlock x:Name="ModelVelocity" Classes="small muted" TextWrapping="Wrap" Text="{Binding VelocityHint}"
+                                   IsVisible="{Binding VelocityHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                      <StackPanel Grid.Row="2" Grid.Column="2" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBox Classes="field" Text="{Binding AirTempText}" AutomationProperties.Name="{l:T Rifles.AirTemp}" />
+                          <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding TempUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </Grid>
+                      </StackPanel>
+                      <StackPanel Grid.Row="2" Grid.Column="4" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBox Classes="field" Text="{Binding PressureText}" AutomationProperties.Name="{l:T Rifles.Pressure}" ToolTip.Tip="{l:T Rifles.PressureTip}" />
+                          <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PressureUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </Grid>
+                      </StackPanel>
+                      <StackPanel Grid.Row="2" Grid.Column="6" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBox Classes="field" Text="{Binding HumidityText}" AutomationProperties.Name="{l:T Rifles.Humidity}" />
+                          <TextBlock Grid.Column="1" Classes="small muted" Text="%" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </Grid>
+                      </StackPanel>
+                    </Grid>
+                    <WrapPanel Orientation="Horizontal">
+                      <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding AirFromRangeDayCommand}" ToolTip.Tip="{l:T Rifles.AirFromDayTip}" AutomationProperties.Name="{l:T Rifles.AirFromDay}">
+                        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="target" Size="14" /><TextBlock Text="{l:T Rifles.AirFromDay}" /></StackPanel>
+                      </Button>
+                      <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding StandardAirCommand}" ToolTip.Tip="{l:T Rifles.StandardAirTip}" AutomationProperties.Name="{l:T Rifles.StandardAir}">
+                        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="undo" Size="14" /><TextBlock Text="{l:T Rifles.StandardAir}" /></StackPanel>
+                      </Button>
+                    </WrapPanel>
+                    <StackPanel Spacing="3" IsVisible="{Binding HasSg}" AutomationProperties.LiveSetting="Polite">
+                      <WrapPanel Orientation="Horizontal">
+                        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding SgText}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" IsVisible="{Binding SgLow}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding BandText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      </WrapPanel>
+                      <TextBlock Classes="small muted" Text="{Binding TwistForText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Classes="small muted" Text="{Binding StabilityNote}" TextWrapping="Wrap" IsVisible="{Binding StabilityNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </Border>
+
+              <!-- the file, and away -->
+              <WrapPanel Orientation="Horizontal">
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Rifles.ShowFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Rifles.ShowFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding DeleteBarrelCommand}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding HasBarrel}" ToolTip.Tip="{l:T Rifles.DeleteBarrelTip}" AutomationProperties.Name="{l:T Rifles.DeleteBarrel}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Rifles.DeleteBarrel}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteRifleCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Rifles.DeleteRifleTip}" AutomationProperties.Name="{l:T Rifles.DeleteRifle}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Rifles.DeleteRifle}" /></StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

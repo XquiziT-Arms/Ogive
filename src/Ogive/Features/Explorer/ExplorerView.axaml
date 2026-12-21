@@ -1,0 +1,233 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Explorer"
+             x:Class="Ogive.Features.Explorer.ExplorerView"
+             x:DataType="n:ExplorerViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Explorer.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Explorer.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Explorer.Undo}" AutomationProperties.Name="{l:T Explorer.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Explorer.Redo}" AutomationProperties.Name="{l:T Explorer.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Explorer.Close}" AutomationProperties.Name="{l:T Explorer.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read; the load is not saved -->
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+            <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasLoadNote}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadNote}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- the pressure ceiling every region uses, and where it comes from -->
+        <Grid Grid.Row="2" x:Name="CeilingBox" ColumnDefinitions="Auto,140,Auto,*" RowDefinitions="Auto,Auto" Margin="0,0,0,14">
+          <TextBlock Grid.ColumnSpan="4" Classes="micro" Text="{l:T Explorer.CeilingCaps}" Margin="0,0,0,6" />
+          <TextBox x:Name="CeilingText" Grid.Row="1" Grid.Column="1" Classes="field" Classes.bad="{Binding CeilingBad}" Text="{Binding CeilingText}" IsEnabled="{Binding CanEdit}"
+                   PlaceholderText="{Binding CeilingHint}" ToolTip.Tip="{l:T Explorer.CeilingTip}" ToolTip.Placement="TopEdgeAlignedLeft" ToolTip.VerticalOffset="-4" AutomationProperties.Name="{l:T Explorer.Ceiling}" />
+          <TextBlock Grid.Row="1" Grid.Column="2" Classes="small muted" Text="{Binding PressureUnit}" VerticalAlignment="Center" Margin="6,0,14,0" />
+          <TextBlock Grid.Row="1" Grid.Column="3" Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding CeilingSource}" />
+        </Grid>
+
+        <!-- the regions: Powders, Goal seek, Trade-off; the strip shows once there is more than one -->
+        <c:SegGroup Grid.Row="3" Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,14" IsVisible="{Binding HasTabs}"
+                    AutomationProperties.Name="{l:T Explorer.Tabs}">
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="n:ExplorerTab">
+                <c:SegButton Classes="o seg" IsOn="{Binding On}" IsVisible="{Binding Shown}" MinWidth="110" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                             Command="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).ChooseTabCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </c:SegGroup>
+
+        <Panel Grid.Row="4">
+          <!-- ── Powders ── -->
+          <ScrollViewer x:Name="PowdersRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsPowdersTab}" Margin="0,0,-10,0">
+            <StackPanel Margin="0,0,10,0" Spacing="12">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Explorer.PowdersIntro}" />
+              <Grid ColumnDefinitions="Auto,Auto,*" >
+                <Button x:Name="RunButton" Classes="o primary" Command="{Binding RunCommand}" IsEnabled="{Binding CanRun}" AutomationProperties.Name="{l:T Explorer.Run}">
+                  <TextBlock Text="{l:T Explorer.Run}" />
+                </Button>
+                <Button Grid.Column="1" Classes="o" Margin="8,0,0,0" Command="{Binding CancelCommand}" IsVisible="{Binding Running}" AutomationProperties.Name="{l:T Explorer.Cancel}">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="stop" Size="13" /><TextBlock Text="{l:T Explorer.Cancel}" /></StackPanel>
+                </Button>
+                <StackPanel Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center">
+                  <CheckBox IsChecked="{Binding WithSpread}" IsEnabled="{Binding !Running}" Content="{l:T Explorer.WithSpread}"
+                            ToolTip.Tip="{l:T Explorer.WithSpreadTip}" AutomationProperties.Name="{l:T Explorer.WithSpread}" />
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding SpreadNote}" Margin="28,0,0,0" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="6" IsVisible="{Binding Running}">
+                <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T Explorer.Running}" />
+                <TextBlock Classes="small muted" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding ToleranceText}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RunNote}" IsVisible="{Binding HasRunNote}" AutomationProperties.LiveSetting="Polite" />
+
+              <!-- the not-a-load line: always with a found charge -->
+              <Border Classes="card" Padding="14,10">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{l:T Explorer.NotALoad}" />
+                </Grid>
+              </Border>
+
+              <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Explorer.NoFinderYet}" IsVisible="{Binding !HasFinder}" />
+              <StackPanel Spacing="10" IsVisible="{Binding HasFinder}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Classes="chip" VerticalAlignment="Center"><TextBlock Classes="small" Text="{l:T Explorer.ModelEstimate}" /></Border>
+                  <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding FinderHeader}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+                </Grid>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding CountsText}" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasCountsNote}">
+                  <c:Icon Kind="info" Size="13" Classes="tone-muted" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding CountsNote}" />
+                </Grid>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding OwnText}" />
+
+                <!-- filters and export -->
+                <Grid ColumnDefinitions="200,10,*,10,Auto,10,Auto">
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding MakerChoices}" SelectedItem="{Binding MakerPick}"
+                            AutomationProperties.Name="{l:T Explorer.Maker}" ToolTip.Tip="{l:T Explorer.Maker}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="n:MakerChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBox Grid.Column="2" Classes="field" Text="{Binding SearchText}" PlaceholderText="{l:T Explorer.Search}"
+                           AutomationProperties.Name="{l:T Explorer.Search}" />
+                  <TextBlock Grid.Column="4" Classes="small muted" VerticalAlignment="Center" Text="{Binding ShownText}" AutomationProperties.LiveSetting="Polite" />
+                  <Button Grid.Column="6" Classes="o soft" Height="30" Padding="10,0" Command="{Binding ExportCsvCommand}" AutomationProperties.Name="{l:T Explorer.ExportCsv}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="export" Size="13" /><TextBlock Text="{l:T Explorer.ExportCsv}" /></StackPanel>
+                  </Button>
+                </Grid>
+
+                <!-- the table: a header to sort by, then a row per powder -->
+                <Grid x:Name="FinderHead" ColumnDefinitions="*,120,90,76,80,62,94,84,64,34" Margin="0,4,0,0">
+                  <Grid.Styles>
+                    <Style Selector="Button.head"><Setter Property="Padding" Value="4,3" /><Setter Property="Height" Value="NaN" /><Setter Property="MinHeight" Value="30" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="VerticalAlignment" Value="Stretch" /></Style>
+                  </Grid.Styles>
+                  <Button Grid.Column="0" Classes="o soft head" HorizontalContentAlignment="Left" DataContext="{Binding Headers[0]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}">
+                    <TextBlock Classes="small" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"><Run Text="{Binding Title}" /><Run Text=" " /><Run Text="{Binding Arrow}" /></TextBlock>
+                  </Button>
+                  <Button Grid.Column="1" Classes="o soft head" HorizontalContentAlignment="Left" DataContext="{Binding Headers[1]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}">
+                    <TextBlock Classes="small" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"><Run Text="{Binding Title}" /><Run Text=" " /><Run Text="{Binding Arrow}" /></TextBlock>
+                  </Button>
+                  <Button Grid.Column="2" Classes="o soft head" HorizontalContentAlignment="Right" DataContext="{Binding Headers[2]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Title}">
+                    <StackPanel><TextBlock Classes="small" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"><Run Text="{Binding Arrow}" /><Run Text="{Binding Title}" /></TextBlock>
+                      <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).ChargeUnit}" /></StackPanel>
+                  </Button>
+                  <Button Grid.Column="3" Classes="o soft head" HorizontalContentAlignment="Right" DataContext="{Binding Headers[3]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Title}">
+                    <StackPanel><TextBlock Classes="small" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"><Run Text="{Binding Arrow}" /><Run Text="{Binding Title}" /></TextBlock>
+                      <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).SpeedUnit}" /></StackPanel>
+                  </Button>
+                  <Button Grid.Column="4" Classes="o soft head" HorizontalContentAlignment="Right" DataContext="{Binding Headers[4]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Title}">
+                    <StackPanel><TextBlock Classes="small" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"><Run Text="{Binding Arrow}" /><Run Text="{Binding Title}" /></TextBlock>
+                      <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).PressureUnit}" /></StackPanel>
+                  </Button>
+                  <Button Grid.Column="5" Classes="o soft head" HorizontalContentAlignment="Right" DataContext="{Binding Headers[5]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Title}">
+                    <StackPanel><TextBlock Classes="small" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"><Run Text="{Binding Arrow}" /><Run Text="{Binding Title}" /></TextBlock>
+                      <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="%" /></StackPanel>
+                  </Button>
+                  <Button Grid.Column="6" Classes="o soft head" HorizontalContentAlignment="Right" DataContext="{Binding Headers[6]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{l:T Explorer.BurnoutTip}">
+                    <StackPanel><c:HyphenText Classes="small" FontWeight="SemiBold" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap"><c:HyphenText.Text><MultiBinding StringFormat="{}{0}{1}"><Binding Path="Arrow" /><Binding Path="Title" /></MultiBinding></c:HyphenText.Text></c:HyphenText>
+                      <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).LengthUnit}" /></StackPanel>
+                  </Button>
+                  <Button Grid.Column="7" Classes="o soft head" HorizontalContentAlignment="Right" DataContext="{Binding Headers[7]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{l:T Explorer.PerDegreeTip}">
+                    <StackPanel><TextBlock Classes="small" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"><Run Text="{Binding Arrow}" /><Run Text="{Binding Title}" /></TextBlock>
+                      <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).PerDegreeUnit}" /></StackPanel>
+                  </Button>
+                  <Button Grid.Column="8" Classes="o soft head" HorizontalContentAlignment="Right" DataContext="{Binding Headers[8]}" x:DataType="n:FinderHeader" Command="{Binding SortCommand}" AutomationProperties.Name="{Binding Name}" IsVisible="{Binding Shown}" ToolTip.Tip="{l:T Explorer.SpreadTip}">
+                    <StackPanel><TextBlock Classes="small" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"><Run Text="{Binding Arrow}" /><Run Text="{Binding Title}" /></TextBlock>
+                      <TextBlock Classes="small faint" HorizontalAlignment="Right" Text="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).SpeedUnit}" /></StackPanel>
+                  </Button>
+                </Grid>
+                <!-- A virtualizing list, so only the rows in view are made; one Tab stop, arrows move between
+                     rows, Enter opens the row (the + button is for the mouse) -->
+                <ListBox x:Name="Table" Classes="plain" ItemsSource="{Binding Lines}" AutomationProperties.Name="{l:T Explorer.Table}"
+                         KeyboardNavigation.TabNavigation="Once">
+                  <!-- no scroller of its own: the region's scroller is the one in view, so the list makes the rows it shows -->
+                  <ListBox.Template><ControlTemplate><ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" /></ControlTemplate></ListBox.Template>
+                  <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                  <ListBox.Styles>
+                    <Style Selector="ListBoxItem" x:DataType="n:FinderLine">
+                      <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}" />
+                      <Setter Property="AutomationProperties.HelpText" Value="{l:T Explorer.OpenRow}" />
+                    </Style>
+                  </ListBox.Styles>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="n:FinderLine">
+                      <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,5" Focusable="False">
+                        <Grid ColumnDefinitions="*,120,90,76,80,62,94,84,64,34" RowDefinitions="Auto,Auto">
+                          <TextBlock Margin="4,0" FontWeight="SemiBold" Text="{Binding Powder}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Powder}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Classes="small muted" Margin="4,0" Text="{Binding Maker}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Maker}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="2" Classes="small" Classes.faint="{Binding Quiet}" Margin="4,0" HorizontalAlignment="Right" Text="{Binding Charge}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="3" Classes="small" Classes.faint="{Binding Quiet}" Margin="4,0" HorizontalAlignment="Right" Text="{Binding Velocity}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="4" Classes="small" Classes.faint="{Binding Quiet}" Margin="4,0" HorizontalAlignment="Right" Text="{Binding Pressure}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="5" Classes="small" Classes.faint="{Binding Quiet}" Margin="4,0" HorizontalAlignment="Right" Text="{Binding Fill}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="6" Classes="small" Classes.faint="{Binding Quiet}" Margin="4,0" HorizontalAlignment="Right" Text="{Binding Burnout}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Burnout}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="7" Classes="small" Classes.faint="{Binding Quiet}" Margin="4,0" HorizontalAlignment="Right" Text="{Binding PerDegree}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PerDegree}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="8" Classes="small" Classes.faint="{Binding Quiet}" Margin="4,0" HorizontalAlignment="Right" Text="{Binding Spread}" IsVisible="{Binding ShowSpread}" VerticalAlignment="Center" />
+                          <Button Grid.Column="9" Classes="o icon" Width="28" Height="28" Padding="0" HorizontalAlignment="Right" IsEnabled="{Binding HasCharge}" Focusable="False" IsTabStop="False"
+                                  Command="{Binding $parent[UserControl].((n:ExplorerViewModel)DataContext).OpenRowCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="{l:T Explorer.OpenRow}" AutomationProperties.Name="{Binding OpenName}">
+                            <c:Icon Kind="plus" Size="13" />
+                          </Button>
+                          <TextBlock Grid.Row="1" Grid.ColumnSpan="9" Classes="small faint" Margin="4,1,4,0" TextWrapping="Wrap" Text="{Binding Note}" />
+                        </Grid>
+                      </Border>
+                      </Border>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Explorer.NotAdvice}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Goal seek (the charge for a target, the seating for a node) ── -->
+          <ScrollViewer x:Name="SeekRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsSeekTab}" Margin="0,0,-10,0">
+            <StackPanel x:Name="SeekPanel" Spacing="12" Margin="0,0,10,0"><n:SeekView /></StackPanel>
+          </ScrollViewer>
+
+          <!-- ── Trade-off (the chart across charges and powders, PDF/CSV) ── -->
+          <ScrollViewer x:Name="TradeoffRegion" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsTradeoffTab}" Margin="0,0,-10,0">
+            <StackPanel x:Name="TradeoffPanel" Spacing="12" Margin="0,0,10,0">
+              <n:TradeoffView DataContext="{Binding Tradeoff}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

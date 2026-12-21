@@ -1,0 +1,311 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Cast"
+             x:Class="Ogive.Features.Cast.CastView"
+             x:DataType="n:CastViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1040" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Cast.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Cast.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Cast.Undo}" AutomationProperties.Name="{l:T Cast.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Cast.Redo}" AutomationProperties.Name="{l:T Cast.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding ShowFileCommand}"
+                    ToolTip.Tip="{l:T Cast.ShowFile}" AutomationProperties.Name="{l:T Cast.ShowFile}">
+              <c:Icon Kind="folder" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Cast.Close}" AutomationProperties.Name="{l:T Cast.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="220,*">
+          <!-- the castings -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Cast.Empty}" IsVisible="{Binding NoCasts}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasCasts}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Casts}" AutomationProperties.Name="{l:T Cast.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:CastRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewCastCommand}" ToolTip.Tip="{l:T Cast.NewCastTip}" AutomationProperties.Name="{l:T Cast.NewCast}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Cast.NewCast}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <ScrollViewer x:Name="Region" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+            <StackPanel Spacing="18" Margin="0,0,10,0">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Cast.NotAdvice}" />
+
+              <!-- the chosen casting -->
+              <StackPanel Spacing="18" IsVisible="{Binding HasSelected}">
+                <StackPanel x:Name="CastBoxes" Spacing="10" IsEnabled="{Binding CanEdit}">
+                  <TextBlock Classes="micro" Text="{l:T Cast.AlloyCaps}" />
+                  <Grid ColumnDefinitions="2*,10,*,10,90,Auto">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="small muted" Text="{l:T Cast.Mix}" />
+                      <TextBox Classes="field" Text="{Binding Mix}" AutomationProperties.Name="{l:T Cast.Mix}" ToolTip.Tip="{l:T Cast.MixTip}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4">
+                      <TextBlock Classes="small muted" Text="{l:T Cast.Date}" />
+                      <TextBox Classes="field" Classes.bad="{Binding DateBad}" Text="{Binding DateText}" AutomationProperties.Name="{l:T Cast.Date}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="4">
+                      <TextBlock Classes="small muted" Text="{l:T Cast.Bhn}" />
+                      <TextBox Classes="field" Classes.bad="{Binding BhnBad}" Text="{Binding BhnText}" AutomationProperties.Name="{l:T Cast.Bhn}" ToolTip.Tip="{l:T Cast.BhnTip}" />
+                    </StackPanel>
+                    <Button Grid.Column="5" Classes="o icon" Width="34" Height="34" Padding="0" Margin="10,0,0,0" VerticalAlignment="Bottom" Command="{Binding DeleteCastCommand}"
+                            ToolTip.Tip="{l:T Cast.DeleteCastTip}" AutomationProperties.Name="{l:T Cast.DeleteCast}">
+                      <c:Icon Kind="trash" Size="14" />
+                    </Button>
+                  </Grid>
+                  <WrapPanel Orientation="Horizontal">
+                    <TextBlock Classes="small muted" Text="{l:T Cast.CoolingName}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,18,6" AutomationProperties.Name="{l:T Cast.CoolingName}">
+                      <ItemsControl ItemsSource="{Binding Coolings}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:CastChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).ChooseCoolingCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                    <CheckBox VerticalAlignment="Center" Margin="0,0,0,6" IsChecked="{Binding GasCheck, Mode=OneWay}" Command="{Binding ToggleGasCheckCommand}"
+                              Content="{l:T Cast.GasCheck}" AutomationProperties.Name="{l:T Cast.GasCheck}" />
+                  </WrapPanel>
+                  <WrapPanel Orientation="Horizontal">
+                    <TextBlock Classes="small muted" Text="{l:T Cast.CoatName}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,18,6" AutomationProperties.Name="{l:T Cast.CoatName}">
+                      <ItemsControl ItemsSource="{Binding Coats}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:CastChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).ChooseCoatCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                    <TextBox Classes="field" Width="220" Margin="0,0,0,6" Text="{Binding CoatName}" PlaceholderText="{l:T Cast.LubeOrCoat}"
+                             AutomationProperties.Name="{l:T Cast.LubeOrCoat}" />
+                  </WrapPanel>
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="small muted" Text="{l:T Cast.Notes}" />
+                    <TextBox Classes="field" Text="{Binding NotesText}" AutomationProperties.Name="{l:T Cast.Notes}" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- sizing against the slugs -->
+                <StackPanel x:Name="Sizing" Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Cast.SizingCaps}" />
+                  <WrapPanel Orientation="Horizontal" IsEnabled="{Binding CanEdit}">
+                    <StackPanel x:Name="SizeBox" Orientation="Horizontal" Spacing="6" Margin="0,0,18,6">
+                      <TextBlock Classes="small muted" Text="{l:T Cast.Sized}" VerticalAlignment="Center" />
+                      <TextBox Classes="field" Width="100" Classes.bad="{Binding SizedBad}" Text="{Binding SizedText}" AutomationProperties.Name="{l:T Cast.Sized}" />
+                      <TextBlock Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="small muted" Text="{l:T Cast.SlugName}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,6" AutomationProperties.Name="{l:T Cast.SlugName}">
+                      <ItemsControl ItemsSource="{Binding SlugChoices}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:CastSlugRow">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Spoken}" ToolTip.Tip="{Binding Detail}"
+                                         Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).ChooseSlugCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                  </WrapPanel>
+                  <TextBlock Classes="small" Text="{Binding SizingText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                  <TextBlock Classes="small muted" Text="{Binding SizingFact}" TextWrapping="Wrap" IsVisible="{Binding SizingFact, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Classes="small muted" Text="{l:T Cast.SizingRule}" TextWrapping="Wrap" />
+                  <!-- the slugs -->
+                  <ItemsControl ItemsSource="{Binding Slugs}" IsVisible="{Binding HasSlugs}" AutomationProperties.Name="{l:T Cast.SlugsName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:CastSlugRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,3">
+                          <Grid ColumnDefinitions="200,*,36">
+                            <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Classes="o icon" Width="28" Height="28" Padding="0" Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).DeleteSlugCommand}" CommandParameter="{Binding}"
+                                    IsEnabled="{Binding $parent[UserControl].((n:CastViewModel)DataContext).CanEdit}" ToolTip.Tip="{l:T Cast.DeleteSlug}" AutomationProperties.Name="{l:T Cast.DeleteSlug}">
+                              <c:Icon Kind="trash" Size="12" />
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Grid ColumnDefinitions="*,8,*,8,*,8,Auto" IsEnabled="{Binding CanEdit}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="small muted" Text="{l:T Cast.NewSlug}" />
+                      <TextBox Classes="field" Text="{Binding NewSlugName}" AutomationProperties.Name="{l:T Cast.NewSlug}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4">
+                      <TextBlock Classes="small muted"><Run Text="{l:T Cast.Throat}" /><Run Text=" · " /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                      <TextBox Classes="field" Classes.bad="{Binding NewThroatBad}" Text="{Binding NewThroat}" AutomationProperties.Name="{l:T Cast.Throat}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddSlugCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="4">
+                      <TextBlock Classes="small muted"><Run Text="{l:T Cast.Groove}" /><Run Text=" · " /><Run Text="{Binding LengthUnit}" /></TextBlock>
+                      <TextBox Classes="field" Classes.bad="{Binding NewGrooveBad}" Text="{Binding NewGroove}" AutomationProperties.Name="{l:T Cast.Groove}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddSlugCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                    </StackPanel>
+                    <Button Grid.Column="6" Classes="o" Height="34" Padding="12,0" VerticalAlignment="Bottom" Command="{Binding AddSlugCommand}"
+                            ToolTip.Tip="{l:T Cast.AddSlugTip}" AutomationProperties.Name="{l:T Cast.AddSlug}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Cast.AddSlug}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+
+                <!-- the weights, kept as a bullet lot -->
+                <StackPanel x:Name="WeightsPart" Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T Cast.WeightsCaps}" />
+                  <TextBlock Classes="small muted" Text="{Binding LotText}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding CanEdit}">
+                    <TextBlock Classes="small muted" Text="{l:T Cast.Weight}" VerticalAlignment="Center" />
+                    <TextBox Classes="field" Width="100" Classes.bad="{Binding NewWeightBad}" Text="{Binding NewWeight}" AutomationProperties.Name="{l:T Cast.Weight}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddWeightCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBlock Classes="small muted" Text="{Binding WeightUnit}" VerticalAlignment="Center" />
+                    <Button Classes="o" Height="34" Padding="12,0" Margin="6,0,0,0" Command="{Binding AddWeightCommand}"
+                            ToolTip.Tip="{l:T Cast.AddWeightTip}" AutomationProperties.Name="{l:T Cast.AddWeight}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Cast.AddWeight}" /></StackPanel>
+                    </Button>
+                  </StackPanel>
+                  <TextBlock Classes="small" Text="{Binding WeightStats}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                             IsVisible="{Binding HasWeights}" />
+                  <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasWeights}">
+                    <ItemsControl ItemsSource="{Binding Weights}" AutomationProperties.Name="{l:T Cast.WeightsName}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:CastWeightRow">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="6" Padding="8,2,2,2" Margin="0,0,6,6"
+                                  AutomationProperties.Name="{Binding Spoken}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <TextBlock Classes="small muted" Text="{Binding NoText}" VerticalAlignment="Center" />
+                              <TextBlock Classes="small" Text="{Binding Weight}" VerticalAlignment="Center" />
+                              <Button Classes="o icon" Width="24" Height="24" Padding="0" Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).DeleteWeightCommand}" CommandParameter="{Binding}"
+                                      IsEnabled="{Binding $parent[UserControl].((n:CastViewModel)DataContext).CanEdit}" ToolTip.Tip="{l:T Cast.DeleteWeight}" AutomationProperties.Name="{l:T Cast.DeleteWeight}">
+                                <c:Icon Kind="close" Size="10" />
+                              </Button>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+
+                <!-- hardness beside the open load's model peak: a rule of thumb, labelled so -->
+                <StackPanel x:Name="Hardness" Spacing="6">
+                  <TextBlock Classes="micro" Text="{l:T Cast.HardnessCaps}" />
+                  <TextBlock Classes="small muted" Text="{l:T Cast.RuleLabel}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small" Text="{Binding RuleText}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small" Text="{Binding ModelText}" TextWrapping="Wrap" IsVisible="{Binding HasLoad}" />
+                  <TextBlock Classes="small" Text="{Binding CompareText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                             IsVisible="{Binding CompareText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Classes="small muted" Text="{Binding BulletDataText}" TextWrapping="Wrap" IsVisible="{Binding HasLoad}" />
+                  <TextBlock Classes="small muted" Text="{Binding EngineText}" TextWrapping="Wrap" IsVisible="{Binding HasLoad}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- the leading notes of the open load -->
+              <StackPanel x:Name="Leading" Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Cast.LeadingCaps}" />
+                <TextBlock Classes="small muted" Text="{Binding LoadText}" TextWrapping="Wrap" />
+                <StackPanel Spacing="8" IsEnabled="{Binding CanNote}">
+                  <WrapPanel Orientation="Horizontal">
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,10,6" AutomationProperties.Name="{l:T Cast.LevelName}">
+                      <ItemsControl ItemsSource="{Binding Levels}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:CastChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).ChooseLevelCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                  </WrapPanel>
+                  <Grid ColumnDefinitions="*,8,Auto">
+                    <TextBox Classes="field" Text="{Binding NewNote}" PlaceholderText="{l:T Cast.NotePlaceholder}" AutomationProperties.Name="{l:T Cast.Note}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddNoteCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Column="2" Classes="o" Height="34" Padding="12,0" Command="{Binding AddNoteCommand}"
+                            ToolTip.Tip="{l:T Cast.AddNoteTip}" AutomationProperties.Name="{l:T Cast.AddNote}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Cast.AddNote}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+                <TextBlock Classes="small muted" Text="{l:T Cast.NoNotes}" TextWrapping="Wrap" IsVisible="{Binding !HasNotes}" />
+                <ItemsControl ItemsSource="{Binding Notes}" IsVisible="{Binding HasNotes}" AutomationProperties.Name="{l:T Cast.NotesName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:LeadingNoteRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,4" AutomationProperties.Name="{Binding Spoken}" Focusable="True">
+                        <Grid ColumnDefinitions="100,90,160,*,36">
+                          <TextBlock Classes="small muted" Text="{Binding Date}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Classes="small" Classes.warn="{Binding Heavy}" FontWeight="SemiBold" Text="{Binding Level}" VerticalAlignment="Center">
+                            <TextBlock.Styles><Style Selector="TextBlock.warn"><Setter Property="Foreground" Value="{DynamicResource Ogive.Warn}" /></Style></TextBlock.Styles>
+                          </TextBlock>
+                          <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding Mix}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Mix}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="3" Classes="small" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <Button Grid.Column="4" Classes="o icon" Width="28" Height="28" Padding="0" Command="{Binding $parent[UserControl].((n:CastViewModel)DataContext).DeleteNoteCommand}" CommandParameter="{Binding}"
+                                  IsEnabled="{Binding $parent[UserControl].((n:CastViewModel)DataContext).CanEdit}" ToolTip.Tip="{l:T Cast.DeleteNote}" AutomationProperties.Name="{l:T Cast.DeleteNote}">
+                            <c:Icon Kind="trash" Size="12" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

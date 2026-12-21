@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:o="using:Ogive.Features.SecondOpinion"
+             x:Class="Ogive.Features.Screens.OpinionTile"
+             x:DataType="o:SecondOpinionViewModel">
+  <!-- The second opinion on its own. The window service keeps a second-opinion model of its own for it and
+       runs it again when the load changes, so the sheet in the main window is left as it is -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20,16,20,16" Spacing="12">
+      <TextBlock Classes="small muted" Text="{l:T Second.Running}" IsVisible="{Binding Running}" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+      <StackPanel Spacing="10" IsVisible="{Binding HasResult}">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Classes="micro" Text="{l:T Second.ResultsCaps}" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0"><TextBlock Classes="small" Text="{l:T Second.ModelEstimate}" /></Border>
+        </Grid>
+        <Grid ColumnDefinitions="1.2*,4*">
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding Heads}" AutomationProperties.Name="{l:T Second.Models}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="o:OpinionHead">
+                <StackPanel Margin="0,0,8,0" Spacing="2" AutomationProperties.Name="{Binding Spoken}">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Name}" d:Ui.Tone="{Binding Tone}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small" Text="{Binding Line}" d:Ui.Tone="{Binding Tone}" TextWrapping="Wrap" />
+                  <Border Classes="chip" HorizontalAlignment="Left" IsVisible="{Binding InUse}" ToolTip.Tip="{l:T Second.InUseTip}">
+                    <TextBlock Classes="small" Text="{l:T Second.InUse}" />
+                  </Border>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Lines}" AutomationProperties.Name="{l:T Second.ResultsCaps}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="o:OpinionLine">
+              <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,6" AutomationProperties.Name="{Binding Spoken}">
+                <Grid ColumnDefinitions="1.2*,4*" RowDefinitions="Auto,Auto">
+                  <c:HyphenText Classes="small" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                  <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="o:OpinionCell">
+                        <TextBlock Classes="stat" FontSize="15" Text="{Binding Text}" Margin="0,0,8,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,4,0,0" IsVisible="{Binding HasVerdict}">
+                    <c:Icon Kind="alert" Size="12" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,6,0" IsVisible="{Binding Split}" />
+                    <c:Icon Kind="check" Size="12" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,6,0" IsVisible="{Binding !Split}" />
+                    <TextBlock Grid.Column="1" Classes="small" Classes.muted="{Binding !Split}" TextWrapping="Wrap" Text="{Binding Verdict}" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding HasCurves}">
+          <Border Classes="card" Padding="0">
+            <Grid RowDefinitions="Auto,240">
+              <TextBlock Classes="small muted" Text="{Binding PressureCaption}" Margin="12,8,12,0" />
+              <c:CurveChart Grid.Row="1" Model="{Binding PressureChart}" Margin="8,8,12,8" AutomationProperties.Name="{Binding PressureCaption}" />
+            </Grid>
+          </Border>
+          <Border Grid.Column="2" Classes="card" Padding="0">
+            <Grid RowDefinitions="Auto,240">
+              <TextBlock Classes="small muted" Text="{Binding VelocityCaption}" Margin="12,8,12,0" />
+              <c:CurveChart Grid.Row="1" Model="{Binding VelocityChart}" Margin="8,8,12,8" AutomationProperties.Name="{Binding VelocityCaption}" />
+            </Grid>
+          </Border>
+        </Grid>
+      </StackPanel>
+      <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Second.NotAdvice}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

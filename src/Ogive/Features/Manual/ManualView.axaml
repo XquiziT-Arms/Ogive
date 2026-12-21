@@ -1,0 +1,277 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Manual"
+             x:Class="Ogive.Features.Manual.ManualView"
+             x:DataType="n:ManualViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.group">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.group.on">
+      <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <DataTemplate x:Key="GroupTemplate" x:DataType="n:ManualGroupLine">
+      <Button Classes="group" Classes.on="{Binding On}" AutomationProperties.Name="{Binding Spoken}"
+              Command="{Binding $parent[UserControl].((n:ManualViewModel)DataContext).PickGroupCommand}" CommandParameter="{Binding}">
+        <StackPanel Spacing="2">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+            <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Count}" Margin="8,0,0,0" />
+          </Grid>
+          <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Velocity}" />
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Pressure}" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Manual.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Manual.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button x:Name="UndoButton" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Manual.Undo}" AutomationProperties.Name="{l:T Manual.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button x:Name="RedoButton" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Manual.Redo}" AutomationProperties.Name="{l:T Manual.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button x:Name="CloseButton" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding TryCloseCommand}"
+                    ToolTip.Tip="{l:T Manual.Close}" AutomationProperties.Name="{l:T Manual.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read; no load, or the load is not saved -->
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+            <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasLoadNote}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadNote}" />
+          </Grid>
+        </StackPanel>
+
+        <ScrollViewer x:Name="ManualRegion" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- typing one in: kept only on this computer -->
+            <Border x:Name="FormArea" Classes="card" Padding="16,14" IsEnabled="{Binding CanEdit}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Manual.FormCaps}" />
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="lock" Size="13" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{l:T Manual.Private}" />
+                </Grid>
+                <WrapPanel Orientation="Horizontal">
+                  <StackPanel Width="250" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.Source}" />
+                    <TextBox x:Name="SourceBox" Classes="field" Text="{Binding SourceText}" PlaceholderText="{l:T Manual.SourceHint}" MaxLength="200" AutomationProperties.Name="{l:T Manual.Source}" />
+                  </StackPanel>
+                  <StackPanel Width="250" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.Powder}" />
+                    <TextBox Classes="field" Text="{Binding PowderText}" PlaceholderText="{l:T Manual.PowderHint}" AutomationProperties.Name="{l:T Manual.Powder}" />
+                  </StackPanel>
+                  <StackPanel Width="150" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.Charge}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Text="{Binding ChargeText}" AutomationProperties.Name="{l:T Manual.Charge}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ChargeUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Width="150" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.Velocity}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Text="{Binding VelocityText}" AutomationProperties.Name="{l:T Manual.Velocity}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding VelocityUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Width="150" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.Pressure}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Text="{Binding PressureText}" PlaceholderText="{l:T Manual.Optional}" AutomationProperties.Name="{l:T Manual.Pressure}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PressureUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Width="250" Margin="0,0,14,10" Spacing="4" IsVisible="{Binding HasBarrelChoices}">
+                    <TextBlock Classes="micro" Text="{l:T Manual.BarrelFrom}" />
+                    <ComboBox x:Name="BarrelBox" HorizontalAlignment="Stretch" ItemsSource="{Binding BarrelChoices}" SelectedItem="{Binding BarrelChoice}"
+                              AutomationProperties.Name="{l:T Manual.BarrelFrom}" ToolTip.Tip="{l:T Manual.BarrelFromTip}" />
+                  </StackPanel>
+                  <StackPanel Width="172" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.Barrel}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Text="{Binding BarrelText}" PlaceholderText="{l:T Manual.LoadsOwn}" AutomationProperties.Name="{l:T Manual.Barrel}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding BarrelUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Width="172" Margin="0,0,14,10" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.Oal}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Text="{Binding OalText}" PlaceholderText="{l:T Manual.LoadsOwn}" AutomationProperties.Name="{l:T Manual.Oal}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding OalUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                </WrapPanel>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Manual.PressureNote}" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasFormNote}">
+                  <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FormNote}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="o primary" Command="{Binding SaveRowCommand}" AutomationProperties.Name="{Binding SaveText}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{Binding SaveText}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o" Command="{Binding CancelEditCommand}" IsVisible="{Binding IsEditing}" Content="{l:T Manual.CancelEdit}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- the check: each published load beside GMP's engine -->
+            <Border x:Name="TableArea" Classes="card" Padding="16,14">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <TextBlock Classes="micro" Text="{l:T Manual.CheckCaps}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0" IsVisible="{Binding HasLines}">
+                    <TextBlock Classes="small" Text="{l:T Manual.ModelEstimate}" />
+                  </Border>
+                  <c:SegGroup Grid.Column="2" Classes="segments" AutomationProperties.Name="{l:T Manual.Scope}">
+                    <StackPanel Orientation="Horizontal">
+                      <c:SegButton Classes="o seg" IsOn="{Binding IsThisLoad}" Padding="12,0" Command="{Binding UseThisLoadCommand}" Content="{l:T Manual.ThisLoad}" />
+                      <c:SegButton Classes="o seg" IsOn="{Binding AllLoads}" Padding="12,0" Command="{Binding UseAllLoadsCommand}" Content="{l:T Manual.AllLoads}" />
+                    </StackPanel>
+                  </c:SegGroup>
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Manual.CheckIntro}" />
+                <TextBlock Classes="small muted" Text="{l:T Manual.Running}" IsVisible="{Binding Running}" AutomationProperties.LiveSetting="Polite" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasResultNote}">
+                  <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding ResultNote}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Summary}" IsVisible="{Binding HasLines}" />
+                <StackPanel IsVisible="{Binding HasLines}">
+                  <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                    <Grid ColumnDefinitions="*,72">
+                      <Grid ColumnDefinitions="1.1*,1.2*,1.2*,1.1*,1*,1.2*,1.1*,1.1*,1.4*">
+                        <c:HyphenText Grid.Column="0" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[0]}" TextAlignment="Left" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="1" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[1]}" TextAlignment="Left" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="2" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[2]}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="3" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[3]}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="4" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[4]}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="5" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[5]}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="6" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[6]}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="7" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[7]}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        <c:HyphenText Grid.Column="8" Classes="small muted" FontWeight="SemiBold" Text="{Binding Headers[8]}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                      </Grid>
+                    </Grid>
+                  </Border>
+                  <ItemsControl x:Name="LineList" Classes="rows" ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:ManualLine">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                          <StackPanel Spacing="2">
+                            <Grid ColumnDefinitions="*,72">
+                              <Grid ColumnDefinitions="1.1*,1.2*,1.2*,1.1*,1*,1.2*,1.1*,1.1*,1.4*" VerticalAlignment="Center">
+                                <TextBlock Grid.Column="0" Classes="small" Text="{Binding Cells[0]}" TextAlignment="Left" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[0]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="1" Classes="small" Text="{Binding Cells[1]}" TextAlignment="Left" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[1]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="2" Classes="small" Text="{Binding Cells[2]}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[2]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="3" Classes="small" Text="{Binding Cells[3]}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[3]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="4" Classes="small" Text="{Binding Cells[4]}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[4]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="5" Classes="small" Text="{Binding Cells[5]}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[5]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="6" Classes="small" Text="{Binding Cells[6]}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[6]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="7" Classes="small" Text="{Binding Cells[7]}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[7]}" Margin="2,0,6,0" />
+                                <TextBlock Grid.Column="8" Classes="small" Text="{Binding Cells[8]}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Cells[8]}" Margin="2,0,6,0" />
+                              </Grid>
+                              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" IsVisible="{Binding Mine}">
+                                <Button Classes="o icon" Width="28" Height="28" Padding="0" ToolTip.Tip="{l:T Manual.Edit}" AutomationProperties.Name="{Binding EditName}"
+                                        Command="{Binding $parent[UserControl].((n:ManualViewModel)DataContext).EditRowCommand}" CommandParameter="{Binding}">
+                                  <c:Icon Kind="sliders" Size="13" />
+                                </Button>
+                                <Button Classes="o icon" Width="28" Height="28" Padding="0" ToolTip.Tip="{l:T Manual.Delete}" AutomationProperties.Name="{Binding DeleteName}"
+                                        Command="{Binding $parent[UserControl].((n:ManualViewModel)DataContext).DeleteRowCommand}" CommandParameter="{Binding}">
+                                  <c:Icon Kind="trash" Size="13" />
+                                </Button>
+                              </StackPanel>
+                            </Grid>
+                            <TextBlock Classes="small faint" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" Margin="2,0,0,0" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- model against published, and the bias and spread per powder and per cartridge -->
+            <Border x:Name="ChartArea" Classes="card" Padding="16,14" IsVisible="{Binding HasLines}">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="micro" Text="{l:T Manual.ChartCaps}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0">
+                    <TextBlock Classes="small" Text="{l:T Manual.ModelEstimate}" />
+                  </Border>
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Manual.ChartIntro}" />
+                <Grid ColumnDefinitions="*,14,*">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="small" FontWeight="SemiBold" Text="{l:T Manual.VelocityChart}" />
+                    <c:ManualChart Height="250" Model="{Binding VelocityChart}" AutomationProperties.Name="{Binding VelocityChartName}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Classes="small" FontWeight="SemiBold" Text="{l:T Manual.PressureChart}" />
+                    <c:ManualChart Height="250" Model="{Binding PressureChart}" AutomationProperties.Name="{Binding PressureChartName}" IsVisible="{Binding HasPressureChart}" />
+                    <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Manual.NoPressureChart}" IsVisible="{Binding !HasPressureChart}" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Manual.PickHint}" />
+                <Grid ColumnDefinitions="*,14,*">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.ByPowder}" />
+                    <ItemsControl ItemsSource="{Binding PowderGroupLines}" ItemTemplate="{StaticResource GroupTemplate}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Classes="micro" Text="{l:T Manual.ByCartridge}" />
+                    <ItemsControl ItemsSource="{Binding CartridgeGroupLines}" ItemTemplate="{StaticResource GroupTemplate}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- the model off on a powder: Powder Calibration fits it to the user's own measured loads -->
+            <Border Classes="card" Padding="16,14">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Manual.CalibCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Manual.CalibIntro}" />
+                <Button Classes="o" HorizontalAlignment="Left" Command="{Binding GoToCalibrationCommand}" Content="{l:T Manual.OpenCalibration}" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Manual.ModelNote}" />
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Manual.NotAdvice}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Spreads"
+             x:Class="Ogive.Features.Spreads.DistributionView"
+             x:DataType="n:DistributionViewModel">
+  <!-- The Spreads sheet's Distribution region -->
+  <StackPanel Spacing="14">
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Spreads.Dist.Intro}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Spreads.Dist.RunFirst}" IsVisible="{Binding !HasResult}" />
+
+    <Grid ColumnDefinitions="*,20,*" IsVisible="{Binding HasResult}">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="micro" Text="{l:T Spreads.Dist.VelocityCaps}" />
+        <c:HistogramChart x:Name="VelocityHistogram" Height="220" Model="{Binding VelocityChart}" AutomationProperties.Name="{Binding VelocityChartName}" />
+        <ItemsControl ItemsSource="{Binding VelocityLegend}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="n:HistLegend">
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,1">
+                <c:HistSwatch Kind="{Binding Kind}" Pressure="{Binding Pressure}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Label}" Margin="6,0,8,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Classes="small" Text="{Binding Value}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="6">
+        <TextBlock Classes="micro" Text="{l:T Spreads.Dist.PressureCaps}" />
+        <c:HistogramChart x:Name="PressureHistogram" Height="220" Model="{Binding PressureChart}" AutomationProperties.Name="{Binding PressureChartName}" />
+        <ItemsControl ItemsSource="{Binding PressureLegend}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="n:HistLegend">
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,1">
+                <c:HistSwatch Kind="{Binding Kind}" Pressure="{Binding Pressure}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Label}" Margin="6,0,8,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Classes="small" Text="{Binding Value}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Grid>
+
+    <!-- the ceiling and the share past it -->
+    <StackPanel Spacing="6">
+      <TextBlock Classes="micro" Text="{l:T Spreads.Dist.CeilingCaps}" />
+      <Grid ColumnDefinitions="140,Auto,*">
+        <TextBox x:Name="CeilingBox" Classes="field" Classes.bad="{Binding CeilingBad}" Text="{Binding CeilingText}" IsEnabled="{Binding CanEdit}"
+                 PlaceholderText="{Binding CeilingHint}" ToolTip.Tip="{l:T Spreads.Dist.CeilingTip}" ToolTip.Placement="TopEdgeAlignedLeft" ToolTip.VerticalOffset="-4" AutomationProperties.Name="{l:T Spreads.Dist.Ceiling}" />
+        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PressureUnit}" VerticalAlignment="Center" Margin="6,0,14,0" />
+        <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding CeilingSource}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </Grid>
+      <TextBlock Classes="stat" TextWrapping="Wrap" Text="{Binding PastText}" IsVisible="{Binding HasPast}" />
+      <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding PastNote}" IsVisible="{Binding HasPastNote}" />
+    </StackPanel>
+
+    <!-- paper, print and away -->
+    <WrapPanel Orientation="Horizontal" IsVisible="{Binding HasResult}">
+      <c:SegGroup Classes="segments" Margin="0,0,14,6" VerticalAlignment="Center" AutomationProperties.Name="{l:T Card.Paper}">
+        <StackPanel Orientation="Horizontal">
+          <c:SegButton Classes="o seg" IsOn="{Binding IsA4}" Padding="14,0" Command="{Binding UseA4Command}" Content="A4" />
+          <c:SegButton Classes="o seg" IsOn="{Binding IsLetter}" Padding="14,0" Command="{Binding UseLetterCommand}" Content="{l:T Card.Letter}" />
+        </StackPanel>
+      </c:SegGroup>
+      <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding SavePdfCommand}" AutomationProperties.Name="{l:T Spreads.Dist.SavePdf}">
+        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="save" Size="14" /><TextBlock Text="{l:T Spreads.Dist.SavePdf}" /></StackPanel>
+      </Button>
+      <Button Classes="o" Margin="0,0,8,6" Command="{Binding PrintCommand}" Content="{l:T Card.PrintButton}" ToolTip.Tip="{l:T Card.PrintHint}" />
+      <Button Classes="o" Margin="0,0,0,6" Command="{Binding ExportCsvCommand}" AutomationProperties.Name="{l:T Spreads.Dist.ExportCsv}">
+        <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="export" Size="14" /><TextBlock Text="{l:T Spreads.Dist.ExportCsv}" /></StackPanel>
+      </Button>
+    </WrapPanel>
+    <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Spreads.NotAdvice}" />
+  </StackPanel>
+</UserControl>

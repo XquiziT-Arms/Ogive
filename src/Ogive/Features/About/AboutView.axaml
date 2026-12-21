@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:s="using:Ogive.Features.Shell"
+             x:Class="Ogive.Features.About.AboutView"
+             x:DataType="s:ShellViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Margin="24" Width="560" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32,28,32,22" AutomationProperties.Name="{l:T Shell.AboutOgive}">
+      <!-- In a window shorter than the sheet, it scrolls -->
+      <!-- The language and Close stay under what scrolls, always in view -->
+      <Grid RowDefinitions="*,Auto">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="14">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:LogoMark x:Name="Mark" Size="56" VerticalAlignment="Center" Margin="-6,0,12,0" />
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="title" Text="Ogive" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="muted" Text="{Binding VersionText}" />
+              <TextBlock Classes="faint" Text="·" IsVisible="{Binding EngineText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Classes="muted" Text="{Binding EngineText}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+        <TextBlock TextWrapping="Wrap" LineHeight="20"
+                   Text="{l:T About.ACalmPlaceToExplore}" />
+        <Border Classes="rule" />
+        <StackPanel Spacing="10">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="micro" Text="{l:T About.TheNumbersCaps}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19"
+                       Text="{l:T About.EveryResultIsComputedBy}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Classes="micro" Text="{l:T About.TheDatabaseCaps}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{Binding DatabaseText}" />
+            <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding HasDatabase}">
+              <TextBlock Classes="small faint" Text="{Binding DatabaseName}" ToolTip.Tip="{Binding DatabasePath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="300" />
+              <Button Grid.Column="1" Classes="o chipbutton" Margin="10,0,0,0" Command="{Binding RevealDatabaseCommand}" VerticalAlignment="Center" AutomationProperties.Name="{l:T About.ShowInFolder}">
+                <TextBlock Classes="small" Text="{l:T About.ShowInFolder}" VerticalAlignment="Center" />
+              </Button>
+            </Grid>
+            <!-- The database ships with its powder pictures; their maker, and his caution -->
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T About.PowderPictures}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Classes="micro" Text="{l:T About.MadeByCaps}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T About.XquizitArmsOgiveIsNot}" />
+            <!-- A small credit for Ogive's designer -->
+            <TextBlock x:Name="DesignedBy" Classes="muted" FontSize="11" Margin="0,4,0,0" Text="{l:T About.DesignedByClaude}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Classes="micro" Text="{l:T About.InMemoryCaps}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T About.Gordon}" />
+          </StackPanel>
+          <!-- Ogive is GPL-3.0-only; the texts are in LICENSE.txt and the notices beside Ogive.exe (or Ogive.app, Ogive) -->
+          <StackPanel Spacing="2">
+            <TextBlock Classes="micro" Text="{l:T Release.LicenceCaps}" />
+            <TextBlock x:Name="LicenceLine" Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{Binding LicenceText}" />
+            <TextBlock x:Name="SourceLine" Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{Binding SourceText}" />
+          </StackPanel>
+        </StackPanel>
+        <Border Background="{DynamicResource Ogive.AccentSoft}" CornerRadius="10" Padding="14,12">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="shield" Size="16" Foreground="{DynamicResource Ogive.Accent}" VerticalAlignment="Top" Margin="0,2,10,0" />
+            <TextBlock Grid.Column="1" TextWrapping="Wrap" LineHeight="19"
+                       Text="{l:T About.ASimulationIsNotLoad}" />
+          </Grid>
+        </Border>
+        <WrapPanel x:Name="Links" Margin="0,0,0,-6">
+          <!-- The update check, now, and whether it runs at the start -->
+          <Button x:Name="CheckUpdates" Classes="o chipbutton" Margin="0,0,8,6" Command="{Binding CheckForUpdatesCommand}" ToolTip.Tip="{l:T Update.CheckDetail}" AutomationProperties.Name="{l:T Update.Check}">
+            <TextBlock Classes="small" Text="{l:T Update.Check}" VerticalAlignment="Center" />
+          </Button>
+          <Button x:Name="UpdateAutoChip" Classes="o chipbutton" Margin="0,0,8,6" Command="{Binding ToggleUpdateAutoCommand}" ToolTip.Tip="{l:T Update.AutoTip}" AutomationProperties.Name="{l:T Update.Auto}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="check" Size="11" VerticalAlignment="Center" IsVisible="{Binding UpdateAuto}" Foreground="{DynamicResource Ogive.Accent}" />
+              <TextBlock Classes="small" Text="{l:T Update.Auto}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <!-- (WN1) -->
+          <Button Classes="o chipbutton" Margin="0,0,8,6" Command="{Binding ShowHelpCommand}" AutomationProperties.Name="{l:T Learn.Tab.Help}">
+            <TextBlock Classes="small" Text="{l:T Learn.Tab.Help}" VerticalAlignment="Center" />
+          </Button>
+          <Button Classes="o chipbutton" Margin="0,0,8,6" Command="{Binding ShortcutsFromAboutCommand}" AutomationProperties.Name="{l:T Keys.Title}">
+            <TextBlock Classes="small" Text="{l:T Keys.Title}" VerticalAlignment="Center" />
+          </Button>
+          <Button Classes="o chipbutton" Margin="0,0,8,6" Command="{Binding StartTourCommand}" AutomationProperties.Name="{l:T Tour.ShowAgain}">
+            <TextBlock Classes="small" Text="{l:T Tour.ShowAgain}" VerticalAlignment="Center" />
+          </Button>
+          <Button Classes="o chipbutton" Margin="0,0,8,6" Command="{Binding ToggleReduceMotionCommand}" ToolTip.Tip="{l:T Shell.ReduceMotionDetail}" AutomationProperties.Name="{l:T Shell.ReduceMotion}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="check" Size="11" VerticalAlignment="Center" IsVisible="{Binding ReduceMotion}" Foreground="{DynamicResource Ogive.Accent}" />
+              <TextBlock Classes="small" Text="{l:T Shell.ReduceMotion}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="o chipbutton" Margin="0,0,8,6" Command="{Binding ToggleVerifyNoticeCommand}" AutomationProperties.Name="{l:T Verify.NoticeCmd}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="check" Size="11" VerticalAlignment="Center" IsVisible="{Binding VerifyNotice}" Foreground="{DynamicResource Ogive.Accent}" />
+              <TextBlock Classes="small" Text="{l:T Verify.NoticeCmd}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+      </ScrollViewer>
+        <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,Auto">
+          <Button Classes="o soft" HorizontalAlignment="Left" Command="{Binding ChooseLanguageCommand}" ToolTip.Tip="{l:T About.ChooseLanguage}"
+                  AutomationProperties.Name="{l:T About.ChooseLanguage}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding LanguageName}" VerticalAlignment="Center" />
+              <c:Icon Kind="chevron" Size="12" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Classes="o soft" Content="{l:T About.Close}" Command="{Binding CloseAboutCommand}" />
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

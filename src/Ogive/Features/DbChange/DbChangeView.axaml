@@ -1,0 +1,178 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:o="using:Ogive.Features.DbChange"
+             x:Class="Ogive.Features.DbChange.DbChangeView"
+             x:DataType="o:DbChangeViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.cell"><Setter Property="FontWeight" Value="Normal" /></Style>
+    <Style Selector="TextBlock.cell.changed"><Setter Property="FontWeight" Value="Bold" /></Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <!-- a line of a side-by-side table: what it is, as saved (old data), with the new data -->
+    <DataTemplate x:Key="LineTemplate" x:DataType="o:DbLine">
+      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,5" AutomationProperties.Name="{Binding Spoken}">
+        <Grid ColumnDefinitions="*,220,220">
+          <TextBlock Classes="small" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Classes="stat cell" FontSize="14" Text="{Binding Old}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Old}" Margin="0,0,8,0" />
+          <TextBlock Grid.Column="2" Classes="stat cell" FontSize="14" Text="{Binding New}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding New}"
+                     Classes.changed="{Binding Changed}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T DbChange.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T DbChange.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T DbChange.Undo}" AutomationProperties.Name="{l:T DbChange.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T DbChange.Close}" AutomationProperties.Name="{l:T DbChange.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <ScrollViewer x:Name="DbChangeRegion" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="12">
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasFileNote}">
+              <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" />
+            </Grid>
+
+            <!-- the database in use, and what it is compared with -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T DbChange.CompareCaps}" />
+              <TextBlock Classes="small muted" Text="{Binding DatabaseText}" TextWrapping="Wrap" />
+              <WrapPanel Orientation="Horizontal">
+                <ComboBox x:Name="SourceBox" Width="300" Margin="0,0,8,6" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" IsVisible="{Binding HasSources}"
+                          PlaceholderText="{l:T DbChange.ChooseCopy}" AutomationProperties.Name="{l:T DbChange.ChooseCopy}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="o:DbSourceRow">
+                      <TextBlock Text="{Binding Spoken}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tip}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Classes="o soft" Height="32" Padding="12,0" Margin="0,0,8,6" Command="{Binding PickOldFileCommand}" AutomationProperties.Name="{l:T DbChange.OlderFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="file" Size="13" /><TextBlock Text="{l:T DbChange.OlderFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Height="32" Padding="12,0" Margin="0,0,8,6" Command="{Binding PickOldFolderCommand}" AutomationProperties.Name="{l:T DbChange.OlderFolder}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="folder" Size="13" /><TextBlock Text="{l:T DbChange.OlderFolder}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Height="32" Padding="12,0" Margin="0,0,8,6" Command="{Binding PickUpdateCommand}" AutomationProperties.Name="{l:T DbChange.UpdateFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="down" Size="13" /><TextBlock Text="{l:T DbChange.UpdateFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o" Height="32" Padding="12,0" Margin="0,0,8,6" Command="{Binding CheckAgainCommand}" AutomationProperties.Name="{l:T DbChange.CheckAgain}">
+                  <TextBlock Text="{l:T DbChange.CheckAgain}" />
+                </Button>
+              </WrapPanel>
+              <TextBlock Classes="small" Text="{Binding ComparedText}" TextWrapping="Wrap" />
+              <TextBlock Classes="small muted" Text="{Binding CountsText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+
+            <TextBlock Classes="small muted" Text="{l:T DbChange.Running}" IsVisible="{Binding Running}" AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasNote}">
+              <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding Note}" AutomationProperties.LiveSetting="Polite" />
+            </Grid>
+
+            <!-- each load with changed entries -->
+            <StackPanel Spacing="10" IsVisible="{Binding HasRows}">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="micro" Text="{l:T DbChange.LoadsCaps}" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0"><TextBlock Classes="small" Text="{l:T DbChange.ModelEstimate}" /></Border>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:T DbChange.LoadsCaps}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="o:DbChangeRow">
+                    <Border Classes="card" Padding="16,12" Margin="0,0,0,10" AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Spacing="3">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Item.Path}" />
+                            <TextBlock Classes="small muted" Text="{Binding PartsText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+                            <Button Classes="o soft" Height="30" Padding="10,0"
+                                    Command="{Binding $parent[UserControl].((o:DbChangeViewModel)DataContext).ShowCommand}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{l:T DbChange.OpenLoad}">
+                              <TextBlock Classes="small" Text="{l:T DbChange.OpenLoad}" />
+                            </Button>
+                            <Button Classes="o soft" Height="30" Padding="10,0"
+                                    Command="{Binding $parent[UserControl].((o:DbChangeViewModel)DataContext).PinCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T DbChange.PinTip}" AutomationProperties.Name="{l:T DbChange.Pin}">
+                              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="pin" Size="12" /><TextBlock Classes="small" Text="{l:T DbChange.Pin}" /></StackPanel>
+                            </Button>
+                            <Button Classes="o primary" Height="30" Padding="10,0" IsEnabled="{Binding CanAccept}"
+                                    Command="{Binding $parent[UserControl].((o:DbChangeViewModel)DataContext).AcceptCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T DbChange.AcceptTip}" AutomationProperties.Name="{l:T DbChange.Accept}">
+                              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="check" Size="12" /><TextBlock Classes="small" Text="{l:T DbChange.Accept}" /></StackPanel>
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasNote}">
+                          <c:Icon Kind="info" Size="12" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,6,0" />
+                          <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding Note}" />
+                        </Grid>
+                        <!-- the heads -->
+                        <Grid ColumnDefinitions="*,220,220">
+                          <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" Text="{l:T DbChange.OldHead}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                          <TextBlock Grid.Column="2" Classes="small" FontWeight="SemiBold" Text="{l:T DbChange.NewHead}" TextWrapping="Wrap" />
+                        </Grid>
+                        <StackPanel IsVisible="{Binding HasInputs}">
+                          <TextBlock Classes="micro" Text="{l:T DbChange.InputsCaps}" Margin="0,2,0,2" />
+                          <ItemsControl ItemsSource="{Binding Inputs}" ItemTemplate="{StaticResource LineTemplate}" AutomationProperties.Name="{l:T DbChange.InputsCaps}" />
+                        </StackPanel>
+                        <StackPanel>
+                          <TextBlock Classes="micro" Text="{l:T DbChange.ResultsCaps}" Margin="0,2,0,2" />
+                          <ItemsControl ItemsSource="{Binding Results}" ItemTemplate="{StaticResource LineTemplate}" AutomationProperties.Name="{l:T DbChange.ResultsCaps}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- the choices made -->
+            <StackPanel x:Name="ChoicesSection" Spacing="6" IsVisible="{Binding HasChoices}">
+              <TextBlock Classes="micro" Text="{l:T DbChange.ChoicesCaps}" />
+              <Border Classes="card" Padding="0">
+                <ItemsControl ItemsSource="{Binding Choices}" AutomationProperties.Name="{l:T DbChange.ChoicesCaps}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="o:DbChoiceRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="14,6" AutomationProperties.Name="{Binding Spoken}">
+                        <Grid ColumnDefinitions="240,*">
+                          <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Choice.Load.Path}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                          <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Classes="small" Text="{Binding What}" TextWrapping="Wrap" />
+                            <TextBlock Classes="small muted" Text="{Binding Results}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </StackPanel>
+
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T DbChange.NotAdvice}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

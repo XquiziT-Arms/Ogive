@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:s="using:Ogive.Features.Shell"
+             xmlns:e="using:Ogive.Features.Entries"
+             x:Class="Ogive.Features.Shell.ShortcutsView"
+             x:DataType="s:ShellViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <!-- The card is as tall as the window allows (not a fixed 520 for the list), and the list
+         takes the keys first, so the arrows, Page Up and Down, Home and End scroll it at any size and in any language -->
+    <Border Classes="overlay" Width="780" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}"
+            MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,24,28,20">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+          <TextBlock Classes="heading" Text="{l:T Keys.Title}" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseShortcutsCommand}" ToolTip.Tip="{l:T About.Close}"
+                  AutomationProperties.Name="{l:T About.Close}">
+            <c:Icon Kind="close" Size="14" />
+          </Button>
+        </Grid>
+        <!-- A filter for the lines, then Copy and Print of the lines shown; the list
+             stays the first to take the keys (Ctrl+F, ⌘F on the Mac, puts them in the filter) -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
+          <TextBox x:Name="Filter" Classes="field" Text="{Binding ShortcutFilter}" PlaceholderText="{Binding ShortcutFilterHint}" MaxWidth="360" HorizontalAlignment="Stretch"
+                   AutomationProperties.Name="{l:T KeysR79.FilterName}" AutomationProperties.HelpText="{l:T KeysR79.FilterHelp}" />
+          <Button x:Name="CopyKeys" Grid.Column="1" Classes="o" Margin="10,0,0,0" Command="{Binding CopyShortcutsCommand}" ToolTip.Tip="{l:T KeysR79.CopyTip}"
+                  Content="{l:T KeysR79.Copy}" AutomationProperties.HelpText="{l:T KeysR79.CopyTip}" />
+          <Button x:Name="PrintKeys" Grid.Column="2" Classes="o" Margin="8,0,0,0" Command="{Binding PrintShortcutsCommand}" ToolTip.Tip="{l:T KeysR79.PrintTip}"
+                  Content="{l:T KeysR79.Print}" AutomationProperties.HelpText="{l:T KeysR79.PrintTip}" />
+          <TextBlock x:Name="FilterCount" Grid.Row="1" Grid.ColumnSpan="3" Classes="small muted" Text="{Binding ShortcutCount}" IsVisible="{Binding ShortcutFiltered}"
+                     TextWrapping="Wrap" Margin="2,6,0,0" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+        <ScrollViewer x:Name="First" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="True" IsTabStop="True"
+                      AutomationProperties.Name="{l:T Keys.ListName}" AutomationProperties.HelpText="{l:T Keys.ListKeys}">
+          <!-- Room inside the list so its focus ring doesn't cover the first letters -->
+          <ItemsControl ItemsSource="{Binding ShortcutColumns}" Margin="8,6,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><c:ColumnsPanel MinColumnWidth="330" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="s:ShortcutColumn">
+              <ItemsControl ItemsSource="{Binding Groups}" VerticalAlignment="Top">
+              <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="s:ShortcutGroup">
+                <StackPanel Margin="0,0,24,18" Spacing="2">
+                  <TextBlock Classes="group" Text="{Binding Title}" Margin="0,0,0,6" />
+                  <ItemsControl ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="s:ShortcutLine">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="28">
+                          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,3,12,3" />
+                          <ItemsControl Grid.Column="1" ItemsSource="{Binding Keys}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <Border Classes="key" MinWidth="24"><TextBlock Text="{Binding}" HorizontalAlignment="Center" /></Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+              </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <TextBlock Grid.Row="3" Classes="small muted" TextWrapping="Wrap" Text="{l:T Keys.NumbersHint}" Margin="0,2,0,0" />
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

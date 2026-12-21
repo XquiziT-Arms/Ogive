@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Ogive</AssemblyName>
+    <RootNamespace>Ogive</RootNamespace>
+    <Version>13.22.0</Version>
+    <Product>Ogive</Product>
+    <!-- The Windows version resource (Properties > Details of Ogive.exe) comes from these and from Version above, the one
+         version source: FileVersion and ProductVersion are Version, FileDescription is AssemblyTitle. No company or person
+         names, so the ones the repository sets for everything are emptied here and the SDK is told not to fill Company in
+         from the assembly's name. -->
+    <AssemblyTitle>Ogive, explore a rifle load</AssemblyTitle>
+    <Description>A calm place to explore a rifle load.</Description>
+    <Company></Company>
+    <Authors></Authors>
+    <Copyright></Copyright>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon Condition="Exists('Assets\Ogive.ico')">Assets\Ogive.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <!-- The ammo box labels' QR codes (plain text only, never a link), drawn as vector squares -->
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <!-- the self-test (Ogive.exe -selftest) draws the screens without a window -->
+    <PackageReference Include="Avalonia.Headless" Version="12.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- GMP's own code (never copied): the engine, load files, database, units and ladder. The projects in gmp/
+         compile GMP's source files in place, so nothing is written into GMP's checkout. -->
+    <ProjectReference Include="..\..\gmp\Grt.Core\Grt.Core.csproj" />
+    <ProjectReference Include="..\..\gmp\Grt.Engine\Grt.Engine.csproj" />
+    <!-- GMP's update-file and data-version readers (read only, never applied) -->
+    <ProjectReference Include="..\..\gmp\Grt.Delta\Grt.Delta.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="Lang\*.json" LogicalName="Ogive.Lang.%(Filename).json" />
+    <EmbeddedResource Include="..\..\docs\formats\*.md" LogicalName="Ogive.Formats.%(Filename)%(Extension)" Link="Formats\%(Filename)%(Extension)" />
+    <!-- GMP's powder-search results templates, read from GMP's checkout (never copied), for the export in GMP's format -->
+    <EmbeddedResource Include="$(GmpRoot)src/Grt.App/Assets/PowderSearch/*" LogicalName="Ogive.PowderSearch.%(Filename)%(Extension)" Link="PowderSearch\%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Ogive.Tests" />
+    <InternalsVisibleTo Include="Ogive.UiTests" />
+    <InternalsVisibleTo Include="Ogive.Shots" />
+  </ItemGroup>
+  <!-- The self-test's example loads and the engine results this Mac gave for them. They are GMP's
+       validation files, read from GMP's checkout at build time (never copied into this repo), so only a development
+       build carries them: OgiveSelfTestExamples (Directory.Build.props) is true by default, packaging/package.sh builds
+       with it false, and the source zip has neither the list nor the files. A build without them runs, and its
+       self-test reports the examples as missing (a Skip line, not a failure). -->
+  <Import Project="SelfTest\Examples.targets" Condition="'$(OgiveSelfTestExamples)' != 'false' And Exists('SelfTest\Examples.targets')" />
+  <!-- The version of the GMP checkout the engine was compiled from, for the About page. -->
+  <Target Name="NoteGmpVersion" BeforeTargets="GetAssemblyAttributes" Condition="Exists('$(GmpRoot)src/Grt.App/Grt.App.csproj')">
+    <XmlPeek XmlInputPath="$(GmpRoot)src/Grt.App/Grt.App.csproj" Query="/Project/PropertyGroup/Version/text()">
+      <Output TaskParameter="Result" ItemName="GmpVersionRead" />
+    </XmlPeek>
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>GmpVersion</_Parameter1>
+        <_Parameter2>@(GmpVersionRead)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+</Project>

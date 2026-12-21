@@ -1,0 +1,244 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.GroupStats"
+             x:Class="Ogive.Features.GroupStats.GroupStatsView"
+             x:DataType="n:GroupStatsViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T GroupStats.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T GroupStats.Intro}" />
+            <TextBlock Classes="small faint" Text="{Binding LoadTitle}" ToolTip.Tip="{Binding LoadTitle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T GroupStats.Undo}" AutomationProperties.Name="{l:T GroupStats.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T GroupStats.Redo}" AutomationProperties.Name="{l:T GroupStats.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T GroupStats.Close}" AutomationProperties.Name="{l:T GroupStats.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read; no load, no groups, or the load is not saved -->
+        <StackPanel Grid.Row="1" Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasFileNote}">
+            <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding HasLoadNote}">
+            <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" Text="{Binding LoadNote}" />
+          </Grid>
+          <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,10" IsVisible="{Binding HasGroups}" AutomationProperties.Name="{l:T GroupStats.Title}">
+            <StackPanel Orientation="Horizontal">
+              <c:SegButton Classes="o seg" IsOn="{Binding IsOne}" Padding="14,0" Command="{Binding ShowOneCommand}" Content="{l:T GroupStats.ModeOne}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding IsTogether}" Padding="14,0" Command="{Binding ShowTogetherCommand}" Content="{l:T GroupStats.ModeTogether}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding IsLadder}" Padding="14,0" Command="{Binding ShowLadderCommand}" Content="{l:T GroupStats.ModeLadder}" />
+            </StackPanel>
+          </c:SegGroup>
+        </StackPanel>
+
+        <ScrollViewer x:Name="GroupStatsRegion" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel x:Name="InputArea" Margin="0,0,10,0" Spacing="14">
+            <!-- which group, or which groups together -->
+            <StackPanel Spacing="6" IsVisible="{Binding IsOne}">
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasGroups}">
+                <TextBlock Classes="micro" Text="{l:T GroupStats.GroupCaps}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ComboBox Grid.Column="1" MaxWidth="560" HorizontalAlignment="Left" MinWidth="320" ItemsSource="{Binding Groups}" SelectedItem="{Binding Selected}"
+                          AutomationProperties.Name="{l:T GroupStats.GroupCaps}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="n:GroupItem"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding IsTogether}">
+              <TextBlock Classes="micro" Text="{l:T GroupStats.TogetherCaps}" IsVisible="{Binding HasGroups}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T GroupStats.TogetherIntro}" IsVisible="{Binding HasGroups}" />
+              <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:GroupItem">
+                    <CheckBox Width="300" Margin="0,0,12,2" IsChecked="{Binding On}" IsEnabled="{Binding $parent[UserControl].((n:GroupStatsViewModel)DataContext).CanEdit}"
+                              AutomationProperties.Name="{Binding Title}">
+                      <TextBlock Classes="small" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- the figures: one group or the groups together -->
+            <Border Classes="card" Padding="16,14" IsVisible="{Binding ShowsSpread}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T GroupStats.FiguresCaps}" />
+                <TextBlock Classes="small" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding SpreadTitle}" IsVisible="{Binding HasSpread}" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasFewNote}">
+                  <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FewNote}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding SpreadNote}" IsVisible="{Binding HasSpreadNote}" />
+                <StackPanel x:Name="FiguresTable" IsVisible="{Binding HasSpread}">
+                  <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                    <Grid ColumnDefinitions="2*,2*,2*">
+                      <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{l:T GroupStats.ColFigure}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" FontWeight="SemiBold" Text="{l:T GroupStats.ColValue}" TextAlignment="Right" Margin="0,0,12,0" />
+                      <TextBlock Grid.Column="2" Classes="small muted" FontWeight="SemiBold" Text="{l:T GroupStats.ColRange}" TextAlignment="Right" />
+                    </Grid>
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding StatLines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:StatLine">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                          <Grid ColumnDefinitions="2*,2*,2*">
+                            <TextBlock Classes="small" Text="{Binding Figure}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Value}" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <TextBlock Grid.Column="2" Classes="small" Text="{Binding Range}" TextAlignment="Right" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding CentreNote}" IsVisible="{Binding HasSpread}" />
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T GroupStats.ModelNote}" IsVisible="{Binding HasSpread}" />
+              </StackPanel>
+            </Border>
+
+            <!-- the group sizes to expect for N shots -->
+            <Border x:Name="SizesSection" Classes="card" Padding="16,14" IsVisible="{Binding ShowsSpread}">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="micro" Text="{l:T GroupStats.SizesCaps}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" Margin="10,0,0,0" IsVisible="{Binding HasSizes}">
+                    <TextBlock Classes="small" Text="{l:T GroupStats.ModelEstimate}" />
+                  </Border>
+                </Grid>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T GroupStats.SizesIntro}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="small" Text="{l:T GroupStats.ShotsBox}" VerticalAlignment="Center" />
+                  <TextBox x:Name="ShotsBox" Classes="field" Classes.bad="{Binding ShotsBad}" Width="90" Text="{Binding ShotsText}" PlaceholderText="10"
+                           IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T GroupStats.ShotsBox}" />
+                  <TextBlock Classes="small faint" Text="{l:T GroupStats.ShotsHint}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding SizeSetup}" IsVisible="{Binding HasSizes}" />
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T GroupStats.NoSizes}" IsVisible="{Binding !HasSizes}" />
+                <StackPanel IsVisible="{Binding HasSizes}">
+                  <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                    <ItemsControl ItemsSource="{Binding SizeHeaders}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding SizeLines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:SizeLine">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                          <ItemsControl ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" Margin="2,0,6,0" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- the ladder target: each step's point of impact per charge -->
+            <StackPanel x:Name="LadderSection" Spacing="10" IsVisible="{Binding IsLadder}">
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSheets}">
+                <TextBlock Classes="micro" Text="{l:T GroupStats.SheetCaps}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="560" HorizontalAlignment="Left" ItemsSource="{Binding Sheets}" SelectedItem="{Binding LadderSheet}"
+                          AutomationProperties.Name="{l:T GroupStats.SheetCaps}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="n:SheetChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <TextBlock Classes="micro" Text="{l:T GroupStats.ChargesCaps}" IsVisible="{Binding HasSheets}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T GroupStats.ChargesIntro}" IsVisible="{Binding HasSheets}" />
+              <ItemsControl ItemsSource="{Binding Charges}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:ChargeBox">
+                    <StackPanel Width="150" Margin="0,0,14,10" Spacing="4">
+                      <TextBlock Classes="micro" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Classes="field" Classes.bad="{Binding Bad}" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}"
+                                 IsEnabled="{Binding $parent[UserControl].((n:GroupStatsViewModel)DataContext).CanEdit}" AutomationProperties.Name="{Binding Label}" />
+                        <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Unit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border Classes="card" Padding="16,14" IsVisible="{Binding HasLadder}">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T GroupStats.LadderCaps}" />
+                  <c:LadderTargetChart Height="330" Model="{Binding LadderChart}" />
+                  <StackPanel x:Name="LadderTable">
+                    <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                      <ItemsControl ItemsSource="{Binding LadderHeaders}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding LadderLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:LadderLine">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                            <ItemsControl ItemsSource="{Binding Cells}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding LadderSpread}" />
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LadderNote}" IsVisible="{Binding HasLadderNote}" />
+            </StackPanel>
+
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T GroupStats.NotAdvice}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

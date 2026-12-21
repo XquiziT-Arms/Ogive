@@ -1,0 +1,726 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Ogive.Controls">
+  <!-- Ogive's styles. Colours come from Design/Palette.cs (published as Ogive.* resources); sizes mirror Tokens. -->
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Bg}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- Windows draws its caption buttons over our top bar; the bar already shows the name, so its title text is hidden -->
+  <Style Selector="WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+
+  <!-- type -->
+  <Style Selector="TextBlock">
+    <Setter Property="FontFeatures" Value="+tnum, +cv11, +ss03" />
+  </Style>
+  <Style Selector="TextBlock.micro">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.9" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" />
+  </Style>
+  <!-- the name of a group of rows (inspector, palette, library): sentence case, no letter spacing -->
+  <Style Selector="TextBlock.group">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+  <!-- a number that is not there yet: light and quiet, never a heavy bar -->
+  <Style Selector="TextBlock.blank">
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextGhost}" />
+  </Style>
+  <Style Selector="TextBlock.display.blank"><Setter Property="FontSize" Value="24" /></Style>
+  <Style Selector="TextBlock.hero.blank"><Setter Property="FontSize" Value="24" /></Style>
+  <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="12" /></Style>
+  <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" /></Style>
+  <Style Selector="TextBlock.faint"><Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" /></Style>
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.3" />
+  </Style>
+  <Style Selector="TextBlock.hero">
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-1" />
+  </Style>
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontSize" Value="44" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-1.6" />
+  </Style>
+  <Style Selector="TextBlock.stat">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.4" />
+  </Style>
+
+  <!-- tones: status is always an icon and words as well as a colour -->
+  <Style Selector=":is(Control).tone-ok"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.Ok}" /></Style>
+  <Style Selector=":is(Control).tone-warn"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.Warn}" /></Style>
+  <Style Selector=":is(Control).tone-danger"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.Danger}" /></Style>
+  <!-- GMP's orange "User entered" mark (Verify) -->
+  <Style Selector=":is(Control).tone-entered"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.Entered}" /></Style>
+  <Style Selector=":is(Control).tone-faint"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.TextFaint}" /></Style>
+  <Style Selector=":is(Control).tone-muted"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.TextMuted}" /></Style>
+  <Style Selector=":is(Control).tone-accent"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.AccentInk}" /></Style>
+  <Style Selector=":is(Control).tone-pin0"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.PinA}" /></Style>
+  <Style Selector=":is(Control).tone-pin1"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.PinB}" /></Style>
+  <Style Selector=":is(Control).tone-pin2"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.PinC}" /></Style>
+  <Style Selector="Border.chip">
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="9,4,11,4" />
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+  </Style>
+  <Style Selector="Border.chip.tone-ok"><Setter Property="Background" Value="{DynamicResource Ogive.OkSoft}" /></Style>
+  <Style Selector="Border.chip.tone-warn"><Setter Property="Background" Value="{DynamicResource Ogive.WarnSoft}" /></Style>
+  <Style Selector="Border.chip.tone-danger"><Setter Property="Background" Value="{DynamicResource Ogive.DangerSoft}" /></Style>
+  <Style Selector="Border.chip.tone-entered"><Setter Property="Background" Value="{DynamicResource Ogive.EnteredSoft}" /></Style>
+
+  <!-- surfaces -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Ogive.CardShadow}" />
+  </Style>
+  <!-- A sheet, a card over the window (the command box, the tour, the model card, the question box, the
+       canvas's explain panel) has the pop-up frame, 2 px, light on dark and dark on light, as Fluent's pop-ups do
+       (Palette.Install), so it stands out from the window below -->
+  <Style Selector="Border.overlay">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.PopupFrame}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Ogive.OverlayShadow}" />
+  </Style>
+  <!-- A sheet's scroll bar takes its own room (Fluent's hides over the content, under the last column and the close
+       button at 250 % display scale) -->
+  <Style Selector="Border.overlay ScrollViewer">
+    <Setter Property="AllowAutoHide" Value="False" />
+  </Style>
+  <Style Selector="Border.scrim">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Scrim}" />
+  </Style>
+  <Style Selector="Border.key">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="6,1,6,2" />
+  </Style>
+  <Style Selector="Border.key > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+  <Style Selector="Border.rule">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Ogive.Border}" />
+  </Style>
+
+  <!-- buttons: one quiet template, a few looks -->
+  <Style Selector="Button.o">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}" x:Name="Body">
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.o:pointerover"><Setter Property="Background" Value="{DynamicResource Ogive.Hover}" /></Style>
+  <Style Selector="Button.o:pressed"><Setter Property="Background" Value="{DynamicResource Ogive.Border}" /></Style>
+  <!-- keyboard focus: a 2 px accent ring, 2 px clear of the control -->
+  <Style Selector="Button.o:focus-visible"><Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" /></Style>
+  <Style Selector="Button.o:focus-visible /template/ Border#Body"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.FocusRing}" /></Style>
+  <!-- motion: only in a window that has it switched on (see MainWindow: the OS setting and the user's own) -->
+  <Style Selector=":is(Window).motion Button.o /template/ Border#Body">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.o.icon">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+  <Style Selector="Button.o.icon:pointerover"><Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" /></Style>
+
+  <!-- the tab strip -->
+  <Style Selector="Border.tabstrip">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Bg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="38" />
+  </Style>
+  <Style Selector="Border.tab">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="MinWidth" Value="96" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="11,0,3,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+  <Style Selector=":is(Window).motion Border.tab">
+    <Setter Property="Transitions">
+      <Transitions><BrushTransition Property="Background" Duration="0:0:0.12" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.tab:pointerover"><Setter Property="Background" Value="{DynamicResource Ogive.Hover}" /></Style>
+  <Style Selector="Border.tab.on">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Ogive.Text}" />
+  </Style>
+  <Style Selector="Border.tab.on"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.SegMark}" /></Style>
+  <Style Selector="Border.tab:focus-visible"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.FocusRing}" /></Style>
+  <Style Selector="Border.tab.on:focus-visible"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.SegMarkRing}" /></Style>
+  <Style Selector="Border.tab.dragging"><Setter Property="Opacity" Value="0.7" /></Style>
+  <!-- 24 × 24 (0.11, A7): a target of its own size, shown on the active tab and on hover -->
+  <Style Selector="Button.o.icon.tabclose">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Border.tab:pointerover Button.o.icon.tabclose, Border.tab.on Button.o.icon.tabclose"><Setter Property="Opacity" Value="1" /></Style>
+  <Style Selector="Border.drop">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Scrim}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Margin" Value="14" />
+  </Style>
+
+  <!-- a chip that can be pressed (the compare numbers open "what changed") -->
+  <Style Selector="Button.o.chipbutton">
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="9,0,8,0" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+  </Style>
+  <Style Selector="Button.o.chipbutton:pointerover"><Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" /></Style>
+  <Style Selector="Button.o.primary">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.AccentText}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="Button.o.primary:pointerover"><Setter Property="Background" Value="{DynamicResource Ogive.AccentHover}" /></Style>
+  <Style Selector="Button.o.primary:pressed">
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentPressed}" />
+    <Setter Property="RenderTransform" Value="scale(0.98)" />
+  </Style>
+  <!-- The button that goes on and deletes or drops something (Delete, Remove, Discard) -->
+  <Style Selector="Button.o.primary.danger">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Danger}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Bg}" />
+  </Style>
+  <Style Selector="Button.o.primary.danger:pointerover"><Setter Property="Background" Value="{DynamicResource Ogive.Danger}" /><Setter Property="Opacity" Value="0.9" /></Style>
+  <Style Selector="Button.o.primary.danger:pressed"><Setter Property="Background" Value="{DynamicResource Ogive.Danger}" /></Style>
+  <Style Selector=":is(Window).motion Button.o.primary">
+    <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" /></Transitions></Setter>
+  </Style>
+
+  <Style Selector="Button.o.soft">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="Button.o.soft:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Hover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" />
+  </Style>
+  <!-- segmented switch -->
+  <Style Selector="Border.segments">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="2" />
+  </Style>
+  <Style Selector="Button.o.seg">
+    <!-- At least 26, never less than its words need (a fixed 26 cut the letters of a wrapped choice) -->
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+  <Style Selector="Button.o.seg:pointerover">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" />
+  </Style>
+  <Style Selector="Button.o.seg.on">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <!-- the chosen one also carries a bar, so it is never told by colour alone (0.11, A3) -->
+  <Style Selector="Button.o.seg.on /template/ Border#Body"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.SegMark}" /></Style>
+  <Style Selector="Button.o.seg.on:focus-visible /template/ Border#Body"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.SegMarkRing}" /></Style>
+
+  <!-- a row of the barrel-time node list -->
+  <Style Selector="Border.noderow">
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="10,0" />
+    <!-- grows when its hint wraps (A5: a narrow window) -->
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="Border.noderow.on">
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+  </Style>
+
+  <!-- the search pill in the top bar -->
+  <Style Selector="Button.o.search">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="10,0,6,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.o.search:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+
+  <!-- the model in the top bar; brass when it is not the usual one -->
+  <Style Selector="Button.o.model">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="10,0,8,0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+  <Style Selector="Button.o.model:pointerover"><Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" /></Style>
+  <!-- a list filter, and one that leaves something out -->
+  <Style Selector="Button.o.filter"><Setter Property="Background" Value="{DynamicResource Ogive.Raised}" /><Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" /></Style>
+  <Style Selector="Button.o.filter:pointerover"><Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" /></Style>
+  <Style Selector="Button.o.filter.on"><Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" /><Setter Property="BorderBrush" Value="{DynamicResource Ogive.Accent}" /></Style>
+  <Style Selector="Button.o.model.on">
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.AccentChip}" />
+  </Style>
+
+  <!-- "All inputs": opens the rest of the inspector -->
+  <Style Selector="Button.o.more">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="10,0,8,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.o.more:pointerover, Button.o.more.open"><Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" /></Style>
+  <Style Selector="Button.o.more c|Icon.turn">
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+  </Style>
+  <Style Selector=":is(Window).motion Button.o.more c|Icon.turn">
+    <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" /></Transitions></Setter>
+  </Style>
+  <Style Selector="Button.o.more.open c|Icon.turn"><Setter Property="RenderTransform" Value="rotate(90deg)" /></Style>
+
+  <!-- an input row closed behind its warning -->
+  <Style Selector="Button.o.lockrow">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="10,0,8,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" />
+  </Style>
+  <Style Selector="Button.o.lockrow:pointerover"><Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" /></Style>
+
+  <!-- a text row of the inspector -->
+  <Style Selector="TextBox.rowtext">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Ogive.AccentLine}" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+  </Style>
+  <Style Selector="TextBox.rowtext /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="TextBox.rowtext:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="TextBox.rowtext:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- the name line of an inspector group -->
+  <Style Selector="Button.o.pick">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="Padding" Value="10,0,8,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.o.pick:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Hover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" />
+  </Style>
+  <!-- not chosen yet, and not the next thing to choose -->
+  <Style Selector="Button.o.pick.later"><Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" /></Style>
+  <Style Selector="Button.o.pick.unset">
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.AccentInk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" />
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+  </Style>
+
+  <!-- A Library section's header (one button: chevron, name, count, what is inside) -->
+  <Style Selector="Button.o.secthead">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.o.secthead:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" />
+  </Style>
+  <Style Selector="c|Icon.sectionchevron"><Setter Property="RenderTransform" Value="rotate(0deg)" /></Style>
+  <Style Selector=":is(Window).motion c|Icon.sectionchevron">
+    <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" /></Transitions></Setter>
+  </Style>
+  <Style Selector="c|Icon.sectionchevron.open"><Setter Property="RenderTransform" Value="rotate(90deg)" /></Style>
+
+  <!-- cards you can click (library) -->
+  <Style Selector="Button.o.tile">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource Ogive.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector=":is(Window).motion Button.o.tile">
+    <Setter Property="Transitions">
+      <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.o.tile:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" />
+    <Setter Property="RenderTransform" Value="translateY(-2px)" />
+  </Style>
+  <Style Selector="Button.o.row">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+  <Style Selector="Button.o.row.on, Button.o.row.on:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+  </Style>
+
+  <!-- scrub fields: numbers you drag -->
+  <Style Selector="c|ScrubField">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="10,0,8,0" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector=":is(Window).motion c|ScrubField">
+    <Setter Property="Transitions">
+      <Transitions><BrushTransition Property="Background" Duration="0:0:0.12" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="c|ScrubField:pointerover"><Setter Property="Background" Value="{DynamicResource Ogive.Raised}" /></Style>
+  <Style Selector="c|ScrubField:focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+  <!-- from the keyboard: the same ring as every other control (0.11, A4) -->
+  <Style Selector="c|ScrubField:focus-visible"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.FocusRing}" /></Style>
+  <Style Selector="c|ScrubField.scrubbing">
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" />
+  </Style>
+  <Style Selector="c|ScrubField.editing">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Accent}" />
+  </Style>
+  <Style Selector="TextBlock.scrub-label">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.scrub-value">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="c|ScrubField.scrubbing TextBlock.scrub-value"><Setter Property="Foreground" Value="{DynamicResource Ogive.AccentChip}" /></Style>
+  <Style Selector="TextBlock.scrub-unit">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" />
+  </Style>
+  <Style Selector="Panel.scrub-unitplace">
+    <Setter Property="MinWidth" Value="46" />
+    <Setter Property="MaxWidth" Value="72" />
+    <Setter Property="Margin" Value="6,1,0,0" />
+  </Style>
+  <!-- "default" in the unit's place is a note, not a unit: a small pill -->
+  <Style Selector="Border.scrub-unitbox.note">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="5,0,5,1" />
+  </Style>
+  <Style Selector="Border.scrub-unitbox.note TextBlock.scrub-unit">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" />
+  </Style>
+
+  <!-- text boxes without a box: the scrub editor and the palette's search line -->
+  <Style Selector="TextBox.scrub-edit, TextBox.bare">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Ogive.AccentLine}" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Style.Resources>
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+      <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+    </Style.Resources>
+  </Style>
+  <Style Selector="TextBox.scrub-edit">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="MinWidth" Value="70" />
+  </Style>
+  <Style Selector="TextBox.bare">
+    <Setter Property="FontSize" Value="17" />
+  </Style>
+  <Style Selector="TextBox.bare /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" />
+  </Style>
+
+  <!-- a boxed text field (the entry sheet) -->
+  <Style Selector="TextBox.field">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="11,8" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Text}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Ogive.AccentLine}" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+  </Style>
+  <Style Selector="TextBox.field /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextFaint}" />
+  </Style>
+  <Style Selector="TextBox.field:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" />
+  </Style>
+  <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBox.field.num"><Setter Property="TextAlignment" Value="Right" /><Setter Property="MinHeight" Value="34" /><Setter Property="Padding" Value="10,6" /></Style>
+  <Style Selector="TextBox.field.bad /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Ogive.Danger}" /></Style>
+  <Style Selector="TextBox.field.bad:focus /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Ogive.Danger}" /></Style>
+  <!-- 2.0 access (A1): a ComboBox reached by keyboard shows the app's own focus ring (accent ink, over 3:1 in both
+       themes) in place of Fluent's pale blue fill, which was 1.76:1 against the light sheet. The box and its error frame
+       clip to their bounds, which would cut the ring off, so they stop clipping while the ring shows -->
+  <Style Selector="ComboBox:focus-visible"><Setter Property="ClipToBounds" Value="False" /></Style>
+  <Style Selector="ComboBox:focus-visible /template/ DataValidationErrors"><Setter Property="ClipToBounds" Value="False" /></Style>
+  <Style Selector="ComboBox:focus-visible /template/ Border#HighlightBackground"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="ComboBox:focus-visible /template/ Border#Background"><Setter Property="BoxShadow" Value="{DynamicResource Ogive.FocusRing}" /></Style>
+  <!-- "Yours": the load's entry is in the user's own database -->
+  <Style Selector="Border.badge">
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="6,1,6,2" />
+  </Style>
+  <Style Selector="Border.badge > TextBlock">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.AccentChip}" />
+  </Style>
+
+  <!-- A long list of rows (range days, stock, brass lots and their logs, load history) makes only the rows
+       in view -->
+  <Style Selector="ItemsControl.rows">
+    <Setter Property="ItemsPanel"><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter>
+  </Style>
+
+  <!-- lists (palette, ladder steps): the row draws its own selection -->
+  <Style Selector="ListBox.plain">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.plain ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.plain ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.plain ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.plain ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.plain ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.plain ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.line">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Border.line"><Setter Property="Background" Value="{DynamicResource Ogive.Raised}" /></Style>
+  <Style Selector="Border.line.sel">
+    <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Border.line.sel"><Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" /></Style>
+
+  <!-- overlays fade and rise -->
+  <Style Selector="Border.scrim, Border.overlay, Border.toast">
+  </Style>
+  <Style Selector=":is(Window).motion Border.scrim, :is(Window).motion Border.overlay, :is(Window).motion Border.toast">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.toast">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Text}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="translateY(8px)" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Ogive.OverlayShadow}" />
+  </Style>
+  <Style Selector="Border.toast.open">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="True" /><!-- The pointer on it holds it open -->
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <!-- A closed toast is out of the automation tree, not only faded out -->
+  <Style Selector="Border.toast:not(.open) > TextBlock">
+    <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+  </Style>
+  <Style Selector="Border.toast > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.Bg}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+
+  <Style Selector="ScrollViewer">
+    <Setter Property="AllowAutoHide" Value="True" />
+  </Style>
+
+  <!-- last, so no later look undoes it. disabled: still readable as a button, plainly not live (never a faded brass) -->
+  <Style Selector="Button.o:disabled"><Setter Property="Foreground" Value="{DynamicResource Ogive.TextGhost}" /></Style>
+  <!-- GMP's ★ assistants: the star is orange (Ogive.Star) wherever it marks one, on the canvas and in the search box;
+       a step lighter (dark) or darker (light) under the pointer, ghost when its button is disabled. Other icons, the
+       bore area's ruler among them, keep the colour around them. -->
+  <Style Selector="c|Icon.listicon"><Setter Property="Foreground" Value="{DynamicResource Ogive.TextMuted}" /></Style>
+  <Style Selector="c|Icon[Kind=star]"><Setter Property="Foreground" Value="{DynamicResource Ogive.Star}" /></Style>
+  <Style Selector="Button.o:pointerover c|Icon[Kind=star]"><Setter Property="Foreground" Value="{DynamicResource Ogive.StarHover}" /></Style>
+  <Style Selector="Button.o:disabled c|Icon[Kind=star]"><Setter Property="Foreground" Value="{DynamicResource Ogive.TextGhost}" /></Style>
+  <Style Selector="Button.o.primary:disabled, Button.o.soft:disabled">
+    <Setter Property="Background" Value="{DynamicResource Ogive.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ogive.BorderStrong}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ogive.TextGhost}" />
+  </Style>
+
+  <!-- A favourite's star is the same star filled, in the star's own orange -->
+  <Style Selector="Path.favstar"><Setter Property="Fill" Value="{DynamicResource Ogive.Star}" /><Setter Property="Stretch" Value="Uniform" /></Style>
+  <Style Selector="Button.o:pointerover Path.favstar"><Setter Property="Fill" Value="{DynamicResource Ogive.StarHover}" /></Style>
+</Styles>

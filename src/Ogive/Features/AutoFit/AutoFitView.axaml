@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:a="using:Ogive.Features.AutoFit"
+             xmlns:k="using:Ogive.Features.Calib"
+             x:Class="Ogive.Features.AutoFit.AutoFitView"
+             x:DataType="a:AutoFitViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="960" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static k:CalibView.Inset}}"
+            HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Spacing="6" Margin="0,0,0,14">
+          <TextBlock Classes="micro" Text="{l:T AutoFit.ObtAutoFitCaps}" />
+          <TextBlock Classes="heading" Text="{Binding StepTitle}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{Binding StepHelp}" />
+          <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding OriginText}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12">
+            <!-- where the speeds were taken: the chronograph's distance and the bullet's BCs -->
+            <Grid ColumnDefinitions="Auto,80,Auto,20,Auto,70,16,Auto,70,*" IsVisible="{Binding IsPick}">
+              <TextBlock Classes="small muted" Text="{l:T AutoFit.ChronographDistance}" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBox Grid.Column="1" Classes="field num" Height="28" MinHeight="28" Padding="6,2" Text="{Binding DistanceText, UpdateSourceTrigger=LostFocus}"
+                       Classes.bad="{Binding HasInputProblem}" AutomationProperties.Name="{l:T AutoFit.ChronographDistance}" ToolTip.Tip="{l:T AutoFit.TheSpeedsAreTakenBack}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding DistanceUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="4" Classes="small muted" Text="G1" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBox Grid.Column="5" Classes="field num" Height="28" MinHeight="28" Padding="6,2" Text="{Binding G1Text, UpdateSourceTrigger=LostFocus}"
+                       AutomationProperties.Name="G1" />
+              <TextBlock Grid.Column="7" Classes="small muted" Text="G7" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBox Grid.Column="8" Classes="field num" Height="28" MinHeight="28" Padding="6,2" Text="{Binding G7Text, UpdateSourceTrigger=LostFocus}"
+                       AutomationProperties.Name="G7" />
+            </Grid>
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding InputProblem}" IsVisible="{Binding HasInputProblem}" TextWrapping="Wrap" />
+
+            <!-- The models to fit (both ticked at first) and the model the table and chart show -->
+            <WrapPanel Orientation="Horizontal" ItemSpacing="28" LineSpacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsPick}">
+                <TextBlock Classes="small muted" Text="{l:T AutoFit.ModelsToFit}" VerticalAlignment="Center" />
+                <CheckBox IsChecked="{Binding FitGordons}" Content="{l:T W79Model.Gordons}" AutomationProperties.Name="{l:T W79Model.GordonsModel}" />
+                <CheckBox IsChecked="{Binding FitKolbe}" IsEnabled="{Binding CanTickKolbe}" Content="{l:T W79Model.Kolbes}"
+                          AutomationProperties.Name="{l:T W79Model.KolbesModel}" ToolTip.Tip="{Binding KolbeNote}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanShowBoth}">
+                <TextBlock Classes="small muted" Text="{l:T AutoFit.TableShows}" VerticalAlignment="Center" />
+                <c:SegGroup Classes="segments" VerticalAlignment="Center" AutomationProperties.Name="{l:T AutoFit.TableShows}">
+                  <StackPanel Orientation="Horizontal">
+                    <c:SegButton Classes="o seg" IsOn="{Binding ShowGordons}" Command="{Binding ShowGordonsModelCommand}" Content="{l:T W79Model.Gordons}"
+                                 AutomationProperties.Name="{l:T W79Model.GordonsModel}" />
+                    <c:SegButton Classes="o seg" IsOn="{Binding ShowKolbe}" Command="{Binding ShowKolbesModelCommand}" Content="{l:T W79Model.Kolbes}"
+                                 AutomationProperties.Name="{l:T W79Model.KolbesModel}" />
+                  </StackPanel>
+                </c:SegGroup>
+              </StackPanel>
+            </WrapPanel>
+            <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding KolbeNote}" IsVisible="{Binding HasKolbeNote}" />
+
+            <Grid ColumnDefinitions="*,16,300">
+              <!-- the strings -->
+              <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                <StackPanel Spacing="3" Grid.IsSharedSizeScope="True">
+                  <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" MinWidth="58" SharedSizeGroup="af0" /><ColumnDefinition Width="Auto" MinWidth="62" SharedSizeGroup="af1" /><ColumnDefinition Width="Auto" MinWidth="62" SharedSizeGroup="af2" /><ColumnDefinition Width="Auto" MinWidth="74" SharedSizeGroup="af3" /><ColumnDefinition Width="Auto" MinWidth="62" SharedSizeGroup="af4" /><ColumnDefinition Width="Auto" MinWidth="74" SharedSizeGroup="af5" /></Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="1" Classes="micro faint" Text="{l:T AutoFit.String}" VerticalAlignment="Bottom" />
+                    <c:HyphenText Grid.Column="2" Classes="micro faint" Text="{Binding ChargeHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                    <c:HyphenText Grid.Column="3" Classes="micro faint" Text="{Binding MuzzleHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                    <c:HyphenText Grid.Column="4" Classes="micro faint" Text="{Binding SimHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                    <TextBlock Grid.Column="5" Classes="micro faint" Text="{l:T AutoFit.Gap}" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{l:T AutoFit.GapTip}" />
+                    <c:HyphenText Grid.Column="6" Classes="micro faint" Text="{Binding SimAfterHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" IsVisible="{Binding IsResult}" />
+                    <TextBlock Grid.Column="7" Classes="micro faint" Text="{l:T AutoFit.Gap}" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{l:T AutoFit.GapTip}" IsVisible="{Binding IsResult}" />
+                  </Grid>
+                  <Border Classes="rule" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="a:AutoFitRow">
+                        <Grid Margin="0,1">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" MinWidth="58" SharedSizeGroup="af0" /><ColumnDefinition Width="Auto" MinWidth="62" SharedSizeGroup="af1" /><ColumnDefinition Width="Auto" MinWidth="62" SharedSizeGroup="af2" /><ColumnDefinition Width="Auto" MinWidth="74" SharedSizeGroup="af3" /><ColumnDefinition Width="Auto" MinWidth="62" SharedSizeGroup="af4" /><ColumnDefinition Width="Auto" MinWidth="74" SharedSizeGroup="af5" /></Grid.ColumnDefinitions>
+                          <CheckBox VerticalAlignment="Center" MinWidth="0" IsChecked="{Binding IsTicked}" IsEnabled="{Binding CanTick}"
+                                    ToolTip.Tip="{Binding TickTip}" AutomationProperties.Name="{Binding Name}" />
+                          <TextBlock Grid.Column="1" Classes="small" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="{Binding Fade}" Margin="4,0,0,0" />
+                          <TextBlock Grid.Column="2" Classes="small" Text="{Binding Charge}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
+                          <TextBlock Grid.Column="3" Classes="small" Text="{Binding Muzzle}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
+                          <TextBlock Grid.Column="4" Classes="small muted" Text="{Binding Sim}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
+                          <TextBlock Grid.Column="5" Classes="small" Text="{Binding Gap}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}"
+                                     Classes.tone-ok="{Binding GapTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=ok}"
+                                     Classes.tone-warn="{Binding GapTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
+                                     Classes.tone-muted="{Binding GapTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=muted}" />
+                          <TextBlock Grid.Column="6" Classes="small muted" Text="{Binding SimAfter}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
+                          <TextBlock Grid.Column="7" Classes="small" Text="{Binding GapAfter}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}"
+                                     Classes.tone-ok="{Binding GapAfterTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=ok}"
+                                     Classes.tone-warn="{Binding GapAfterTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
+                                     Classes.tone-muted="{Binding GapAfterTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=muted}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="small muted" Text="{l:T AutoFit.RunningTheOriginalPowder}" IsVisible="{Binding Checking}" Margin="0,4,0,0" />
+                </StackPanel>
+              </Border>
+
+              <!-- measured (squares) against the powder's prediction (the line) -->
+              <Border Grid.Column="2" Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="6,8">
+                <Grid RowDefinitions="*,Auto">
+                  <c:LadderChart Model="{Binding Chart}" MinHeight="200" AutomationProperties.Name="{l:T ChronoSim.ChronoVsSim}" />
+                  <WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="14" LineSpacing="2" HorizontalAlignment="Center" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
+                      <TextBlock Classes="micro muted" Text="{Binding SimLegend}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Border Width="8" Height="8" BorderBrush="{DynamicResource Ogive.Text}" BorderThickness="1.5" VerticalAlignment="Center" />
+                      <TextBlock Classes="micro muted" Text="{Binding MeasuredLegend}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </WrapPanel>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <!-- step 1: the suggestion and the ticks -->
+            <StackPanel Spacing="6" IsVisible="{Binding IsPick}">
+              <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding SuggestionText}" IsVisible="{Binding SuggestionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding PickText}" IsVisible="{Binding PickText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasWarning}">
+              <c:Icon Kind="alert" Size="13" Classes="tone-warn" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <TextBlock Grid.Column="1" Classes="small tone-warn" TextWrapping="Wrap" Text="{Binding Warning}" />
+            </Grid>
+
+            <!-- step 2: the fit running -->
+            <StackPanel Spacing="6" IsVisible="{Binding IsFitting}">
+              <c:Meter Value="{Binding Progress}" Fill="{DynamicResource Ogive.Accent}" AutomationProperties.Name="{l:T AutoFit.ObtAutoFit}" />
+              <TextBlock Classes="small muted" Text="{Binding ProgressText}" />
+            </StackPanel>
+
+            <!-- step 3: the verdict and what changed -->
+            <StackPanel Spacing="8" IsVisible="{Binding IsResult}">
+              <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Verdict}"
+                         Classes.tone-ok="{Binding VerdictTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=ok}"
+                         Classes.tone-warn="{Binding VerdictTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
+                         Classes.tone-danger="{Binding VerdictTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=danger}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RangeText}" />
+              <TextBlock Classes="micro" Text="{l:T AutoFit.WhatChangedCaps}" Margin="0,4,0,0" />
+              <ItemsControl ItemsSource="{Binding Changes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Classes="small" Text="{Binding}" TextWrapping="Wrap" Margin="0,1" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding SaveText}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- the buttons, one set per step -->
+        <StackPanel Grid.Row="2" Spacing="14" Margin="0,14,0,0">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" Text="{l:T BurnRate.ASimulationNotLoadData}" />
+          </Grid>
+          <Border Classes="rule" />
+          <Panel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" IsVisible="{Binding IsPick}">
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T About.Close}" Command="{Binding CloseCommand}" />
+              <Button Classes="o primary" Content="{l:T AutoFit.FitTheTickedStrings}" Command="{Binding FitCommand}" IsDefault="True" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" IsVisible="{Binding IsFitting}">
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T AutoFit.Stop}" Command="{Binding StopCommand}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding IsResult}">
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T AutoFit.Back}" Command="{Binding BackCommand}"
+                      ToolTip.Tip="{l:T AutoFit.BackToTheTicksTo}" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button Classes="o" Height="34" Padding="14,0" Content="{l:T AutoFit.DontUse}" Command="{Binding CloseCommand}" />
+                <Button Classes="o primary" Content="{l:T AutoFit.UseThisPowder}" Command="{Binding UseCommand}" IsEnabled="{Binding CanUse}" IsDefault="True" />
+              </StackPanel>
+            </Grid>
+          </Panel>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

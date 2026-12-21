@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ogive.Controls"
+             x:Class="Ogive.Features.Screens.ChartTile">
+  <!-- One of the canvas's curves on its own; the bindings are set by ChartTile.Of (the same control serves
+       every curve), the heading and caption follow the language -->
+  <Grid RowDefinitions="Auto,*">
+    <Grid ColumnDefinitions="Auto,Auto,*" Margin="20,16,20,0">
+      <TextBlock x:Name="Heading" Classes="heading" />
+      <TextBlock x:Name="Caption" Grid.Column="1" Classes="small muted" VerticalAlignment="Center" Margin="8,2,0,0" />
+      <TextBlock x:Name="Side" Grid.Column="2" Classes="small muted" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,2,0,0"
+                 TextTrimming="CharacterEllipsis" />
+    </Grid>
+    <c:CurveChart x:Name="Chart" Grid.Row="1" Margin="8,8,12,8" />
+  </Grid>
+</UserControl>

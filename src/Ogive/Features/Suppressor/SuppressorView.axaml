@@ -1,0 +1,347 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Suppressor"
+             x:Class="Ogive.Features.Suppressor.SuppressorView"
+             x:DataType="n:SuppressorViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ShiftLineTemplate" x:DataType="n:ShiftLine">
+      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5">
+        <Grid ColumnDefinitions="170,*,Auto">
+          <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+          <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock FontWeight="SemiBold" Text="{Binding Change}" Margin="0,0,14,0" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{Binding Interval}" IsVisible="{Binding HasInterval}" Margin="0,0,14,0" TextWrapping="Wrap" />
+            <TextBlock Classes="small muted" Text="{Binding Counts}" VerticalAlignment="Center" />
+          </WrapPanel>
+          <Border Grid.Column="2" Classes="chip tone-warn" IsVisible="{Binding Few}" Margin="8,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="small" Text="{Binding FewText}" Foreground="{DynamicResource Ogive.Warn}" />
+          </Border>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Suppressor.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Suppressor.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Suppressor.Undo}" AutomationProperties.Name="{l:T Suppressor.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Suppressor.Redo}" AutomationProperties.Name="{l:T Suppressor.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Suppressor.Close}" AutomationProperties.Name="{l:T Suppressor.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="250,*">
+          <!-- the cans, by rifle -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Suppressor.Empty}" IsVisible="{Binding NoCans}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasCans}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Cans}" AutomationProperties.Name="{l:T Suppressor.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:CanRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:SuppressorViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <c:Icon Grid.Column="1" Kind="clock" Size="13" Foreground="{DynamicResource Ogive.Warn}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                IsVisible="{Binding Due}" ToolTip.Tip="{l:T Suppressor.DueShort}" />
+                      </Grid>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewCanCommand}" AutomationProperties.Name="{l:T Suppressor.NewCan}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Suppressor.NewCan}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the chosen can -->
+          <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasSelected}" Margin="0,0,-10,0">
+            <StackPanel Spacing="16" Margin="0,0,10,0">
+              <StackPanel x:Name="CanBoxes" Spacing="10" IsEnabled="{Binding CanEdit}">
+                <Grid ColumnDefinitions="*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Suppressor.NameCaps}" />
+                    <TextBox Classes="field" Text="{Binding Name}" AutomationProperties.Name="{l:T Suppressor.Name}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Suppressor.RifleCaps}" />
+                    <TextBox Classes="field" Text="{Binding Rifle}" PlaceholderText="{l:T Suppressor.RifleHint}" AutomationProperties.Name="{l:T Suppressor.Rifle}" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="1.4*,10,*,10,*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Suppressor.MountCaps}" />
+                    <TextBox Classes="field" Text="{Binding Mount}" PlaceholderText="{l:T Suppressor.MountHint}" AutomationProperties.Name="{l:T Suppressor.Mount}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Suppressor.LengthCaps}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding LengthBad}" Text="{Binding LengthText}" AutomationProperties.Name="{l:T Suppressor.Length}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Suppressor.WeightCaps}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding WeightBad}" Text="{Binding WeightText}" AutomationProperties.Name="{l:T Suppressor.Weight}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding WeightUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Grid.Column="6" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Suppressor.RemindCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding RemindBad}" Text="{Binding RemindText}" PlaceholderText="{l:T Suppressor.RemindHint}"
+                             AutomationProperties.Name="{l:T Suppressor.Remind}" ToolTip.Tip="{l:T Suppressor.RemindTip}" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Suppressor.NotesCaps}" />
+                  <TextBox Classes="field" Text="{Binding NotesText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" VerticalContentAlignment="Top" AutomationProperties.Name="{l:T Suppressor.Notes}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- round count and the cleaning reminder (said, never in the way) -->
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <WrapPanel>
+                    <TextBlock FontWeight="SemiBold" Text="{Binding RoundsText}" Margin="0,0,18,0" VerticalAlignment="Center" />
+                    <TextBlock Classes="small muted" Text="{Binding SinceText}" VerticalAlignment="Center" />
+                  </WrapPanel>
+                  <!-- (audit F5): a grid, not a row, so the reminder wraps inside its column -->
+                  <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasReminder}">
+                    <c:Icon Kind="clock" Size="13" Margin="0,0,6,0" Foreground="{DynamicResource Ogive.Warn}" IsVisible="{Binding IsDue}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="small" Classes.muted="{Binding !IsDue}" Text="{Binding ReminderText}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                  </Grid>
+                </StackPanel>
+                <Button Grid.Column="1" Classes="o soft" VerticalAlignment="Top" Command="{Binding CleanedTodayCommand}" IsEnabled="{Binding CanEdit}"
+                        ToolTip.Tip="{l:T Suppressor.CleanedTodayTip}" AutomationProperties.Name="{l:T Suppressor.CleanedToday}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="check" Size="14" /><TextBlock Text="{l:T Suppressor.CleanedToday}" /></StackPanel>
+                </Button>
+              </Grid>
+
+              <!-- the log -->
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Suppressor.LogCaps}" />
+                <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}">
+                  <WrapPanel>
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,12,0" AutomationProperties.Name="{l:T Suppressor.KindName}">
+                      <ItemsControl ItemsSource="{Binding Kinds}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:CanChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:SuppressorViewModel)DataContext).ChooseKindCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                    <c:SegGroup Classes="segments" HorizontalAlignment="Left" IsVisible="{Binding ShowsFirst}" AutomationProperties.Name="{l:T Suppressor.StateName}">
+                      <ItemsControl ItemsSource="{Binding States}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="n:CanChoice">
+                            <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                         Command="{Binding $parent[UserControl].((n:SuppressorViewModel)DataContext).ChooseStateCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </c:SegGroup>
+                  </WrapPanel>
+                  <Grid ColumnDefinitions="120,8,Auto,*,8,Auto">
+                    <TextBox Classes="field" Classes.bad="{Binding NewDateBad}" Text="{Binding NewDate}" PlaceholderText="{Binding DateHint}"
+                             AutomationProperties.Name="{l:T Suppressor.Date}" ToolTip.Tip="{Binding DateHint}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBox Grid.Column="2" Classes="field" MinWidth="90" Margin="0,0,8,0" IsVisible="{Binding ShowsRounds}" Classes.bad="{Binding NewRoundsBad}" Text="{Binding NewRounds}"
+                             PlaceholderText="{l:T Suppressor.Rounds}" AutomationProperties.Name="{l:T Suppressor.Rounds}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0" IsVisible="{Binding ShowsFirst}">
+                      <TextBox Classes="field" Width="84" Classes.bad="{Binding NewShiftBad}" Text="{Binding NewVelocity}" PlaceholderText="{Binding VelocityUnit}"
+                               AutomationProperties.Name="{l:T Suppressor.FirstVelocityBox}" ToolTip.Tip="{Binding ShiftHint}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <TextBox Classes="field" Width="84" Classes.bad="{Binding NewShiftBad}" Text="{Binding NewUp}" PlaceholderText="{l:T Suppressor.Up}"
+                               AutomationProperties.Name="{l:T Suppressor.FirstUpBox}" ToolTip.Tip="{Binding ShiftHint}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <TextBox Classes="field" Width="84" Classes.bad="{Binding NewShiftBad}" Text="{Binding NewRight}" PlaceholderText="{l:T Suppressor.Right}"
+                               AutomationProperties.Name="{l:T Suppressor.FirstRightBox}" ToolTip.Tip="{Binding ShiftHint}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <TextBlock Classes="small muted" Text="{Binding AngleUnit}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBox Grid.Column="3" Classes="field" Text="{Binding NewNote}" PlaceholderText="{l:T Suppressor.NoteHint}" AutomationProperties.Name="{l:T Suppressor.Note}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Column="5" Classes="o" Height="34" Padding="12,0" Command="{Binding AddEventCommand}" AutomationProperties.Name="{l:T Suppressor.AddEntry}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Suppressor.AddEntry}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+                <TextBlock Classes="small muted" Text="{l:T Suppressor.NoEntries}" IsVisible="{Binding !HasEvents}" TextWrapping="Wrap" />
+                <!-- The log makes only the rows in view, in a scroller of its own -->
+                <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasEvents}">
+                  <ItemsControl Classes="rows" ItemsSource="{Binding Events}" IsVisible="{Binding HasEvents}" AutomationProperties.Name="{l:T Suppressor.LogName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:CanEventRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                          <Grid ColumnDefinitions="100,140,*,Auto">
+                            <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Kind}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                              <TextBlock Classes="muted" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                              <TextBlock Classes="muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+                            </StackPanel>
+                            <Button Grid.Column="3" Classes="o icon" Width="28" Height="28" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:SuppressorViewModel)DataContext).CanEdit}"
+                                    Command="{Binding $parent[UserControl].((n:SuppressorViewModel)DataContext).DeleteEventCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T Suppressor.DeleteEntry}" AutomationProperties.Name="{l:T Suppressor.DeleteEntry}">
+                              <c:Icon Kind="trash" Size="13" />
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+
+              <!-- the open load's strings and groups, tagged can on or off -->
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Suppressor.LoadCaps}" />
+                <TextBlock Classes="small muted" Text="{Binding OpenLoadText}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{l:T Suppressor.TagHelp}" TextWrapping="Wrap" IsVisible="{Binding CanTag}" />
+                <ItemsControl ItemsSource="{Binding Strings}" IsVisible="{Binding HasStrings}" IsEnabled="{Binding CanTag}" AutomationProperties.Name="{l:T Suppressor.StringsName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:CanStringRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                        <Grid ColumnDefinitions="*,240,Auto">
+                          <StackPanel Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                            <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                          </StackPanel>
+                          <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10,0,0,0" ItemsSource="{Binding Choices}" SelectedItem="{Binding Pick}"
+                                    AutomationProperties.Name="{Binding Spoken}" ToolTip.Tip="{l:T Suppressor.TagTip}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="n:TagChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                          <Button Grid.Column="2" Classes="o icon" Width="30" Height="30" Padding="0" Margin="6,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding CanLogFirst}"
+                                  Command="{Binding $parent[UserControl].((n:SuppressorViewModel)DataContext).LogFirstShotCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="{l:T Suppressor.LogFirstShotTip}" AutomationProperties.Name="{l:T Suppressor.LogFirstShot}">
+                            <c:Icon Kind="flame" Size="13" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding HasGroups}" IsEnabled="{Binding CanTag}" AutomationProperties.Name="{l:T Suppressor.GroupsName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:CanGroupRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                        <Grid ColumnDefinitions="Auto,*,240,Auto">
+                          <c:Icon Kind="target" Size="13" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                          <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                            <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                          </StackPanel>
+                          <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10,0,0,0" ItemsSource="{Binding Choices}" SelectedItem="{Binding Pick}"
+                                    AutomationProperties.Name="{Binding Spoken}" ToolTip.Tip="{l:T Suppressor.TagTip}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="n:TagChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                          <Button Grid.Column="3" Classes="o icon" Width="30" Height="30" Padding="0" Margin="6,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding CanLogFirst}"
+                                  Command="{Binding $parent[UserControl].((n:SuppressorViewModel)DataContext).LogFirstHitCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="{l:T Suppressor.LogFirstHitTip}" AutomationProperties.Name="{l:T Suppressor.LogFirstHit}">
+                            <c:Icon Kind="flame" Size="13" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- what was measured: on minus off, and first rounds -->
+              <StackPanel x:Name="MeasuredSection" Spacing="10">
+                <TextBlock Classes="micro" Text="{l:T Suppressor.MeasuredCaps}" />
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="info" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Suppressor.NoModel}" />
+                </Grid>
+
+                <TextBlock FontWeight="SemiBold" Text="{l:T Suppressor.VelocityHead}" />
+                <TextBlock Classes="small muted" Text="{Binding VelocityEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasVelocity}" />
+                <ItemsControl ItemsSource="{Binding VelocityLines}" IsVisible="{Binding HasVelocity}" AutomationProperties.Name="{l:T Suppressor.VelocityHead}">
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="n:ShiftLine"><ContentControl Content="{Binding}" ContentTemplate="{StaticResource ShiftLineTemplate}" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <c:ShiftChart Model="{Binding VelocityChart}" IsVisible="{Binding HasVelocity}" AutomationProperties.Name="{l:T Suppressor.ChartName}" />
+                <TextBlock Classes="small muted" Text="{Binding VelocityNote}" TextWrapping="Wrap" IsVisible="{Binding VelocityNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <TextBlock FontWeight="SemiBold" Text="{l:T Suppressor.PoiHead}" Margin="0,6,0,0" />
+                <TextBlock Classes="small muted" Text="{Binding PoiEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasPoi}" />
+                <ItemsControl ItemsSource="{Binding PoiLines}" IsVisible="{Binding HasPoi}" AutomationProperties.Name="{l:T Suppressor.PoiHead}">
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="n:ShiftLine"><ContentControl Content="{Binding}" ContentTemplate="{StaticResource ShiftLineTemplate}" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <c:ShiftChart Model="{Binding PoiChart}" IsVisible="{Binding HasPoi}" AutomationProperties.Name="{l:T Suppressor.ChartName}" />
+                <TextBlock Classes="small muted" Text="{Binding PoiNote}" TextWrapping="Wrap" IsVisible="{Binding PoiNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <TextBlock FontWeight="SemiBold" Text="{l:T Suppressor.FirstHead}" Margin="0,6,0,0" />
+                <TextBlock Classes="small muted" Text="{Binding FirstEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasFirst}" />
+                <ItemsControl ItemsSource="{Binding FirstLines}" IsVisible="{Binding HasFirst}" AutomationProperties.Name="{l:T Suppressor.FirstHead}">
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="n:ShiftLine"><ContentControl Content="{Binding}" ContentTemplate="{StaticResource ShiftLineTemplate}" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <c:ShiftChart Model="{Binding FirstChart}" IsVisible="{Binding HasFirst}" AutomationProperties.Name="{l:T Suppressor.ChartName}" />
+                <TextBlock Classes="small muted" Text="{l:T Suppressor.ErrorBars}" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <!-- the file, and away -->
+              <WrapPanel Orientation="Horizontal">
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Suppressor.ShowFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Suppressor.ShowFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteCanCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Suppressor.DeleteCanTip}" AutomationProperties.Name="{l:T Suppressor.DeleteCan}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Suppressor.DeleteCan}" /></StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

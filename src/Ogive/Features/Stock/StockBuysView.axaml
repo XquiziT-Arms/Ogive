@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:n="using:Ogive.Features.Stock"
+             x:Class="Ogive.Features.Stock.StockBuysView"
+             x:DataType="n:StockViewModel">
+  <!-- What each pack of the component cost, with its date and shop note; the newest is the pack price -->
+  <StackPanel Spacing="6">
+    <TextBlock Classes="micro" Text="{l:T Cost.BuysCaps}" />
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Cost.BuysIntro}" />
+    <WrapPanel IsEnabled="{Binding CanEdit}">
+      <TextBox x:Name="BuyDateBox" Classes="field" Width="130" Margin="0,0,8,6" Classes.bad="{Binding BuyDateBad}" Text="{Binding BuyDate}" PlaceholderText="{Binding DateHint}"
+               AutomationProperties.Name="{l:T Cost.BuyDate}" ToolTip.Tip="{Binding DateHint}">
+        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding LogBuyCommand}" /></TextBox.KeyBindings>
+      </TextBox>
+      <TextBox Classes="field" Width="120" Margin="0,0,8,6" Classes.bad="{Binding BuyPriceBad}" Text="{Binding BuyPrice}" PlaceholderText="{Binding CurrencyHint}"
+               AutomationProperties.Name="{l:T Cost.BuyPrice}" ToolTip.Tip="{l:T Cost.BuyPriceTip}">
+        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding LogBuyCommand}" /></TextBox.KeyBindings>
+      </TextBox>
+      <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,8,6">
+        <TextBox Classes="field" Width="90" Classes.bad="{Binding BuySizeBad}" Text="{Binding BuySize}" PlaceholderText="{l:T Cost.BuySizeHint}"
+                 AutomationProperties.Name="{l:T Cost.BuySize}" ToolTip.Tip="{l:T Cost.BuySize}">
+          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding LogBuyCommand}" /></TextBox.KeyBindings>
+        </TextBox>
+        <TextBlock Classes="small muted" Text="{Binding AmountUnit}" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBox Classes="field" Width="170" Margin="0,0,8,6" Text="{Binding BuyShop}" PlaceholderText="{l:T Cost.ShopHint}" AutomationProperties.Name="{l:T Cost.Shop}">
+        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding LogBuyCommand}" /></TextBox.KeyBindings>
+      </TextBox>
+      <CheckBox Margin="0,0,10,6" IsChecked="{Binding BuyAddsStock}" Content="{l:T Cost.AddsStock}" ToolTip.Tip="{l:T Cost.AddsStockTip}" VerticalAlignment="Center" />
+      <Button Classes="o" Height="34" Padding="12,0" Margin="0,0,0,6" Command="{Binding LogBuyCommand}" AutomationProperties.Name="{l:T Cost.LogBuy}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Cost.LogBuy}" /></StackPanel>
+      </Button>
+    </WrapPanel>
+    <TextBlock Classes="small muted" Text="{l:T Cost.NoBuys}" IsVisible="{Binding !HasBuys}" TextWrapping="Wrap" />
+    <ItemsControl ItemsSource="{Binding BuyRows}" IsVisible="{Binding HasBuys}" AutomationProperties.Name="{l:T Cost.BuysName}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="n:StockBuyRow">
+          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5" AutomationProperties.Name="{Binding Spoken}">
+            <Grid ColumnDefinitions="110,*,110,Auto">
+              <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                <WrapPanel>
+                  <TextBlock Classes="small" Text="{Binding SizeText}" Margin="0,0,10,0" />
+                  <TextBlock Classes="small muted" Text="{Binding PerText}" />
+                </WrapPanel>
+                <TextBlock Classes="small muted" Text="{Binding Shop}" IsVisible="{Binding HasShop}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Shop}" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding PriceText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <Button Grid.Column="3" Classes="o icon" Width="28" Height="28" Padding="0" VerticalAlignment="Center"
+                      IsEnabled="{Binding $parent[UserControl].((n:StockViewModel)DataContext).CanEdit}"
+                      Command="{Binding $parent[UserControl].((n:StockViewModel)DataContext).DeleteBuyCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{l:T Cost.DeleteBuy}" AutomationProperties.Name="{l:T Cost.DeleteBuy}">
+                <c:Icon Kind="trash" Size="13" />
+              </Button>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding BuysPaidText}" IsVisible="{Binding BuysPaidText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+  </StackPanel>
+</UserControl>

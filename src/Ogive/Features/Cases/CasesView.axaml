@@ -1,0 +1,284 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Cases"
+             x:Class="Ogive.Features.Cases.CasesView"
+             x:DataType="n:CasesViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="980" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Cases.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Cases.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Cases.Undo}" AutomationProperties.Name="{l:T Cases.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Cases.Redo}" AutomationProperties.Name="{l:T Cases.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Cases.Close}" AutomationProperties.Name="{l:T Cases.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="230,*">
+          <!-- the lots -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Cases.NoLots}" IsVisible="{Binding NoLots}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasLots}">
+              <ItemsControl x:Name="List" Classes="rows" ItemsSource="{Binding Lots}" AutomationProperties.Name="{l:T Cases.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:CasesLotRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+              <Button x:Name="FileButton" Classes="o soft" Margin="0,0,0,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Cases.ShowFile}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Cases.ShowFile}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the chosen lot -->
+          <Grid Grid.Column="1" RowDefinitions="Auto,*" IsVisible="{Binding HasSelected}">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+              <TextBlock FontWeight="SemiBold" FontSize="15" Text="{Binding LotTitle}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LotTitle}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <c:SegGroup Grid.Column="1" Classes="segments" AutomationProperties.Name="{l:T Cases.PartName}">
+                <ItemsControl ItemsSource="{Binding Parts}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:CasesChoice">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="84" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                   Command="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).ChoosePartCommand}" CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </c:SegGroup>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+              <Panel Margin="0,0,10,0">
+                <!-- weights -->
+                <StackPanel Spacing="12" IsVisible="{Binding ShowsWeights}">
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{l:T Cases.WeightsHint}" />
+                  <TextBlock Classes="small muted" Text="{l:T Cases.NoCases}" IsVisible="{Binding NoCases}" TextWrapping="Wrap" />
+                  <!-- The date and the bin take what they hold (a shared width over the heading and every row), no more;
+                       fixed at 96 and 64 they left Greek's capacity heading too little once the scroll bar took its column -->
+                  <StackPanel Spacing="0" IsVisible="{Binding HasCases}" Grid.IsSharedSizeScope="True">
+                    <TextBlock Classes="small" Text="{Binding CasesSummary}" Margin="0,0,0,8" />
+                    <Grid ColumnSpacing="8" Margin="2,0,2,6">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="CaseKept" /><ColumnDefinition Width="Auto" SharedSizeGroup="CaseBin" /><ColumnDefinition Width="32" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Classes="micro" Text="{l:T Cases.NumberCaps}" VerticalAlignment="Bottom" />
+                      <TextBlock Grid.Column="1" Classes="small muted" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Bottom">
+                        <Run Text="{l:T Assist.PcdEmpty}" /><LineBreak /><Run Text="{Binding MassUnit}" />
+                      </TextBlock>
+                      <TextBlock Grid.Column="2" Classes="small muted" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Bottom">
+                        <Run Text="{l:T Assist.PcdPowderFilled}" /><LineBreak /><Run Text="{Binding MassUnit}" />
+                      </TextBlock>
+                      <TextBlock Grid.Column="3" Classes="small muted" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Bottom">
+                        <Run Text="{l:T Assist.PcdWaterFilled}" /><LineBreak /><Run Text="{Binding MassUnit}" />
+                      </TextBlock>
+                      <TextBlock Grid.Column="4" Classes="small muted" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Bottom">
+                        <Run Text="{l:T Cases.Capacity}" /><LineBreak /><Run Text="{Binding VolumeUnit}" />
+                      </TextBlock>
+                      <TextBlock Grid.Column="5" Classes="small muted" Text="{l:T Cases.Weighed}" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Bottom" />
+                      <TextBlock Grid.Column="6" Classes="small muted" Text="{l:T Cases.Bin}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Bottom" />
+                    </Grid>
+                    <ItemsControl Classes="rows" ItemsSource="{Binding Cases}" AutomationProperties.Name="{l:T Cases.CasesName}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:CaseRow">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,1,0,0" Padding="2,4">
+                            <Grid ColumnSpacing="8">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="CaseKept" /><ColumnDefinition Width="Auto" SharedSizeGroup="CaseBin" /><ColumnDefinition Width="32" />
+                              </Grid.ColumnDefinitions>
+                              <TextBlock FontWeight="SemiBold" Text="{Binding NumberText}" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{Binding Empty}" TextAlignment="Right" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="2" Text="{Binding Powder}" TextAlignment="Right" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="3" Text="{Binding Water}" TextAlignment="Right" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="4" Text="{Binding Capacity}" TextAlignment="Right" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="5" Classes="small muted" Text="{Binding Kept}" TextAlignment="Right" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="6" FontWeight="SemiBold" Text="{Binding Bin}" TextAlignment="Center" VerticalAlignment="Center" />
+                              <Button Grid.Column="7" Classes="o icon" Width="26" Height="26" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).CanEdit}"
+                                      Command="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).DeleteCaseCommand}" CommandParameter="{Binding}"
+                                      ToolTip.Tip="{l:T Cases.DeleteCase}" AutomationProperties.Name="{Binding DeleteName}">
+                                <c:Icon Kind="trash" Size="12" />
+                              </Button>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                  <StackPanel Spacing="6" IsVisible="{Binding HasCases}">
+                    <TextBlock Classes="micro" Text="{l:T Cases.SetsCaps}" />
+                    <ItemsControl Classes="rows" ItemsSource="{Binding Sets}" AutomationProperties.Name="{l:T Cases.SetsName}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:CaseSetRow">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,4">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                              <Button Grid.Column="1" Classes="o icon" Width="26" Height="26" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).CanEdit}"
+                                      Command="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).DeleteSetCommand}" CommandParameter="{Binding}"
+                                      ToolTip.Tip="{l:T Cases.DeleteSet}" AutomationProperties.Name="{Binding DeleteName}">
+                                <c:Icon Kind="trash" Size="12" />
+                              </Button>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- sorting -->
+                <StackPanel Spacing="12" IsVisible="{Binding ShowsSorting}">
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Cases.SortName}">
+                    <ItemsControl ItemsSource="{Binding SortChoices}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:CasesChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="96" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).ChooseSortCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                  <TextBlock Classes="small muted" Text="{l:T Cases.NoSorted}" IsVisible="{Binding NoSorted}" TextWrapping="Wrap" />
+                  <StackPanel Spacing="12" IsVisible="{Binding HasSorted}">
+                    <WrapPanel Orientation="Horizontal">
+                      <TextBlock Classes="small muted" Text="{l:T Cases.Width}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                      <TextBox x:Name="WidthBox" Classes="field num" Width="90" Margin="0,0,6,6" Classes.bad="{Binding WidthBad}" Text="{Binding WidthText}" PlaceholderText="{Binding WidthHint}"
+                               AutomationProperties.Name="{l:T Cases.Width}" ToolTip.Tip="{l:T Cases.WidthTip}" />
+                      <TextBlock Classes="small muted" Text="{Binding SortUnit}" VerticalAlignment="Center" Margin="0,0,14,6" />
+                      <TextBlock Classes="small faint" Text="{Binding SuggestedText}" VerticalAlignment="Center" Margin="0,0,10,6" />
+                      <Button Classes="o soft" Margin="0,0,0,6" Content="{l:T Cases.UseSuggested}" Command="{Binding UseSuggestedCommand}" />
+                    </WrapPanel>
+                    <TextBlock x:Name="WidthNoteText" Classes="small" Text="{Binding WidthNote}" IsVisible="{Binding WidthBad}" TextWrapping="Wrap"
+                               Margin="0,-6,0,0" AutomationProperties.LiveSetting="Polite" />
+                    <c:HistogramChart x:Name="Histogram" Height="200" Model="{Binding Chart}" AutomationProperties.Name="{Binding ChartName}" />
+                    <TextBlock Classes="small" Text="{Binding SortSummary}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Bins}" AutomationProperties.Name="{l:T Cases.BinsName}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:CaseBinRow">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5">
+                            <Grid ColumnDefinitions="40,190,90,*">
+                              <TextBlock FontWeight="SemiBold" FontSize="15" Text="{Binding Letter}" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{Binding Range}" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Count}" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding Cases}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="micro" Text="{l:T Cases.LabelsCaps}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="o soft" Command="{Binding CopyLabelsCommand}" AutomationProperties.Name="{l:T Cases.CopyLabels}">
+                          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="copy" Size="13" /><TextBlock Text="{l:T Cases.CopyLabels}" /></StackPanel>
+                        </Button>
+                      </Grid>
+                      <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="8" Padding="12,8">
+                        <SelectableTextBlock Classes="small" Text="{Binding LabelsText}" TextWrapping="Wrap" AutomationProperties.Name="{l:T Cases.LabelsName}" />
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- logs -->
+                <StackPanel Spacing="10" IsVisible="{Binding ShowsLogs}">
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Cases.KindName}">
+                    <ItemsControl ItemsSource="{Binding Kinds}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:CasesChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="90" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).ChooseKindCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                  <!-- The note has a line of its own, so no file's hints are cut. The values have the
+                       second line's width with Add (their hint was cut in German at 960 x 540), the note goes beside the case -->
+                  <Grid ColumnDefinitions="120,8,112,8,*,8,Auto" RowDefinitions="Auto,6,Auto" IsEnabled="{Binding CanEdit}">
+                    <TextBox Classes="field" Classes.bad="{Binding NewDateBad}" Text="{Binding NewDate}" PlaceholderText="{Binding DateHint}"
+                             AutomationProperties.Name="{l:T Cases.Date}" ToolTip.Tip="{Binding DateHint}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddMeasureCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBox Grid.Column="2" Classes="field num" Classes.bad="{Binding NewCaseBad}" Text="{Binding NewCase}" PlaceholderText="{l:T Cases.CaseHint}"
+                             AutomationProperties.Name="{l:T Cases.Case}" ToolTip.Tip="{l:T Cases.CaseTip}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddMeasureCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBox Grid.Column="4" Grid.ColumnSpan="3" Classes="field" Text="{Binding NewNote}" PlaceholderText="{l:T Brass.NoteHint}" AutomationProperties.Name="{l:T Brass.Note}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddMeasureCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBox Grid.Row="2" Grid.ColumnSpan="5" Classes="field" Classes.bad="{Binding NewValuesBad}" Text="{Binding NewValues}" PlaceholderText="{Binding ValuesHint}"
+                             AutomationProperties.Name="{l:T Cases.Values}" ToolTip.Tip="{Binding ValuesHint}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddMeasureCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Row="2" Grid.Column="6" Classes="o" Height="34" Padding="12,0" Command="{Binding AddMeasureCommand}" AutomationProperties.Name="{l:T Cases.Add}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Cases.Add}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding StatsText}" TextWrapping="Wrap" IsVisible="{Binding HasMeasures}" />
+                  <TextBlock Classes="small muted" Text="{l:T Cases.NoMeasures}" IsVisible="{Binding !HasMeasures}" TextWrapping="Wrap" />
+                  <ItemsControl Classes="rows" ItemsSource="{Binding Measures}" IsVisible="{Binding HasMeasures}" AutomationProperties.Name="{l:T Cases.LogName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="n:CaseMeasureRow">
+                        <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,5">
+                          <Grid ColumnDefinitions="110,90,120,*,Auto">
+                            <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding CaseText}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding Value}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" VerticalAlignment="Center" />
+                            <Button Grid.Column="4" Classes="o icon" Width="26" Height="26" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).CanEdit}"
+                                    Command="{Binding $parent[UserControl].((n:CasesViewModel)DataContext).DeleteMeasureCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="{l:T Cases.DeleteMeasure}" AutomationProperties.Name="{Binding DeleteName}">
+                              <c:Icon Kind="trash" Size="12" />
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Panel>
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

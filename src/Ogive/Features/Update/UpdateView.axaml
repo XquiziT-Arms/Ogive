@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:s="using:Ogive.Features.Shell"
+             x:Class="Ogive.Features.Update.UpdateView"
+             x:DataType="s:ShellViewModel">
+  <!-- A newer Ogive is out. Download opens the releases page in the browser; Ogive downloads nothing itself -->
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border x:Name="UpdateCard" Classes="overlay" Margin="24" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,24,28,20"
+            KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{Binding UpdateTitle}" AutomationProperties.ControlTypeOverride="Window">
+      <!-- the title on top and the answers under the notes, always in view; in a short window the notes scroll -->
+      <Grid RowDefinitions="Auto,*,Auto,Auto">
+        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+          <c:Icon Kind="download" Size="18" Foreground="{DynamicResource Ogive.Accent}" VerticalAlignment="Top" Margin="0,3,10,0" />
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock x:Name="UpdateHeading" Classes="heading" Text="{Binding UpdateTitle}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{Binding UpdateYouHave}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Row="1" x:Name="UpdateNotesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding UpdateHasNotes}">
+          <Border Classes="card" Padding="12,10">
+            <SelectableTextBlock x:Name="UpdateNotesText" Text="{Binding UpdateNotes}" TextWrapping="Wrap" LineHeight="19"
+                                 AutomationProperties.Name="{l:T Update.Notes}" />
+          </Border>
+        </ScrollViewer>
+        <CheckBox Grid.Row="2" x:Name="UpdateAutoBox" Margin="0,14,0,0" IsChecked="{Binding UpdateAuto}" Content="{l:T Update.Auto}" />
+        <WrapPanel Grid.Row="3" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right" Margin="0,18,0,0">
+          <Button x:Name="UpdateClose" Classes="o soft" Content="{l:T About.Close}" Command="{Binding CloseUpdateCommand}" />
+          <Button x:Name="First" Classes="o primary" Content="{l:T Update.Download}" Command="{Binding DownloadUpdateCommand}"
+                  ToolTip.Tip="{l:T Update.DownloadTip}" />
+        </WrapPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

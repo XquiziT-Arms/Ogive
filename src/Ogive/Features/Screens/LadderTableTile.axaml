@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:d="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:v="using:Ogive.Features.Ladder"
+             x:Class="Ogive.Features.Screens.LadderTableTile"
+             x:DataType="v:LadderViewModel">
+  <!-- The ladder's table, the same rows as the ladder page (read only here) -->
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid ColumnDefinitions="Auto,*" Margin="20,16,20,0">
+      <TextBlock Classes="heading" Text="{Binding Title}" />
+      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding CountText}" VerticalAlignment="Center" Margin="8,2,0,0"
+                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CountText}" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="26,1.15*,1.1*,1.15*,1.2*" Margin="20,12,22,6">
+      <c:HyphenText Grid.Column="1" Classes="micro" Text="{Binding AxisHeader}" VerticalAlignment="Bottom" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding AxisHeader}" />
+      <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Ladder.VelocityCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Ladder.VelocityCaps}" />
+      <TextBlock Grid.Column="3" Classes="micro" Text="{l:T Ladder.PressureCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Ladder.PressureCaps}" />
+      <TextBlock Grid.Column="4" Classes="micro" Text="{l:T Ladder.OfLimitCaps}" HorizontalAlignment="Right" TextAlignment="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Ladder.OfLimitCaps}" />
+    </Grid>
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="8,0,8,10">
+      <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.Name="{Binding Title}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="v:LadderRow">
+            <Border Classes="line" MinHeight="30" Padding="12,0,14,0">
+              <StackPanel VerticalAlignment="Center">
+                <Grid ColumnDefinitions="26,1.15*,1.1*,1.15*,1.2*" Height="30">
+                  <c:Icon Kind="{Binding Icon}" Size="13" d:Ui.Tone="{Binding Tone}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Charge}" FontWeight="Medium" VerticalAlignment="Center" />
+                    <Ellipse Width="5" Height="5" Fill="{DynamicResource Ogive.Text}" IsVisible="{Binding IsLoad}" VerticalAlignment="Center" ToolTip.Tip="{l:T Ladder.TheLoadAsItIs}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding Velocity}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding Pressure}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Text="{Binding Percent}" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="26,1.15*,1.1*,1.15*,1.2*" Margin="0,-6,0,6" IsVisible="{Binding HasGordon}">
+                  <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T Ladder.GordonTag}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding GordonVelocity}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding GordonPressure}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Classes="small muted" Text="{Binding GordonPercent}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

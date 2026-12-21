@@ -1,0 +1,207 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Paper"
+             x:Class="Ogive.Features.Paper.PaperView"
+             x:DataType="n:PaperViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="1000" MaxWidth="{Binding $parent[Panel].Bounds.Width, Converter={x:Static e:EntriesView.Across}}" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Paper.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Paper.Intro}" />
+            <TextBlock Classes="small" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding LoadText}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" IsVisible="{Binding IsLabels}"
+                    ToolTip.Tip="{l:T Paper.Undo}" AutomationProperties.Name="{l:T Paper.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" IsVisible="{Binding IsLabels}"
+                    ToolTip.Tip="{l:T Paper.Redo}" AutomationProperties.Name="{l:T Paper.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Paper.Close}" AutomationProperties.Name="{l:T Paper.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- what to print -->
+        <c:SegGroup Grid.Row="1" Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,14" AutomationProperties.Name="{l:T Paper.KindName}">
+          <StackPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding IsLabels}" Padding="14,0" Command="{Binding ShowLabelsCommand}" Content="{l:T Paper.Labels}" />
+            <c:SegButton Classes="o seg" IsOn="{Binding IsReport}" Padding="14,0" Command="{Binding ShowReportCommand}" Content="{l:T Paper.Report}" />
+            <c:SegButton Classes="o seg" IsOn="{Binding IsBinder}" Padding="14,0" Command="{Binding ShowBinderCommand}" Content="{l:T Paper.Binder}" />
+          </StackPanel>
+        </c:SegGroup>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="3" ColumnDefinitions="240,*,Auto">
+          <!-- the list: label sizes, workups or loads (a choice's detail wraps; French's roll printer was cut once the
+               list's scroll bar took its own room) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,20,0">
+            <StackPanel Spacing="6">
+              <StackPanel Spacing="6" IsVisible="{Binding IsLabels}">
+                <TextBlock Classes="micro" Text="{l:T Paper.Labels.SizeCaps}" />
+                <ItemsControl x:Name="FormatList" ItemsSource="{Binding Formats}" AutomationProperties.Name="{l:T Paper.Labels.Size}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:PaperChoice">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="38" Padding="10,5" Margin="0,0,0,4"
+                                   Command="{Binding $parent[UserControl].((n:PaperViewModel)DataContext).ChooseFormatCommand}" CommandParameter="{Binding}"
+                                   AutomationProperties.Name="{Binding Spoken}">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </c:SegButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="6" IsVisible="{Binding IsReport}">
+                <TextBlock Classes="micro" Text="{l:T Paper.Report.WorkupCaps}" />
+                <ItemsControl ItemsSource="{Binding WorkupChoices}" AutomationProperties.Name="{l:T Paper.Report.Workup}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:PaperChoice">
+                      <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="38" Padding="10,5" Margin="0,0,0,4"
+                                   Command="{Binding $parent[UserControl].((n:PaperViewModel)DataContext).ChooseWorkupCommand}" CommandParameter="{Binding}"
+                                   AutomationProperties.Name="{Binding Spoken}">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </c:SegButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="6" IsVisible="{Binding IsBinder}">
+                <TextBlock Classes="micro" Text="{l:T Paper.Binder.LoadsCaps}" />
+                <ItemsControl ItemsSource="{Binding BinderChoices}" AutomationProperties.Name="{l:T Paper.Binder.Loads}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:PaperChoice">
+                      <CheckBox IsChecked="{Binding On, Mode=OneWay}" Margin="0,1" AutomationProperties.Name="{Binding Spoken}"
+                                Command="{Binding $parent[UserControl].((n:PaperViewModel)DataContext).ToggleBinderCommand}" CommandParameter="{Binding}">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </CheckBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- the chosen kind's boxes -->
+          <!-- The buttons stay under what scrolls, always in view -->
+          <Grid RowDefinitions="*,Auto" Grid.Column="1">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+            <StackPanel Spacing="14" Margin="0,0,10,0">
+              <StackPanel x:Name="LabelBoxes" Spacing="12" IsVisible="{Binding IsLabels}">
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding FormatText}" />
+                <StackPanel IsEnabled="{Binding CanEdit}" Spacing="12">
+                  <Grid ColumnDefinitions="*,12,*">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Paper.Labels.DateCaps}" />
+                      <TextBox Classes="field" Classes.bad="{Binding DateBad}" Text="{Binding DateText}" AutomationProperties.Name="{l:T Paper.Labels.Date}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="micro" Text="{l:T Paper.Labels.LotCaps}" />
+                      <TextBox Classes="field" MaxLength="60" Text="{Binding LotText}" AutomationProperties.Name="{l:T Paper.Labels.Lot}" />
+                    </StackPanel>
+                  </Grid>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Paper.Labels.RifleCaps}" />
+                    <TextBox Classes="field" MaxLength="60" Text="{Binding RifleText}" AutomationProperties.Name="{l:T Paper.Labels.Rifle}" />
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Paper.Labels.NoteCaps}" />
+                    <TextBox Classes="field" MaxLength="60" Text="{Binding NoteText}" AutomationProperties.Name="{l:T Paper.Labels.Note}" />
+                  </StackPanel>
+                  <!-- The headings share a row and may take two lines, the boxes stay level (French's start heading ran past
+                       its half at 960 x 540) -->
+                  <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,5,Auto">
+                    <TextBlock Classes="micro" Text="{l:T Paper.Labels.CopiesCaps}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                    <TextBox Grid.Row="2" Classes="field" Classes.bad="{Binding CopiesBad}" Text="{Binding CopiesText}" AutomationProperties.Name="{l:T Paper.Labels.Copies}" />
+                    <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Paper.Labels.StartCaps}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                    <TextBox Grid.Row="2" Grid.Column="2" Classes="field" Classes.bad="{Binding StartBad}" Text="{Binding StartText}" AutomationProperties.Name="{l:T Paper.Labels.Start}" ToolTip.Tip="{l:T Paper.Labels.StartTip}" />
+                  </Grid>
+                  <CheckBox IsChecked="{Binding WithQr}" Content="{l:T Paper.Labels.Qr}" ToolTip.Tip="{l:T Paper.Labels.QrTip}" />
+                </StackPanel>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LabelCountText}" />
+              </StackPanel>
+
+              <StackPanel Spacing="10" IsVisible="{Binding IsReport}">
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Paper.Report.Intro}" />
+                <CheckBox IsChecked="{Binding WithPhotos}" Content="{l:T Paper.Report.WithPhotos}" IsEnabled="{Binding HasWorkups}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding ReportText}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+
+              <StackPanel Spacing="10" IsVisible="{Binding IsBinder}">
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Paper.Binder.Intro}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding BinderText}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+
+              <!-- paper, print and away -->
+              <StackPanel Spacing="6" IsVisible="{Binding UsesPaper}">
+                <TextBlock Classes="micro" Text="{l:T Card.PaperCaps}" />
+                <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Card.Paper}">
+                  <StackPanel Orientation="Horizontal">
+                    <c:SegButton Classes="o seg" IsOn="{Binding IsA4}" Padding="14,0" Command="{Binding UseA4Command}" Content="A4" />
+                    <c:SegButton Classes="o seg" IsOn="{Binding IsLetter}" Padding="14,0" Command="{Binding UseLetterCommand}" Content="{l:T Card.Letter}" />
+                  </StackPanel>
+                </c:SegGroup>
+              </StackPanel>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Paper.NotAdvice}" />
+            </StackPanel>
+          </ScrollViewer>
+            <WrapPanel Grid.Row="1" Margin="0,12,0,0" Orientation="Horizontal">
+              <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding SavePdfCommand}" AutomationProperties.Name="{l:T Paper.SavePdf}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="save" Size="14" /><TextBlock Text="{l:T Paper.SavePdf}" /></StackPanel>
+              </Button>
+              <Button Classes="o" Margin="0,0,8,6" Command="{Binding PrintCommand}" Content="{l:T Card.PrintButton}" ToolTip.Tip="{l:T Card.PrintHint}" />
+            </WrapPanel>
+          </Grid>
+
+          <!-- the PDF's pages as they will print, drawn by the PDF's own painter -->
+          <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Margin="20,2,0,0" IsVisible="{Binding HasPreview}">
+            <StackPanel Width="222" Spacing="8">
+              <TextBlock Classes="micro" Text="{l:T Sturdy.PreviewCaps}" />
+              <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="1" Width="222" Height="{Binding PreviewHeight}" HorizontalAlignment="Left" ClipToBounds="True">
+                <c:BytesImage Data="{Binding PagePicture}" Stretch="Uniform" VerticalAlignment="Top" AutomationProperties.Name="{Binding PageText}" />
+              </Border>
+              <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding CanPage}">
+                <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoBack}"
+                        ToolTip.Tip="{l:T Sturdy.PreviousPage}" AutomationProperties.Name="{l:T Sturdy.PreviousPage}">
+                  <c:Icon Kind="back" Size="15" />
+                </Button>
+                <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding PageText}" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="2" Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoOn}"
+                        ToolTip.Tip="{l:T Sturdy.NextPage}" AutomationProperties.Name="{l:T Sturdy.NextPage}">
+                  <c:Icon Kind="chevron" Size="15" />
+                </Button>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

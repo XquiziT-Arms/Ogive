@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.1.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ogive\Ogive.csproj" />
+    <Compile Include="..\Ogive.Tests\GmpLoads.cs" Link="GmpLoads.cs" />
+    <Compile Include="..\Ogive.Tests\TestHome.cs" Link="TestHome.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Where GMP's example loads are (read in place, never copied into this repo) -->
+    <AssemblyMetadata Include="GmpRoot" Value="$(GmpRoot)" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

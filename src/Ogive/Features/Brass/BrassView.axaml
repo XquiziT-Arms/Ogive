@@ -1,0 +1,246 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:n="using:Ogive.Features.Brass"
+             x:Class="Ogive.Features.Brass.BrassView"
+             x:DataType="n:BrassViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="940" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Brass.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Brass.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Brass.Undo}" AutomationProperties.Name="{l:T Brass.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Brass.Redo}" AutomationProperties.Name="{l:T Brass.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Brass.Close}" AutomationProperties.Name="{l:T Brass.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="250,*">
+          <!-- the lots -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,20,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Brass.Empty}" IsVisible="{Binding NoLots}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasLots}">
+              <ItemsControl Classes="rows" x:Name="List" ItemsSource="{Binding Lots}" AutomationProperties.Name="{l:T Brass.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:BrassLotRow">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Margin="0,0,8,6" Command="{Binding NewLotCommand}" AutomationProperties.Name="{l:T Brass.NewLot}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="plus" Size="14" /><TextBlock Text="{l:T Brass.NewLot}" /></StackPanel>
+              </Button>
+              <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding ImportCommand}" ToolTip.Tip="{l:T Brass.ImportTip}" AutomationProperties.Name="{l:T Brass.Import}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="file" Size="14" /><TextBlock Text="{l:T Brass.Import}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the chosen lot: its boxes and log, or its life -->
+          <Grid Grid.Column="1" RowDefinitions="Auto,*" IsVisible="{Binding HasSelected}">
+          <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="{l:T Brass.Life.PartName}">
+            <ItemsControl ItemsSource="{Binding Parts}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="n:BrassChoice">
+                  <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="90" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                               Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).ChoosePartCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </c:SegGroup>
+          <n:BrassLifeView Grid.Row="1" IsVisible="{Binding ShowsLife}" />
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowsLot}" Margin="0,0,-10,0">
+            <StackPanel Spacing="14" Margin="0,0,10,0">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LotLifeNote}" IsVisible="{Binding HasLotLifeNote}" />
+              <StackPanel x:Name="LotBoxes" Spacing="10" IsEnabled="{Binding CanEdit}">
+                <Grid ColumnDefinitions="*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Brass.NameCaps}" />
+                    <TextBox Classes="field" Text="{Binding Name}" AutomationProperties.Name="{l:T Brass.Name}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Brass.MakerCaps}" />
+                    <TextBox Classes="field" Text="{Binding Maker}" PlaceholderText="{l:T Brass.MakerHint}" AutomationProperties.Name="{l:T Brass.Maker}" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,10,*,10,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Brass.CartridgeCaps}" />
+                    <TextBox Classes="field" Text="{Binding Cartridge}" AutomationProperties.Name="{l:T Brass.Cartridge}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Brass.CountCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding CountBad}" Text="{Binding CountText}" AutomationProperties.Name="{l:T Brass.Count}" ToolTip.Tip="{l:T Brass.CountTip}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Brass.BoughtCaps}" />
+                    <TextBox Classes="field" Classes.bad="{Binding BoughtBad}" Text="{Binding BoughtText}" PlaceholderText="{Binding DateHint}" AutomationProperties.Name="{l:T Brass.Bought}" />
+                  </StackPanel>
+                </Grid>
+                <WrapPanel Margin="2,0,0,0">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding FiringsText}" Margin="0,0,18,0" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{Binding LeftText}" Margin="0,0,18,0" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{Binding CareText}" VerticalAlignment="Center" />
+                </WrapPanel>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="micro" Text="{l:T Brass.NotesCaps}" />
+                  <TextBox Classes="field" Text="{Binding NotesText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" VerticalContentAlignment="Top" AutomationProperties.Name="{l:T Brass.Notes}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- the log -->
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Brass.LogCaps}" />
+                <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}">
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Brass.KindName}">
+                    <ItemsControl ItemsSource="{Binding Kinds}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:BrassKindChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="70" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).ChooseKindCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                  <Grid ColumnDefinitions="130,8,Auto,*,8,Auto">
+                    <TextBox Classes="field" Classes.bad="{Binding NewDateBad}" Text="{Binding NewDate}" PlaceholderText="{Binding DateHint}"
+                             AutomationProperties.Name="{l:T Brass.Date}" ToolTip.Tip="{Binding DateHint}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0" IsVisible="{Binding ShowsLength}">
+                      <TextBox Classes="field" Width="96" Classes.bad="{Binding NewAmountBad}" Text="{Binding NewAmount}" PlaceholderText="{l:T Brass.Length}"
+                               AutomationProperties.Name="{l:T Brass.Length}">
+                        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                      </TextBox>
+                      <TextBlock Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBox Grid.Column="2" Classes="field" Width="96" Margin="0,0,8,0" IsVisible="{Binding ShowsCases}" Classes.bad="{Binding NewAmountBad}" Text="{Binding NewAmount}"
+                             PlaceholderText="{l:T Brass.Cases}" AutomationProperties.Name="{l:T Brass.Cases}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <TextBox Grid.Column="3" Classes="field" Text="{Binding NewNote}" PlaceholderText="{l:T Brass.NoteHint}" AutomationProperties.Name="{l:T Brass.Note}">
+                      <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddEventCommand}" /></TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Column="5" Classes="o" Height="34" Padding="12,0" Command="{Binding AddEventCommand}" AutomationProperties.Name="{l:T Brass.AddEntry}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Brass.AddEntry}" /></StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+                <TextBlock Classes="small muted" Text="{l:T Brass.NoEntries}" IsVisible="{Binding !HasEvents}" TextWrapping="Wrap" />
+                <ItemsControl Classes="rows" ItemsSource="{Binding Events}" IsVisible="{Binding HasEvents}" AutomationProperties.Name="{l:T Brass.LogName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:BrassEventRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                        <Grid ColumnDefinitions="110,150,*,Auto">
+                          <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Kind}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Classes="muted" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                            <TextBlock Classes="muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+                          </StackPanel>
+                          <Button Grid.Column="3" Classes="o icon" Width="28" Height="28" Padding="0" IsEnabled="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).CanEdit}"
+                                  Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).DeleteEventCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="{l:T Brass.DeleteEntry}" AutomationProperties.Name="{l:T Brass.DeleteEntry}">
+                            <c:Icon Kind="trash" Size="13" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- the loads that use it -->
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Brass.LoadsCaps}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="small muted" Text="{Binding OpenLoadText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="o soft" Margin="10,0,0,0" Command="{Binding UseForOpenLoadCommand}" IsEnabled="{Binding CanUseForOpenLoad}" IsVisible="{Binding !OpenLoadUsesThis}"
+                          ToolTip.Tip="{l:T Brass.UseTip}" AutomationProperties.Name="{l:T Brass.Use}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="cartridge" Size="14" /><TextBlock Text="{l:T Brass.Use}" /></StackPanel>
+                  </Button>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Loads}" IsVisible="{Binding HasLoads}" AutomationProperties.Name="{l:T Brass.LoadsName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:BrassLoadRow">
+                      <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="2,6">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                            <TextBlock Classes="small muted" Text="{Binding StateText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsEnabled="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).CanEdit}">
+                            <Button Classes="o soft" IsVisible="{Binding CanFind}" Content="{l:T Brass.FindAgain}" ToolTip.Tip="{l:T Brass.FindAgainTip}"
+                                    Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).FindAgainCommand}" CommandParameter="{Binding}" />
+                            <Button Classes="o soft" IsVisible="{Binding CanKeep}" Content="{l:T Brass.KeepLink}" ToolTip.Tip="{l:T Brass.KeepLinkTip}"
+                                    Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).KeepLinkCommand}" CommandParameter="{Binding}" />
+                            <Button Classes="o icon" Width="28" Height="28" Padding="0" ToolTip.Tip="{l:T Brass.StopUsing}" AutomationProperties.Name="{l:T Brass.StopUsing}"
+                                    Command="{Binding $parent[UserControl].((n:BrassViewModel)DataContext).StopUsingCommand}" CommandParameter="{Binding}">
+                              <c:Icon Kind="close" Size="12" />
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- the lot as a file, and away -->
+              <WrapPanel Orientation="Horizontal">
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding OpenCasesCommand}" ToolTip.Tip="{l:T Cases.OpenTip}" AutomationProperties.Name="{l:T Cases.Open}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="ruler" Size="14" /><TextBlock Text="{l:T Cases.Open}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ExportCommand}" ToolTip.Tip="{l:T Brass.ExportTip}" AutomationProperties.Name="{l:T Brass.Export}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="export" Size="14" /><TextBlock Text="{l:T Brass.Export}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding ShowFileCommand}" ToolTip.Tip="{Binding File}" AutomationProperties.Name="{l:T Brass.ShowFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="14" /><TextBlock Text="{l:T Brass.ShowFile}" /></StackPanel>
+                </Button>
+                <Button Classes="o soft" Margin="0,0,0,6" Command="{Binding DeleteLotCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{l:T Brass.DeleteLotTip}" AutomationProperties.Name="{l:T Brass.DeleteLot}">
+                  <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Brass.DeleteLot}" /></StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

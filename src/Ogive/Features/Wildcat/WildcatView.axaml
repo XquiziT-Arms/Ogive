@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:w="using:Ogive.Features.Wildcat"
+             x:Class="Ogive.Features.Wildcat.WildcatView"
+             x:DataType="w:WildcatViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Margin="24" Width="860" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <!-- The problem line and Close / Save stay under what scrolls, always in view -->
+      <Grid RowDefinitions="*,Auto">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="heading" Text="{l:T Wildcat.Title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Wildcat.Intro}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="260,18,*">
+          <!-- the parent: the load's caliber, the user's own and Gordon's Reloading Tool's -->
+          <StackPanel Spacing="8">
+            <TextBlock Classes="small muted" Text="{l:T Wildcat.Parent}" />
+            <TextBox x:Name="QueryBox" Classes="field" Text="{Binding Query}" PlaceholderText="{l:T Wildcat.SearchParent}" AutomationProperties.Name="{l:T Wildcat.SearchParent}" />
+            <Border CornerRadius="8" Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" Padding="4" Height="200">
+              <ListBox Classes="plain" ItemsSource="{Binding Parents}" SelectedItem="{Binding SelectedParent}" AutomationProperties.Name="{l:T Wildcat.Parent}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="w:WildcatParent">
+                    <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}" Padding="10,4">
+                      <StackPanel Spacing="0">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                        <TextBlock Classes="small faint" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="8">
+            <StackPanel Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="{Binding ParentTitle}" IsVisible="{Binding HasParent}" />
+              <TextBlock Classes="small faint" Text="{Binding ParentDetail}" IsVisible="{Binding HasParent}" />
+              <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding ParentProblem}" TextWrapping="Wrap" />
+            </StackPanel>
+            <c:WildcatShapeView Height="150" Picture="{Binding Picture}" AutomationProperties.Name="{l:T Wildcat.DrawingName}" />
+            <TextBlock Classes="small faint" Text="{l:T Wildcat.ToScale}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,24,*" IsVisible="{Binding HasParent}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{l:T Wildcat.Changes}" />
+            <Grid ColumnDefinitions="*,110,44">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.ShortenBy}" VerticalAlignment="Center" />
+              <TextBox x:Name="ShortenBox" Grid.Column="1" Classes="field num" Classes.bad="{Binding ShortenBad}" Text="{Binding ShortenText}" AutomationProperties.Name="{l:T Wildcat.ShortenBy}" ToolTip.Tip="{l:T Wildcat.ShortenTip}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,110,44">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.BulletDiameter}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding BulletBad}" Text="{Binding BulletText}" AutomationProperties.Name="{l:T Wildcat.BulletDiameter}" ToolTip.Tip="{l:T Wildcat.BulletTip}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,110,44">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.ShoulderAngle}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding AngleBad}" Text="{Binding AngleText}" AutomationProperties.Name="{l:T Wildcat.ShoulderAngle}" ToolTip.Tip="{l:T Wildcat.AngleTip}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="°" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,110,44">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.ShoulderDiameter}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding ShoulderBad}" Text="{Binding ShoulderText}" AutomationProperties.Name="{l:T Wildcat.ShoulderDiameter}" ToolTip.Tip="{l:T Wildcat.ShoulderTip}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Ogive.Border}" Margin="0,2" />
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="22,22,Auto">
+              <TextBlock Classes="small muted" Text="{l:T Wildcat.CaseLength}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="small" Text="{Binding LengthText}" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="1" Classes="small muted" Text="{l:T Wildcat.NeckLength}" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="small" Text="{Binding NeckText}" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="small" Text="{Binding EstimateText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </Grid>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="8">
+            <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{l:T Wildcat.Measure}" />
+            <TextBlock Classes="small faint" Text="{l:T Wildcat.MeasureHint}" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,110,44">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.EmptyCase}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding WeightBad}" Text="{Binding EmptyText}" AutomationProperties.Name="{l:T Wildcat.EmptyCase}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding MassUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="*,110,44">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.WithWater}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding WeightBad}" Text="{Binding WaterText}" AutomationProperties.Name="{l:T Wildcat.WithWater}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding MassUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <TextBlock Classes="small" Text="{Binding MeasuredText}" IsVisible="{Binding HasMeasured}" TextWrapping="Wrap" />
+            <Border Height="1" Background="{DynamicResource Ogive.Border}" Margin="0,2" />
+            <Grid ColumnDefinitions="*,170">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.Name}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Classes="field" Classes.bad="{Binding NameBad}" Text="{Binding NameText}" AutomationProperties.Name="{l:T Wildcat.Name}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,110,60">
+              <TextBlock Classes="muted" Text="{l:T Wildcat.YourPressure}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding PressureBad}" Text="{Binding PressureText}" AutomationProperties.Name="{l:T Wildcat.YourPressure}" ToolTip.Tip="{l:T Wildcat.PressureTip}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding PressureUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <TextBlock Classes="small faint" Text="{Binding PressureLine}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+        <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,10" IsVisible="{Binding HasParent}">
+          <StackPanel Spacing="4">
+            <TextBlock FontWeight="SemiBold" Text="{Binding CapacityText}" TextWrapping="Wrap" />
+            <TextBlock Classes="small faint" Text="{l:T Wildcat.NotLoadData}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      </ScrollViewer>
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" TextWrapping="Wrap" />
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Ok}" Text="{Binding SavedText}" IsVisible="{Binding HasSaved}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Wildcat.Close}" Command="{Binding CloseCommand}" />
+          <Button Classes="o primary" Content="{l:T Wildcat.Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" IsDefault="True" />
+        </StackPanel>
+      </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

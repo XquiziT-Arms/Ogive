@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:t="using:Ogive.Features.TextAsk"
+             x:Class="Ogive.Features.TextAsk.TextAskView"
+             x:DataType="t:TextAskModel"
+             IsVisible="{Binding IsOpen}">
+  <!-- A question answered with a line of text, over the sheet that asks it -->
+  <Border Background="{DynamicResource Ogive.Surface}" CornerRadius="10">
+    <Border Classes="card" Padding="18,16" MaxWidth="460" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="24">
+      <StackPanel Spacing="10">
+        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
+        <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Label}" />
+        <TextBox x:Name="AskBox" Classes="field" Text="{Binding Text, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Label}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="o primary" Command="{Binding DoneCommand}" Content="{Binding DoneText}" />
+          <Button Classes="o" Command="{Binding BackCommand}" Content="{l:T Bore.Cancel}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:a="using:Ogive.Features.Assist"
+             x:Class="Ogive.Features.Assist.TailView"
+             x:DataType="a:TailViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="640" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="heading" Text="{l:T Assist.TailTitle}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Assist.TailDescr}" />
+        </StackPanel>
+        <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Assist.TailTitle}">
+          <WrapPanel Orientation="Horizontal">
+            <c:SegButton Classes="o seg" IsOn="{Binding Flatbase}" Command="{Binding UseFlatbaseCommand}" Content="{l:T Assist.TailFlatbase}" />
+            <c:SegButton Classes="o seg" IsOn="{Binding Hollowbase}" Command="{Binding UseHollowbaseCommand}" Content="{l:T Assist.TailHollowbase}" />
+            <c:SegButton Classes="o seg" IsOn="{Binding HollowbaseRound}" Command="{Binding UseHollowbaseRoundCommand}" Content="{l:T Assist.TailHollowbaseRound}" />
+            <c:SegButton Classes="o seg" IsOn="{Binding Boattail}" Command="{Binding UseBoattailCommand}" Content="{l:T Assist.TailBoattail}" />
+          </WrapPanel>
+        </c:SegGroup>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+        <StackPanel Spacing="8" VerticalAlignment="Center">
+          <Grid ColumnDefinitions="*,140,44" IsVisible="{Binding UsesL}">
+            <TextBlock Classes="muted" Text="{l:T Assist.TailL}" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding LBad}" Text="{Binding LText}" AutomationProperties.Name="{l:T Assist.TailL}" />
+            <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding UnitLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </Grid>
+          <Grid ColumnDefinitions="*,140,44" IsVisible="{Binding UsesA}">
+            <TextBlock Classes="muted" Text="{l:T Assist.TailA}" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding ABad}" Text="{Binding AText}" AutomationProperties.Name="{l:T Assist.TailA}" />
+            <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding UnitLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </Grid>
+          <Grid ColumnDefinitions="*,140,44" IsVisible="{Binding UsesB}">
+            <TextBlock Classes="muted" Text="{l:T Assist.TailB}" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding BBad}" Text="{Binding BText}" AutomationProperties.Name="{l:T Assist.TailB}" />
+            <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding UnitLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </Grid>
+        </StackPanel>
+        <Border Grid.Column="1" Width="230" Height="210" Background="{DynamicResource Ogive.Bg}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10">
+          <c:TailShapeView Picture="{Binding Picture}" AutomationProperties.Name="{Binding PictureSpoken}" />
+        </Border>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Assist.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{l:T Assist.Apply}" Command="{Binding UseCommand}" IsEnabled="{Binding CanApply}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

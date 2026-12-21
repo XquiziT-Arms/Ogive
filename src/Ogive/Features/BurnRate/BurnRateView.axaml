@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:b="using:Ogive.Features.BurnRate"
+             x:Class="Ogive.Features.BurnRate.BurnRateView"
+             x:DataType="b:BurnRateViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" Padding="26,24,26,22">
+      <!-- in a low window the values scroll and the buttons stay in sight -->
+      <Grid RowDefinitions="*,Auto">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,0,-18,0">
+      <StackPanel Spacing="16" Margin="0,0,18,0">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="micro" Text="{l:T BurnRate.Bnp1BurnRateCaps}" />
+          <TextBlock Classes="heading" Text="{Binding PowderName}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19"
+                     Text="{l:T BurnRate.TheTwoValuesTheBnp1}" />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Classes="micro" Text="{l:T BurnRate.BaseCaps}" />
+          <c:SegGroup Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T BurnRate.PowderBase}">
+            <StackPanel Orientation="Horizontal">
+              <c:SegButton Classes="o seg" IsOn="{Binding Single}" Command="{Binding UseSingleCommand}" Content="{l:T BurnRate.SingleBase}" />
+              <c:SegButton Classes="o seg" IsOn="{Binding Double}" Command="{Binding UseDoubleCommand}" Content="{l:T BurnRate.DoubleBase}" />
+            </StackPanel>
+          </c:SegGroup>
+          <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding DefaultNote}" />
+        </StackPanel>
+        <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,12">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,150,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock FontWeight="SemiBold" Text="{l:T BurnRate.BurnRateCoefficientBa}" TextWrapping="Wrap" />
+                <TextBlock Classes="small faint" Text="{l:T BurnRate.InTheBooksUnit}" />
+              </StackPanel>
+              <TextBox x:Name="BaBox" Grid.Column="1" Classes="field num" Classes.bad="{Binding HasProblem}" Text="{Binding BaText}" FontWeight="SemiBold"
+                       AutomationProperties.Name="{l:T BurnRate.BurnRateCoefficientBa}" />
+              <TextBlock Grid.Column="2" Classes="small faint" Text="{Binding Unit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*">
+              <c:Icon Kind="info" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding SourceText}" />
+                <!-- What the load runs with (its User line, the Kolbe default or a starting value) -->
+                <TextBlock x:Name="UsedRow" Classes="small muted" TextWrapping="Wrap" Text="{Binding UsedText}" IsVisible="{Binding HasUsed}" ToolTip.Tip="{l:T KolbeList.LoadBaTip}" />
+              </StackPanel>
+            </Grid>
+            <!-- The load keeps another Ba than your powders hold -->
+            <Grid x:Name="DiffersRow" ColumnDefinitions="*,Auto" IsVisible="{Binding HasDiffers}">
+              <TextBlock Classes="small muted" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding DiffersNote}" />
+              <Button Grid.Column="1" Classes="o soft" Padding="10,3" Margin="10,0,0,0" VerticalAlignment="Center" Content="{Binding UseYoursText}"
+                      Command="{Binding UseYoursCommand}" AutomationProperties.Name="{Binding UseYoursText}" />
+            </Grid>
+            <TextBlock x:Name="SettingsRow" Classes="small muted" TextWrapping="Wrap" Text="{Binding SettingsNote}" IsVisible="{Binding HasSettingsNote}" />
+            <!-- The propellant force Kolbe's model runs with and the heat of explosion that goes with it (read only) -->
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+              <TextBlock Classes="small muted" Text="{l:T KolbeList.Force}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="{Binding ForceTip}" />
+              <TextBlock Grid.Column="1" Classes="small num" Text="{Binding ForceText}" VerticalAlignment="Center" ToolTip.Tip="{Binding ForceTip}" />
+              <TextBlock Grid.Column="2" Classes="small muted" Text="{l:T KolbeList.Qex}" VerticalAlignment="Center" Margin="12,0,8,0" ToolTip.Tip="{Binding QexTip}" />
+              <TextBlock Grid.Column="3" Classes="small num" Text="{Binding QexText}" VerticalAlignment="Center" ToolTip.Tip="{Binding QexTip}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding GasTip}" Background="Transparent">
+              <TextBlock Classes="small muted" Text="Kolbe γ / n" VerticalAlignment="Center" />
+              <TextBlock x:Name="GasRow" Classes="small num" Text="{Binding GasText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Button Classes="o soft" HorizontalAlignment="Left" Command="{Binding ChooseFromListCommand}" IsEnabled="{Binding HasPowder}" AutomationProperties.Name="{l:T KolbeList.ChooseFromList}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="search" Size="13" /><TextBlock Text="{l:T KolbeList.ChooseFromList}" /></StackPanel>
+        </Button>
+        <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="Auto,*">
+          <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap" Text="{l:T BurnRate.ASimulationNotLoadData}" />
+        </Grid>
+      </StackPanel>
+      </ScrollViewer>
+      <StackPanel Grid.Row="1" Spacing="16" Margin="0,16,0,0">
+        <Border Classes="rule" />
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Button Classes="o" Height="34" Padding="14,0" Content="{Binding ForgetText}" Command="{Binding ForgetCommand}" IsVisible="{Binding CanForget}"
+                  ToolTip.Tip="{l:T BurnRate.RemovesYourValueForThis}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{l:T BurnRate.SaveAsMyValue}" Command="{Binding SaveCommand}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

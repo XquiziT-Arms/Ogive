@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Renders Ogive's screens and its app icon to PNG without a display (Avalonia.Headless + Skia).
+       dotnet run -project tools/Ogive.Shots - [output folder] -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Ogive.Shots</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.4" />
+    <ProjectReference Include="../../src/Ogive/Ogive.csproj" />
+    <ProjectReference Include="../../src/Ogive.ShellEx/Ogive.ShellEx.csproj" />   <!-- The Explorer thumbnail and preview scenes -->
+    <Compile Include="$(GmpRoot)tests/TestSupport/ImportFixtures.cs" Link="Gmp/ImportFixtures.cs" />
+    <AssemblyMetadata Include="GmpRoot" Value="$([System.IO.Path]::GetFullPath('$(GmpRoot)'))" />
+  </ItemGroup>
+</Project>

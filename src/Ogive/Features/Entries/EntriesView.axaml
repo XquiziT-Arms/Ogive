@@ -1,0 +1,374 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:v="using:Ogive.Features.Canvas"
+             xmlns:n="using:Ogive.Features.Entries"
+             x:Class="Ogive.Features.Entries.EntriesView"
+             x:DataType="n:EntriesViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <!-- As tall as the window allows, so the values are not kept in a short scroll box -->
+    <Border Classes="overlay" Width="900" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static n:EntriesView.Room}}" Margin="24,64,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="0">
+      <Grid ColumnDefinitions="300,Auto,*" RowDefinitions="Auto,*" IsEnabled="{Binding MainEnabled}">
+
+        <!-- header -->
+        <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" Margin="26,22,18,16">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Entries.YourEntries}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T Entries.YourOwnCartridgesBulletsAnd}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{l:T About.Close}" AutomationProperties.Name="{l:T About.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <!-- the list -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" Margin="18,0,12,18">
+          <c:SegGroup Classes="segments" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Entries.KindOfEntry}">
+            <ItemsControl ItemsSource="{Binding Kinds}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><l:EvenRow /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="n:EntryKind">
+                  <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="6,0"
+                          Command="{Binding $parent[UserControl].((n:EntriesViewModel)DataContext).ShowKindCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{Binding Title}" />
+                      <TextBlock Text="{Binding Count}" Opacity="0.6" />
+                    </StackPanel>
+                  </c:SegButton>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </c:SegGroup>
+          <Grid Grid.Row="1" ColumnDefinitions="*,8,Auto" Margin="0,10,0,8">
+            <TextBox x:Name="QueryBox" Classes="field" Text="{Binding Query}" PlaceholderText="{l:T Entries.FilterByName}"
+                     AutomationProperties.Name="{l:T Entries.FilterByName}" />
+            <Button Grid.Column="2" Classes="o" Height="34" Padding="12,0" Command="{Binding NewCommand}" ToolTip.Tip="{l:T Entry.NewTip}"
+                    AutomationProperties.Name="{l:T Entry.New}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="plus" Size="13" />
+                <TextBlock Text="{l:T Entry.New}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <!-- what is listed (GMP's filters): cartridges by standard, type and origin; bullets by maker, caliber and weight;
+               powders by maker (13.15) -->
+          <ItemsControl x:Name="FilterRow" Grid.Row="2" ItemsSource="{Binding Filters}" IsVisible="{Binding HasFilters}" Margin="0,0,0,8">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" ColumnSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="n:ColumnFilterViewModel">
+                <Button Classes="o filter" Classes.on="{Binding IsActive}" Height="NaN" MinHeight="38" MinWidth="0" Padding="8,3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        ToolTip.Tip="{Binding Spoken}" AutomationProperties.Name="{Binding Spoken}">
+                  <StackPanel>
+                    <TextBlock Classes="micro" Text="{Binding Header}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="small" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                        <StackPanel MinWidth="170" Margin="2,0,14,0">
+                          <CheckBox IsChecked="{Binding All}" Margin="0,1" Content="{l:T Entries.Filter.All}" AutomationProperties.Name="{l:T Entries.Filter.All}" />
+                          <ItemsControl ItemsSource="{Binding Choices}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="n:FilterChoice">
+                                <CheckBox IsChecked="{Binding IsOn}" Margin="0,1" Content="{Binding Text}" AutomationProperties.Name="{Binding Text}" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </ScrollViewer>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <Panel>
+              <ItemsControl x:Name="RowList" ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:EntryRow">
+                    <Button Classes="o row" Classes.on="{Binding IsSelected}" HorizontalAlignment="Stretch" Height="NaN" MinHeight="44" Padding="10,6"
+                            Command="{Binding $parent[UserControl].((n:EntriesViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Spoken}">
+                      <StackPanel Spacing="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" FontWeight="Medium" />
+                        <TextBlock Classes="small faint" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="small muted" Text="{Binding EmptyText}" IsVisible="{Binding !HasRows}" TextWrapping="Wrap" LineHeight="19" Margin="6,10,6,0" />
+              <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding FileProblem}" IsVisible="{Binding HasFileProblem}"
+                         TextWrapping="Wrap" Margin="6,10,6,0" />
+            </Panel>
+          </ScrollViewer>
+          <!-- how many are listed, and for cartridges what can be done to all of them -->
+          <StackPanel x:Name="ListedRow" Grid.Row="4" IsVisible="{Binding HasFilters}" Spacing="6" Margin="2,10,0,0">
+            <!-- 13.18: one tick for every filter, on the count's line (the sheet is short at 250%);
+                 the filters are kept for the run anyway, ticked also for the next start -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Classes="small" Text="{Binding ListedText}" VerticalAlignment="Center" />
+              <CheckBox x:Name="RememberFilters" Grid.Column="1" MinHeight="0" Padding="6,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        IsVisible="{Binding HasRememberFilters}" IsChecked="{Binding FilterPrefs.Remember, FallbackValue=False}"
+                        ToolTip.Tip="{l:T Entries.Filter.RememberTip}" AutomationProperties.Name="{l:T Entries.Filter.Remember}"
+                        AutomationProperties.HelpText="{l:T Entries.Filter.RememberTip}">
+                <TextBlock Classes="small" Text="{l:T Entries.Filter.Remember}" TextWrapping="Wrap" />
+              </CheckBox>
+            </Grid>
+            <Button Classes="o" Height="NaN" MinHeight="30" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding LinkListedCommand}"
+                    IsVisible="{Binding IsCartridges}" IsEnabled="{Binding HasRows}" AutomationProperties.Name="{l:T Entries.Filter.Link}">
+              <TextBlock Text="{l:T Entries.Filter.Link}" TextWrapping="Wrap" />
+            </Button>
+            <Button Classes="o" Height="NaN" MinHeight="30" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding RemoveSuffixListedCommand}"
+                    IsVisible="{Binding IsCartridges}" IsEnabled="{Binding HasRows}" AutomationProperties.Name="{l:T Entries.Filter.Suffix}">
+              <TextBlock Text="{l:T Entries.Filter.Suffix}" TextWrapping="Wrap" />
+            </Button>
+          </StackPanel>
+          <!-- where the entries come from -->
+          <StackPanel Grid.Row="5" Spacing="6" Margin="2,10,0,0">
+            <TextBlock Classes="small faint" Text="{Binding SourceText}" TextWrapping="Wrap" ToolTip.Tip="{Binding SourceFolder}" />
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding SourceSkipped}" IsVisible="{Binding HasSourceSkipped}" TextWrapping="Wrap" />
+            <Button Classes="o" HorizontalAlignment="Left" Height="30" Padding="12,0" Content="{l:T Library.Choose}" Command="{Binding ChooseDatabaseNowCommand}"
+                    ToolTip.Tip="{l:T Library.ChooseTip}" />
+          </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Grid.Column="1" Width="1" Background="{DynamicResource Ogive.Border}" Margin="0,0,0,18" />
+
+        <!-- the entry -->
+        <Grid Grid.Row="1" Grid.Column="2" RowDefinitions="Auto,*,Auto" Margin="22,0,24,18" IsVisible="{Binding HasSelection}" IsEnabled="{Binding MainEnabled}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="micro" Text="{Binding KindLabel}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="small faint" Text="{Binding Stamp}" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="*,10,2*,10,*">
+              <StackPanel Spacing="5" IsVisible="{Binding HasMaker}">
+                <TextBlock Classes="micro" Text="{l:T Entries.MakerCaps}" />
+                <TextBox Classes="field" Text="{Binding Maker}" PlaceholderText="{l:T Entries.Maker}" AutomationProperties.Name="{l:T Entries.Maker}" AutomationProperties.HelpText="{Binding MakerTip}" ToolTip.Tip="{Binding MakerTip, Converter={x:Static c:TipConverter.Instance}}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="5" IsVisible="{Binding HasMaker}">
+                <TextBlock Classes="micro" Text="{l:T Entries.NameCaps}" />
+                <TextBox Classes="field" Classes.bad="{Binding HasProblem}" Text="{Binding Name}" PlaceholderText="{l:T Entries.Name}" AutomationProperties.Name="{l:T Entries.Name}" AutomationProperties.HelpText="{Binding NameTip}" ToolTip.Tip="{Binding NameTip, Converter={x:Static c:TipConverter.Instance}}" />
+              </StackPanel>
+              <StackPanel Grid.Column="4" Spacing="5" IsVisible="{Binding HasMaker}">
+                <TextBlock Classes="micro" Text="{l:T Entries.LotCaps}" />
+                <TextBox Classes="field" Text="{Binding Lot}" PlaceholderText="{l:T Entries.Optional}" AutomationProperties.Name="{l:T Entries.Lot}" AutomationProperties.HelpText="{Binding LotTip}" ToolTip.Tip="{Binding LotTip, Converter={x:Static c:TipConverter.Instance}}" />
+              </StackPanel>
+              <StackPanel Grid.ColumnSpan="5" Spacing="5" IsVisible="{Binding !HasMaker}">
+                <TextBlock Classes="micro" Text="{l:T Entries.NameCaps}" />
+                <TextBox Classes="field" Classes.bad="{Binding HasProblem}" Text="{Binding Name}" PlaceholderText="{l:T Entries.Name}" AutomationProperties.Name="{l:T Entries.CartridgeName}" AutomationProperties.HelpText="{Binding NameTip}" ToolTip.Tip="{Binding NameTip, Converter={x:Static c:TipConverter.Instance}}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-10,14,-6,0">
+            <StackPanel Spacing="4">
+              <!-- a powder's two pictures (GMP's Picture and Detail picture) -->
+              <ItemsControl ItemsSource="{Binding Pictures}" IsVisible="{Binding HasPictures}" Margin="10,0,10,6">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:EntryPictureViewModel">
+                    <StackPanel Spacing="6" Margin="0,0,0,10">
+                      <TextBlock Classes="micro" Text="{Binding Title}" />
+                      <Grid ColumnDefinitions="160,*">
+                        <Border Width="150" Height="100" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource Ogive.Surface}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1">
+                          <Button Classes="o" Padding="0" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Width="148" Height="98" Command="{Binding ShowCommand}" IsEnabled="{Binding HasPicture}"
+                                  ToolTip.Tip="{l:T Entries.Pic.OpenTip}" AutomationProperties.Name="{Binding Title}">
+                            <Panel>
+                              <c:BytesImage Data="{Binding Data}" Stretch="Uniform" Width="148" Height="98" AutomationProperties.Name="{Binding Title}" />
+                              <TextBlock Classes="small faint" Text="{l:T Entries.Pic.NoPicture}" IsVisible="{Binding !HasPicture}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Panel>
+                          </Button>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                          <TextBlock Classes="small muted" Text="{Binding Caption}" TextWrapping="Wrap" />
+                          <WrapPanel>
+                            <Button Classes="o" Height="30" Padding="12,0" Margin="0,0,8,6" Content="{l:T Entries.Pic.Set}" Command="{Binding SetCommand}" IsEnabled="{Binding Idle}" ToolTip.Tip="{l:T Entries.Pic.SetTip}" />
+                            <Button Classes="o" Height="30" Padding="12,0" Margin="0,0,8,6" Content="{l:T Entries.Pic.Choose}" Command="{Binding ChooseCommand}" IsEnabled="{Binding Idle}" ToolTip.Tip="{l:T Entries.Pic.ChooseTip}" />
+                            <Button Classes="o" Height="30" Padding="12,0" Margin="0,0,8,6" Content="{l:T Entries.Pic.Remove}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemoveNow}" ToolTip.Tip="{l:T Entries.Pic.RemoveTip}" />
+                          </WrapPanel>
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding PictureProblem}" IsVisible="{Binding HasPictureProblem}" TextWrapping="Wrap" Margin="10,0" />
+              <ItemsControl ItemsSource="{Binding Fields}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:FieldViewModel">
+                    <c:ScrubField Field="{Binding}" Margin="0,0,10,0" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <!-- the other columns: details, drawing dimensions, notes -->
+              <ItemsControl ItemsSource="{Binding Extras}" Margin="10,6,10,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="n:EntryExtraViewModel">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="micro" Text="{Binding Heading}" IsVisible="{Binding HasHeading}" Margin="0,14,0,2" />
+                      <Grid ColumnDefinitions="150,*,Auto,48" IsVisible="{Binding SingleLine}" Margin="0,2">
+                        <TextBlock Classes="small muted" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                        <TextBox Grid.Column="1" Classes="field" Classes.bad="{Binding Invalid}" Text="{Binding Text}" AutomationProperties.Name="{Binding Label}"
+                                 AutomationProperties.HelpText="{Binding Tip}" ToolTip.Tip="{Binding Tip, Converter={x:Static c:TipConverter.Instance}}" />
+                        <Button Grid.Column="2" Classes="o" Height="34" Padding="12,0" Margin="8,0,0,0" IsVisible="{Binding HasButton}" Content="{Binding ButtonText}" Command="{Binding PressCommand}"
+                                IsEnabled="{Binding CanPress}" ToolTip.Tip="{Binding ButtonTip}" AutomationProperties.Name="{Binding ButtonText}" />
+                        <TextBlock Grid.Column="3" Classes="small faint" Text="{Binding Unit}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                      </Grid>
+                      <StackPanel IsVisible="{Binding Multiline}" Spacing="4">
+                        <TextBlock Classes="small muted" Text="{Binding Label}" />
+                        <TextBox Classes="field" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="160" AutomationProperties.Name="{Binding Label}"
+                                 AutomationProperties.HelpText="{Binding Tip}" ToolTip.Tip="{Binding Tip, Converter={x:Static c:TipConverter.Instance}}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <StackPanel Grid.Row="2" Spacing="10" Margin="0,12,0,0">
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="Auto,*">
+              <c:Icon Kind="shield" Size="13" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <TextBlock Grid.Column="1" Classes="small faint" TextWrapping="Wrap"
+                         Text="{l:T Entries.TheseValuesFeedASimulation}" />
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsStored}">
+                <Button Classes="o" Height="34" Padding="14,0" Command="{Binding DeleteCommand}" ToolTip.Tip="{l:T Entries.DeletesThisEntryFromYour}" AutomationProperties.Name="{l:T Entries.DeleteEntry}">
+                  <TextBlock Text="{l:T Entries.DeleteEntry}" Foreground="{DynamicResource Ogive.Danger}" />
+                </Button>
+                <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Entry.Duplicate}" Command="{Binding DuplicateCommand}" ToolTip.Tip="{l:T Entry.DuplicateTip}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Entries.Revert}" Command="{Binding RevertCommand}" IsEnabled="{Binding Dirty}"
+                        IsVisible="{Binding IsStored}" ToolTip.Tip="{l:T Entries.BackToTheEntryAs}" />
+                <Button x:Name="SaveButton" Classes="o primary" Content="{Binding SaveText}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" IsDefault="True" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="1" Grid.Column="2" IsVisible="{Binding NoneSelected}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="40,0,40,60">
+          <c:Icon Kind="library" Size="26" Foreground="{DynamicResource Ogive.TextFaint}" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" Text="{l:T Entries.NothingToEditHereYet}" HorizontalAlignment="Center" />
+        </StackPanel>
+        <!-- Two or more entries selected -->
+        <StackPanel x:Name="SeveralPanel" Grid.Row="1" Grid.Column="2" IsVisible="{Binding HasSeveral}" IsEnabled="{Binding MainEnabled}"
+                    VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="40,0,40,60">
+          <c:Icon Kind="library" Size="26" Foreground="{DynamicResource Ogive.TextFaint}" HorizontalAlignment="Center" />
+          <TextBlock Classes="heading" Text="{Binding SeveralText}" HorizontalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="small muted" Text="{l:T Entries.Several.Hint}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" LineHeight="19" MaxWidth="380" />
+          <WrapPanel HorizontalAlignment="Center" ItemSpacing="8" LineSpacing="8" Margin="0,6,0,0">
+            <Button Classes="o" Height="34" Padding="14,0" Command="{Binding DeleteSeveralCommand}" AutomationProperties.Name="{l:T Entries.Delete}">
+              <TextBlock Text="{l:T Entries.Delete}" Foreground="{DynamicResource Ogive.Danger}" />
+            </Button>
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Entry.Duplicate}" Command="{Binding DuplicateSeveralCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <!-- GMP's own pictures, to choose one -->
+    <Panel x:Name="PickerLayer" IsVisible="{Binding PickerOpen}">
+      <Border Classes="scrim" />
+      <Border x:Name="PickerCard" Classes="overlay" Width="560" MaxHeight="560" Margin="24,150,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="22">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+          <TextBlock Classes="heading" Text="{Binding PickerTitle}" TextWrapping="Wrap" />
+          <TextBox x:Name="PickerQueryBox" Grid.Row="1" Classes="field" Text="{Binding PickerQuery}" PlaceholderText="{l:T Entries.FilterByName}" AutomationProperties.Name="{l:T Entries.FilterByName}" />
+          <Grid Grid.Row="2" ColumnDefinitions="*,12,200" MinHeight="220">
+            <!-- the list in the theme's own colours, rows as the palette's -->
+            <Border CornerRadius="8" Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" Padding="4" IsVisible="{Binding HasLibraryPictures}">
+              <ListBox Classes="plain" ItemsSource="{Binding Choices}" SelectedItem="{Binding Chosen}" AutomationProperties.Name="{Binding PickerTitle}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="n:PictureChoice">
+                    <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}" Height="30" Padding="10,0">
+                      <TextBlock Text="{Binding Shown}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Shown}" />
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+            <Border Grid.Column="2" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource Ogive.Surface}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" Height="160" VerticalAlignment="Top">
+              <Panel>
+                <c:BytesImage Data="{Binding ChosenData}" Stretch="Uniform" AutomationProperties.Name="{l:T Entries.Pic.ChooseFile}" />
+                <StackPanel IsVisible="{Binding NoChosenData}" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12">
+                  <c:Icon Kind="library" Size="20" Foreground="{DynamicResource Ogive.TextFaint}" HorizontalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{l:T Entries.Pic.PickToSee}" TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+              </Panel>
+            </Border>
+            <TextBlock Classes="small muted" Text="{Binding PickerEmpty}" IsVisible="{Binding !HasLibraryPictures}" TextWrapping="Wrap" />
+          </Grid>
+          <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding ClosePickerCommand}" />
+            <Button Classes="o primary" Content="{l:T Entries.Pic.Use}" Command="{Binding UseChosenCommand}" IsEnabled="{Binding Chosen, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Panel>
+
+    <!-- one datasheet link for every cartridge listed -->
+    <Panel x:Name="LinkLayer" IsVisible="{Binding LinkOpen}">
+      <Border Classes="scrim" />
+      <Border x:Name="LinkCard" Classes="overlay" Width="560" Margin="24,150,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="22">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="heading" Text="{l:T Entries.Col.cippdf}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding LinkPrompt}" TextWrapping="Wrap" />
+          <TextBox x:Name="LinkBox" Classes="field" Text="{Binding LinkText}" PlaceholderText="https://" AutomationProperties.Name="{Binding LinkPrompt}" />
+          <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding LinkProblem}" IsVisible="{Binding HasLinkProblem}" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Assertive" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding CloseLinkCommand}" />
+            <Button Classes="o primary" IsDefault="{Binding LinkOpen}" Content="{l:T Shell.Save}" Command="{Binding UseLinkCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+
+    <!-- GMP's UBCS chart -->
+    <Panel x:Name="ChartLayer" IsVisible="{Binding ChartOpen}">
+      <Border Classes="scrim" />
+      <Border x:Name="ChartCard" Classes="overlay" Width="900" MaxHeight="640" Margin="24,90,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="22">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" x:DataType="n:EntriesViewModel">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="heading" Text="{l:T Entries.Ubcs.Title}" />
+            <TextBlock Classes="muted" Text="{Binding Chart.Name}" TextWrapping="Wrap" />
+          </StackPanel>
+          <TextBlock Grid.Row="1" Classes="heading" Text="{Binding Chart.CodeText}" AutomationProperties.Name="{l:T Entries.Ubcs.Code}" />
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Chart.Attributes}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="n:UbcsAttributeViewModel">
+                  <StackPanel Spacing="3" Margin="0,0,14,12">
+                    <TextBlock Classes="micro" Text="{Binding Heading}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Heading}" />
+                    <ItemsControl ItemsSource="{Binding Choices}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:UbcsChoiceViewModel">
+                          <Button Classes="o row" Classes.on="{Binding IsPicked}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="26" Padding="8,3"
+                                  Command="{Binding PickCommand}" AutomationProperties.Name="{Binding Label}">
+                            <TextBlock Classes="small" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Entries.Ubcs.Clear}" Command="{Binding Chart.ClearCommand}" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Bore.Cancel}" Command="{Binding CloseChartCommand}" />
+              <Button Classes="o primary" Content="{l:T Entries.Ubcs.Apply}" Command="{Binding ApplyChartCommand}" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </Panel>
+  </Panel>
+</UserControl>

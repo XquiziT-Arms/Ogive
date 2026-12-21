@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Company>XquiziT Arms</Company>
+    <Authors>XquiziT Arms</Authors>
+    <Copyright>Copyright © 2026 XquiziT Arms</Copyright>
+    <!-- GMP's checkout (read only): next to this repo by default. Ogive compiles GMP's engine and core from there,
+         so its numbers are GMP's. Override with -p:GmpRoot=/path/to/GRTMultiPlatform/ -->
+    <GmpRoot Condition="'$(GmpRoot)' == ''">$(MSBuildThisFileDirectory)../GRTMultiPlatform/</GmpRoot>
+    <GmpRoot>$([MSBuild]::EnsureTrailingSlash('$(GmpRoot)'))</GmpRoot>
+    <!-- Whether Ogive carries its self-test's example loads (GMP's validation files; see
+         src/Ogive/SelfTest/Examples.targets). On for development; packaging/package.sh builds with
+         -p:OgiveSelfTestExamples=false, and the source zip's copy of this file says false. -->
+    <OgiveSelfTestExamples Condition="'$(OgiveSelfTestExamples)' == ''">false</OgiveSelfTestExamples>
+  </PropertyGroup>
+</Project>

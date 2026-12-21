@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ogive's Windows installer. One exe: this program with the portable build appended as a zip
+       (Payload.cs). Per user (%LOCALAPPDATA%\Programs\Ogive, HKCU only), no admin, nothing downloaded. A copy without
+       the zip is the uninstaller. No Avalonia and no GMP code: it only copies files and writes the user's registry. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>OgiveSetup</AssemblyName>
+    <RootNamespace>Ogive.Setup</RootNamespace>
+    <Product>Ogive</Product>
+    <AssemblyTitle>Ogive Setup</AssemblyTitle>
+    <Company></Company>
+    <Authors></Authors>
+    <Copyright></Copyright>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <!-- "setup" in a file name makes Windows ask for admin unless the manifest says otherwise: it says asInvoker -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('..\Ogive\Assets\Ogive.ico')">..\Ogive\Assets\Ogive.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Setup's words, from Ogive's own language files -->
+    <EmbeddedResource Include="..\Ogive\Lang\*.json" LogicalName="Ogive.Lang.%(Filename).json" Link="Lang\%(Filename).json" />
+    <InternalsVisibleTo Include="Ogive.Tests" />
+  </ItemGroup>
+  <!-- One version source: Ogive's own (src/Ogive/Ogive.csproj), read before the version attributes are made -->
+  <Target Name="OgiveVersion" BeforeTargets="GetAssemblyVersion">
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)../Ogive/Ogive.csproj" Query="/Project/PropertyGroup/Version/text()">
+      <Output TaskParameter="Result" PropertyName="Version" />
+    </XmlPeek>
+  </Target>
+</Project>

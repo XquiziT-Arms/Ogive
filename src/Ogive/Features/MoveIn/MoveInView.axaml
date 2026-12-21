@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:m="using:Ogive.Features.MoveIn"
+             x:Class="Ogive.Features.MoveIn.MoveInView"
+             x:DataType="m:MoveInViewModel">
+  <UserControl.Styles>
+    <!-- the chosen setup -->
+    <Style Selector="Button.setup.on /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ogive.AccentLine}" />
+      <Setter Property="Background" Value="{DynamicResource Ogive.AccentSoft}" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="680" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- header -->
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+          <c:Icon Kind="down" Size="18" Foreground="{DynamicResource Ogive.Accent}" VerticalAlignment="Top" Margin="0,3,10,0" />
+          <StackPanel Grid.Column="1" Spacing="5">
+            <TextBlock Classes="heading" Text="{Binding Heading}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T MoveIn.Detail}" IsVisible="{Binding !IsReport}" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="o icon" Width="32" Height="32" Padding="0" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CloseCommand}"
+                  IsEnabled="{Binding CanClose}" ToolTip.Tip="{l:T MoveIn.Close}" AutomationProperties.Name="{l:T MoveIn.Close}">
+            <c:Icon Kind="close" Size="15" />
+          </Button>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+          <StackPanel Margin="0,0,10,0" Spacing="14">
+            <!-- looking -->
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsLooking}">
+              <c:Icon Kind="search" Size="14" Foreground="{DynamicResource Ogive.TextMuted}" VerticalAlignment="Center" />
+              <TextBlock Classes="small muted" Text="{l:T MoveIn.Looking}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+
+            <!-- nothing found -->
+            <TextBlock Classes="small" TextWrapping="Wrap" LineHeight="19" Text="{l:T MoveIn.NothingFound}" IsVisible="{Binding IsNothing}" AutomationProperties.LiveSetting="Polite" />
+
+            <!-- choose -->
+            <StackPanel Spacing="14" IsVisible="{Binding IsChoose}">
+              <TextBlock Classes="micro" Text="{l:T MoveIn.Found}" />
+              <ItemsControl x:Name="SetupList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:T MoveIn.Found}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="m:MoveInRow">
+                    <Button Classes="o setup" Classes.on="{Binding On}" HorizontalAlignment="Stretch" Height="NaN" MinHeight="44" HorizontalContentAlignment="Stretch" Padding="14,10" Margin="0,0,0,8"
+                            Command="{Binding $parent[UserControl].((m:MoveInViewModel)DataContext).PickCommand}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding SpokenName}">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <c:Icon Kind="check" Size="14" Foreground="{DynamicResource Ogive.Accent}" IsVisible="{Binding On}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                        <StackPanel Grid.Column="1" Spacing="3">
+                          <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                          <TextBlock Classes="small faint" Text="{Binding Folder}" ToolTip.Tip="{Binding Folder}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small muted" Text="{Binding Summary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Border Classes="card" Padding="16,14" IsVisible="{Binding Chosen, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="micro" Text="{l:T MoveIn.Bring}" />
+                  <CheckBox IsChecked="{Binding BringEntries}" IsVisible="{Binding HasEntries}" Content="{Binding EntriesText}" />
+                  <CheckBox IsChecked="{Binding BringPowders}" IsVisible="{Binding HasPowders}" Content="{Binding PowdersText}" />
+                  <CheckBox IsChecked="{Binding BringLoads}" IsVisible="{Binding HasLoads}" Content="{Binding LoadsText}" />
+                  <CheckBox IsChecked="{Binding BringSettings}" IsVisible="{Binding HasSettings}" Content="{Binding SettingsText}" />
+                  <TextBlock Classes="micro" Text="{l:T MoveIn.How}" Margin="0,6,0,0" />
+                  <StackPanel Spacing="4" IsVisible="{Binding CanInPlace}">
+                    <RadioButton GroupName="MoveInHow" IsChecked="{Binding InPlace}" Content="{Binding InPlaceText}" />
+                    <RadioButton GroupName="MoveInHow" IsChecked="{Binding IsCopy}" Content="{Binding CopyText}" />
+                  </StackPanel>
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" LineHeight="18" Text="{Binding HowText}" />
+                </StackPanel>
+              </Border>
+
+              <StackPanel Spacing="4" IsVisible="{Binding HasChosenSkipped}">
+                <TextBlock Classes="micro" Text="{l:T MoveIn.WillSkip}" />
+                <ItemsControl ItemsSource="{Binding ChosenSkipped}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:MoveInLine">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                        <c:Icon Kind="alert" Size="13" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                        <TextBlock Grid.Column="1" Classes="small" Text="{Binding Text}" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- report -->
+            <ItemsControl x:Name="ReportList" ItemsSource="{Binding Lines}" IsVisible="{Binding IsReport}" AutomationProperties.Name="{l:T MoveIn.ReportTitle}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:MoveInLine">
+                  <Grid ColumnDefinitions="22,*" Margin="0,3" Focusable="True" AutomationProperties.Name="{Binding Text}">
+                    <c:Icon Kind="info" Size="13" Foreground="{DynamicResource Ogive.TextMuted}" IsVisible="{Binding IsFound}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <c:Icon Kind="check" Size="13" Foreground="{DynamicResource Ogive.Accent}" IsVisible="{Binding IsDone}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <c:Icon Kind="alert" Size="13" Foreground="{DynamicResource Ogive.Warn}" IsVisible="{Binding IsSkipped}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="18" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Warn}" TextWrapping="Wrap" Text="{Binding Note}"
+                       IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Classes="small faint" TextWrapping="Wrap" LineHeight="18" Text="{l:T MoveIn.ReadOnly}" IsVisible="{Binding !IsReport}" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- buttons -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0">
+          <Button Classes="o" Height="34" Padding="14,0" Content="{l:T MoveIn.LookElsewhere}" Command="{Binding LookElsewhereCommand}"
+                  IsVisible="{Binding !IsReport}" IsEnabled="{Binding CanClose}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T MoveIn.NotNow}" Command="{Binding CloseCommand}" IsVisible="{Binding !IsReport}" IsEnabled="{Binding CanClose}" />
+            <Button Classes="o primary" Content="{Binding GoText}" Command="{Binding GoCommand}" IsEnabled="{Binding CanGo}" IsVisible="{Binding IsChoose}" />
+            <Button Classes="o primary" Content="{l:T MoveIn.Done}" Command="{Binding CloseCommand}" IsVisible="{Binding IsReport}" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

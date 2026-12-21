@@ -1,0 +1,128 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:a="using:Ogive.Features.Assist"
+             xmlns:c="using:Ogive.Controls"
+             x:Class="Ogive.Features.Assist.PcdView"
+             x:DataType="a:PcdViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border Classes="overlay" Width="780" MaxHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24,26,22">
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Text="{l:T Assist.PcdTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Assist.PcdDescr}" />
+              <TextBlock Classes="small faint" Text="{Binding UnitsText}" TextWrapping="Wrap" />
+            </StackPanel>
+            <!-- The weights kept per brass lot -->
+            <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="small muted" Text="{l:T Cases.PcdNoLots}" IsVisible="{Binding NoLots}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="Auto,*,Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding HasLots}">
+                  <TextBlock Classes="small muted" Text="{l:T Cases.PcdLot}" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding Lots}" SelectedItem="{Binding Lot}" HorizontalAlignment="Stretch" PlaceholderText="{l:T Cases.PcdChooseLot}"
+                            AutomationProperties.Name="{l:T Cases.PcdLot}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="a:PcdLotChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <Button Grid.Column="2" Classes="o soft" Command="{Binding KeepCommand}" IsEnabled="{Binding CanKeep}" ToolTip.Tip="{l:T Cases.KeepTip}" AutomationProperties.Name="{l:T Cases.Keep}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="save" Size="13" /><TextBlock Text="{l:T Cases.Keep}" /></StackPanel>
+                  </Button>
+                  <ComboBox Grid.Column="3" ItemsSource="{Binding Sets}" SelectedItem="{Binding FillSet}" IsEnabled="{Binding HasSets}" HorizontalAlignment="Stretch" PlaceholderText="{l:T Cases.NoSets}"
+                            AutomationProperties.Name="{l:T Cases.SetPick}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="a:PcdSetChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <Button Grid.Column="4" Classes="o soft" Command="{Binding FillFromLotCommand}" IsEnabled="{Binding CanFill}" ToolTip.Tip="{l:T Cases.FillTip}" AutomationProperties.Name="{l:T Cases.Fill}"
+                          Content="{l:T Cases.Fill}" />
+                </Grid>
+                <!-- What sorting needs and what bulk density needs -->
+                <TextBlock Classes="small faint" Text="{l:T Assist.PcdSortHint}" TextWrapping="Wrap" IsVisible="{Binding HasLots}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Classes="small faint" Text="{Binding LotNote}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding LotNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                             AutomationProperties.LiveSetting="Polite" />
+                  <!-- Fill wrote over typed weights; this brings them back -->
+                  <Button Grid.Column="1" Classes="o soft" Command="{Binding PutBackCommand}" IsVisible="{Binding CanPutBack}" ToolTip.Tip="{l:T Cases.PutBackTip}"
+                          AutomationProperties.Name="{l:T Cases.PutBack}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="undo" Size="13" /><TextBlock Text="{l:T Cases.PutBack}" /></StackPanel>
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <Grid ColumnDefinitions="28,*,*,*,92,92" ColumnSpacing="8" Margin="0,0,18,0">
+              <TextBlock Grid.Column="1" Classes="small muted" Text="{l:T Assist.PcdEmpty}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="2" Classes="small muted" Text="{l:T Assist.PcdPowderFilled}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="3" Classes="small muted" Text="{l:T Assist.PcdWaterFilled}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="4" Classes="small muted" Text="{l:T Assist.PcdPowder}" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="5" Classes="small muted" Text="{l:T Assist.PcdWater}" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Bottom" />
+            </Grid>
+            <ScrollViewer MaxHeight="232" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,-6,0,0">
+              <ItemsControl ItemsSource="{Binding Cases}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="a:PcdCaseViewModel">
+                    <Grid ColumnDefinitions="28,*,*,*,92,92" ColumnSpacing="8" Margin="0,0,18,0">
+                      <TextBlock Classes="small faint" Text="{Binding NumberText}" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Classes="field num" Classes.bad="{Binding EmptyBad}" Text="{Binding EmptyText}" AutomationProperties.Name="{Binding EmptyName}" />
+                      <TextBox Grid.Column="2" Classes="field num" Classes.bad="{Binding PowderBad}" Text="{Binding PowderFilledText}" AutomationProperties.Name="{Binding PowderName}" />
+                      <TextBox Grid.Column="3" Classes="field num" Classes.bad="{Binding WaterBad}" Text="{Binding WaterFilledText}" AutomationProperties.Name="{Binding WaterName}" />
+                      <TextBlock Grid.Column="4" Classes="small" Text="{Binding PowderNetText}" TextAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="5" Classes="small" Text="{Binding WaterNetText}" TextAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,12">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" IsVisible="{Binding HasAverages}">
+                  <TextBlock Classes="small muted" Text="{Binding CountText}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="small" VerticalAlignment="Center">
+                    <Run Text="{l:T Assist.PcdPowder}" /><Run Text=": " /><Run Text="{Binding PowderText}" />
+                  </TextBlock>
+                  <TextBlock Grid.Column="2" Classes="small" VerticalAlignment="Center">
+                    <Run Text="{l:T Assist.PcdWater}" /><Run Text=": " /><Run Text="{Binding WaterText}" />
+                  </TextBlock>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,70">
+                  <CheckBox IsChecked="{Binding ApplyPcd}" AutomationProperties.Name="{l:T Assist.PcdResult}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="4,0,12,0">
+                    <TextBlock FontWeight="SemiBold" Text="{l:T Assist.PcdResult}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small faint" IsVisible="{Binding HasCurrent}" Text="{Binding CurrentText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" FontWeight="SemiBold" FontSize="15" Text="{Binding ResultText}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="small faint" Text="{Binding DensityUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,70">
+                  <CheckBox IsChecked="{Binding ApplyCaseVolume}" IsEnabled="{Binding CanApplyCaseVolume}" AutomationProperties.Name="{Binding CaseVolumeLabel}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="4,0,12,0">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding CaseVolumeLabel}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small faint" IsVisible="{Binding HasCurrentCaseVolume}" Text="{Binding CurrentCaseVolumeText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" FontWeight="SemiBold" FontSize="15" Text="{Binding CaseVolumeText}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="small faint" Text="{Binding VolumeUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Classes="small" Foreground="{DynamicResource Ogive.Danger}" Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
+            <TextBlock Classes="small muted" Text="{Binding Note}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="o" Height="34" Padding="14,0" Content="{l:T Assist.Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="o primary" Content="{l:T Assist.Apply}" Command="{Binding UseCommand}" IsEnabled="{Binding CanApply}" IsDefault="True" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

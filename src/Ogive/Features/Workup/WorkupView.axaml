@@ -1,0 +1,367 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Ogive.Design"
+             xmlns:c="using:Ogive.Controls"
+             xmlns:e="using:Ogive.Features.Entries"
+             xmlns:w="using:Ogive.Features.Workup"
+             x:Class="Ogive.Features.Workup.WorkupView"
+             x:DataType="w:WorkupViewModel">
+  <Panel>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border x:Name="Card" Classes="overlay" MaxWidth="1060" MaxHeight="{Binding $parent[Panel].Bounds.Height, Converter={x:Static e:EntriesView.Room}}" Margin="24,64,24,24"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Padding="26,22,26,22">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="heading" Text="{l:T Workup.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Workup.Intro}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                    ToolTip.Tip="{l:T Workup.Undo}" AutomationProperties.Name="{l:T Workup.Undo}">
+              <c:Icon Kind="undo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                    ToolTip.Tip="{l:T Workup.Redo}" AutomationProperties.Name="{l:T Workup.Redo}">
+              <c:Icon Kind="redo" Size="15" />
+            </Button>
+            <Button Classes="o icon" Width="32" Height="32" Padding="0" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:T Workup.Close}" AutomationProperties.Name="{l:T Workup.Close}">
+              <c:Icon Kind="close" Size="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- the file was found damaged or could not be read -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" IsVisible="{Binding HasFileNote}">
+          <c:Icon Kind="alert" Size="14" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,8,0" />
+          <TextBlock Grid.Column="1" Classes="small" TextWrapping="Wrap" Text="{Binding FileNote}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+
+        <!-- no saved load open -->
+        <TextBlock Grid.Row="2" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,12" Text="{Binding NoLoadText}" IsVisible="{Binding !HasLoad}" />
+
+        <Grid Grid.Row="3" ColumnDefinitions="210,*" IsVisible="{Binding HasLoad}">
+          <!-- the load's workups -->
+          <Grid RowDefinitions="*,Auto" Margin="0,0,18,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="19" Text="{l:T Workup.Empty}" IsVisible="{Binding !HasWorkups}" VerticalAlignment="Top" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasWorkups}">
+              <ItemsControl x:Name="List" ItemsSource="{Binding Workups}" AutomationProperties.Name="{l:T Workup.ListName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="w:WorkupChoice">
+                    <c:SegButton Classes="o seg" IsOn="{Binding On}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="40" Padding="10,6" Margin="0,0,0,4"
+                                 Command="{Binding $parent[UserControl].((w:WorkupViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                                 AutomationProperties.Name="{Binding Title}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </c:SegButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0" IsEnabled="{Binding CanEdit}">
+              <Button x:Name="AddButton" Classes="o primary" Height="NaN" Padding="10,1" Margin="0,0,8,6" Command="{Binding NewWorkupCommand}" AutomationProperties.Name="{l:T Workup.New}">
+                <!-- The label wraps inside the list column instead of running past it ("Nouvelle mise au point") -->
+                <Grid ColumnDefinitions="Auto,*" MinHeight="26"><c:Icon Kind="plus" Size="14" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock x:Name="AddLabel" Grid.Column="1" Text="{l:T Workup.New}" TextWrapping="Wrap" VerticalAlignment="Center" /></Grid>
+              </Button>
+              <Button Classes="o" Margin="0,0,8,6" Command="{Binding DeleteWorkupCommand}" IsEnabled="{Binding HasWorkup}" AutomationProperties.Name="{l:T Workup.Delete}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="trash" Size="14" /><TextBlock Text="{l:T Workup.Delete}" /></StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+
+          <!-- the chosen workup -->
+          <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasWorkup}" Margin="0,0,-10,0">
+            <StackPanel x:Name="Boxes" Spacing="14" Margin="0,0,10,0">
+              <!-- name -->
+              <StackPanel Spacing="5" IsEnabled="{Binding CanEdit}">
+                <TextBlock Classes="micro" Text="{l:T Workup.NameCaps}" />
+                <TextBox Classes="field" Text="{Binding NameText}" PlaceholderText="{l:T Workup.NameHint}" AutomationProperties.Name="{l:T Workup.Name}" />
+              </StackPanel>
+
+              <!-- the path: plan, shoot, import, stats, pick, confirm -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Workup.PathCaps}" />
+                <ItemsControl ItemsSource="{Binding Steps}" AutomationProperties.Name="{l:T Workup.Path}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="w:WorkupStepRow">
+                      <c:SegButton Classes="o seg" IsOn="{Binding IsHere}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="NaN" MinHeight="48" Padding="9,6" Margin="0,0,5,5"
+                                   Command="{Binding $parent[UserControl].((w:WorkupViewModel)DataContext).GoToCommand}" CommandParameter="{Binding}"
+                                   AutomationProperties.Name="{Binding Spoken}" ToolTip.Tip="{Binding Spoken}">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <Panel VerticalAlignment="Center" Margin="0,0,7,0">
+                            <c:Icon Kind="{Binding Icon}" Size="14" IsVisible="{Binding !IsFlagged}" />
+                            <c:Icon Kind="stop" Size="14" Foreground="{DynamicResource Ogive.Danger}" IsVisible="{Binding IsFlagged}" />
+                          </Panel>
+                          <StackPanel Grid.Column="1" Spacing="1">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Classes="micro" Text="{Binding StateText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Grid>
+                      </c:SegButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding HereText}" AutomationProperties.LiveSetting="Polite" />
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding OpenPlanCommand}" AutomationProperties.Name="{l:T Workup.OpenPlan}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="target" Size="13" /><TextBlock Text="{l:T Workup.OpenPlan}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding OpenRangeDaysCommand}" AutomationProperties.Name="{l:T Workup.OpenRangeDays}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="sun" Size="13" /><TextBlock Text="{l:T Workup.OpenRangeDays}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding OpenImportCommand}" AutomationProperties.Name="{l:T Workup.OpenImport}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="folder" Size="13" /><TextBlock Text="{l:T Workup.OpenImport}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding OpenStatsCommand}" AutomationProperties.Name="{l:T Workup.OpenStats}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="ruler" Size="13" /><TextBlock Text="{l:T Workup.OpenStats}" /></StackPanel>
+                  </Button>
+                  <Button x:Name="RangeModeButton" Classes="o" Margin="0,0,8,4" Command="{Binding OpenRangeModeCommand}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding HasWorkup}"
+                          AutomationProperties.Name="{l:T Workup.OpenRangeMode}" ToolTip.Tip="{l:T Workup.OpenRangeModeTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="keypad" Size="13" /><TextBlock Text="{l:T Workup.OpenRangeMode}" /></StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+
+              <!-- stop and check -->
+              <Border Padding="14,10" CornerRadius="8" BorderThickness="2" BorderBrush="{DynamicResource Ogive.Danger}" Background="{DynamicResource Ogive.DangerSoft}" IsVisible="{Binding Stopped}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="stop" Size="20" Foreground="{DynamicResource Ogive.Danger}" VerticalAlignment="Top" Margin="0,1,10,0" />
+                  <StackPanel Grid.Column="1" Spacing="3">
+                    <TextBlock FontWeight="Bold" FontSize="15" Text="{l:T Workup.StopAndCheck}" />
+                    <TextBlock TextWrapping="Wrap" Text="{Binding StopText}" AutomationProperties.LiveSetting="Assertive" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <!-- the plan the steps came from -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Workup.PlanCaps}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding PlanText}" />
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasPlanChoices}" IsEnabled="{Binding CanEdit}">
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding PlanChoices}" SelectedItem="{Binding PlanChoice}" AutomationProperties.Name="{l:T Workup.PlanChoose}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="w:WorkupPlanChoice"><TextBlock Text="{Binding Title}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <Button Grid.Column="1" Classes="o" Margin="8,0,0,0" Command="{Binding TakePlanCommand}" AutomationProperties.Name="{l:T Workup.TakePlan}"
+                          ToolTip.Tip="{l:T Workup.TakePlanTip}">
+                    <TextBlock Text="{l:T Workup.TakePlan}" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+
+              <!-- the barrel it is shot in (the Rifles) -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Workup.BarrelCaps}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding BarrelText}" />
+                <ComboBox HorizontalAlignment="Stretch" IsVisible="{Binding HasBarrelChoices}" IsEnabled="{Binding CanEdit}"
+                          ItemsSource="{Binding BarrelChoices}" SelectedItem="{Binding BarrelChoice}" AutomationProperties.Name="{l:T Workup.BarrelChoose}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="w:WorkupBarrelChoice"><TextBlock Text="{Binding Title}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+
+              <!-- the stop rules -->
+              <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}">
+                <TextBlock Classes="micro" Text="{l:T Workup.RulesCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Workup.RulesIntro}" />
+                <!-- What the signs are; each row's tip says the same for its sign -->
+                <TextBlock x:Name="SignsNote" Classes="small muted" TextWrapping="Wrap" Text="{l:T Gloss.pressuresigns.Text}" />
+                <!-- The chips wrap to a second row when the card is narrow (de "keine Regel" at 960x540) -->
+                <Grid ColumnDefinitions="180,*">
+                  <TextBlock Classes="small" Text="{l:T Workup.RulePrimer}" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{l:T Gloss.primer.Text}" />
+                  <c:SegGroup Grid.Column="1" Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Workup.RulePrimer}">
+                    <ItemsControl ItemsSource="{Binding PrimerRules}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="w:WorkupOption">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="86" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((w:WorkupViewModel)DataContext).ChoosePrimerRuleCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                </Grid>
+                <Grid ColumnDefinitions="180,*">
+                  <TextBlock Classes="small" Text="{l:T Workup.RuleBolt}" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{l:T Gloss.boltlift.Text}" />
+                  <c:SegGroup Grid.Column="1" Classes="segments" HorizontalAlignment="Left" AutomationProperties.Name="{l:T Workup.RuleBolt}">
+                    <ItemsControl ItemsSource="{Binding BoltRules}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="w:WorkupOption">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" MinWidth="86" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((w:WorkupViewModel)DataContext).ChooseBoltRuleCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                </Grid>
+                <WrapPanel Orientation="Horizontal">
+                  <CheckBox Margin="0,0,22,4" IsChecked="{Binding EjectorRule}" Content="{l:T Workup.RuleEjector}" AutomationProperties.Name="{l:T Workup.RuleEjector}" ToolTip.Tip="{l:T Gloss.ejectormark.Text}" />
+                  <CheckBox Margin="0,0,22,4" IsChecked="{Binding ModelRule}" Content="{l:T Workup.RuleModel}" AutomationProperties.Name="{l:T Workup.RuleModel}" ToolTip.Tip="{l:T Workup.RuleModelTip}" />
+                </WrapPanel>
+                <Grid ColumnDefinitions="*,14,*">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Workup.RuleExpansionCaps}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding ExpansionMaxBad}" Text="{Binding ExpansionMaxText}" PlaceholderText="{l:T Workup.RuleNone}" AutomationProperties.Name="{l:T Workup.RuleExpansion}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding LengthUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="micro" Text="{l:T Workup.RuleVelocityCaps}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Classes="field" Classes.bad="{Binding VelocityMaxBad}" Text="{Binding VelocityMaxText}" PlaceholderText="{l:T Workup.RuleNone}" AutomationProperties.Name="{l:T Workup.RuleVelocity}" />
+                      <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding SpeedUnit}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+
+              <!-- the model estimate and the signs side by side -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Workup.SideCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Workup.NoSteps}" IsVisible="{Binding !HasRows}" />
+                <!-- A heading takes two lines where it is wider than its column (de, ru at 960x540) -->
+                <Grid ColumnDefinitions="1.1*,1.6*,1.6*,1.6*,1.6*,Auto" Margin="0,0,0,2" IsVisible="{Binding HasRows}">
+                  <TextBlock Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ColCharge}" />
+                  <TextBlock Grid.Column="1" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ColModel}" />
+                  <TextBlock Grid.Column="2" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ColLogged}" />
+                  <TextBlock Grid.Column="3" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ColMeasured}" />
+                  <TextBlock Grid.Column="4" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ColSigns}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:T Workup.SideName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="w:WorkupRowItem">
+                      <Border Padding="8,6" Margin="0,0,0,4" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Ogive.Border}"
+                              Classes.flag="{Binding Flagged}">
+                        <Border.Styles>
+                          <Style Selector="Border.flag"><Setter Property="BorderBrush" Value="{DynamicResource Ogive.Danger}" /><Setter Property="BorderThickness" Value="2" /></Style>
+                        </Border.Styles>
+                        <StackPanel Spacing="4">
+                          <Grid ColumnDefinitions="1.1*,1.6*,1.6*,1.6*,1.6*,Auto">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Charge}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                              <TextBlock Classes="small" Text="{Binding ModelSpeed}" />
+                              <TextBlock Classes="small" Text="{Binding ModelPressure}" />
+                              <TextBlock Classes="micro" Text="{Binding ModelStatus}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Classes="small" Text="{Binding Logged}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Classes="small" Text="{Binding Measured}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Classes="small" Text="{Binding Signs}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                              <c:SegButton Classes="o seg" IsOn="{Binding On}" Content="{l:T Workup.Log}" MinWidth="58"
+                                           Command="{Binding $parent[UserControl].((w:WorkupViewModel)DataContext).LogShotsCommand}" CommandParameter="{Binding}"
+                                           AutomationProperties.Name="{Binding LogName}" ToolTip.Tip="{l:T Workup.LogTip}" />
+                              <c:SegButton Classes="o seg" IsOn="{Binding Picked}" Content="{l:T Workup.Pick}" MinWidth="58" IsVisible="{Binding !Confirm}" IsEnabled="{Binding CanPick}"
+                                           Command="{Binding $parent[UserControl].((w:WorkupViewModel)DataContext).PickCommand}" CommandParameter="{Binding}"
+                                           AutomationProperties.Name="{Binding PickName}" ToolTip.Tip="{l:T Workup.PickTip}" />
+                            </StackPanel>
+                          </Grid>
+                          <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Flagged}">
+                            <c:Icon Kind="stop" Size="13" Foreground="{DynamicResource Ogive.Danger}" VerticalAlignment="Top" Margin="0,1,6,0" />
+                            <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Flag}" />
+                          </Grid>
+                          <TextBlock Classes="micro muted" TextWrapping="Wrap" Text="{Binding Flag}" IsVisible="{Binding PastNote}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="micro muted" TextWrapping="Wrap" Text="{l:T Workup.ModelEstimateNote}" IsVisible="{Binding HasRows}" />
+                <TextBlock Classes="micro muted" TextWrapping="Wrap" Text="{Binding ModelNote}" IsVisible="{Binding HasRows}" />
+              </StackPanel>
+
+              <!-- the shot log of the chosen string -->
+              <StackPanel Spacing="6" IsVisible="{Binding HasString}">
+                <TextBlock Classes="micro" Text="{l:T Workup.ShotLogCaps}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding StringTitle}" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding StringFlagged}">
+                  <c:Icon Kind="stop" Size="13" Foreground="{DynamicResource Ogive.Danger}" VerticalAlignment="Top" Margin="0,1,6,0" />
+                  <TextBlock Grid.Column="1" Classes="small" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding StringFlag}" />
+                </Grid>
+                <!-- The shot log's headings wrap above their columns (es "ELEVACIÓN DEL CERROJO" at 960x540) -->
+                <Grid ColumnDefinitions="44,1.2*,1.4*,Auto,1.4*,1.2*,Auto" IsVisible="{Binding Shots.Count}">
+                  <TextBlock Classes="micro" VerticalAlignment="Bottom" Text="#" />
+                  <c:HyphenText Grid.Column="1" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ShotVelocityCaps}" />
+                  <TextBlock Grid.Column="2" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ShotPrimerCaps}" />
+                  <TextBlock Grid.Column="3" Classes="micro" VerticalAlignment="Bottom" Text="{l:T Workup.ShotEjectorCaps}" Margin="6,0" />
+                  <TextBlock Grid.Column="4" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ShotBoltCaps}" />
+                  <TextBlock Grid.Column="5" Classes="micro" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,6,0" Text="{l:T Workup.ShotExpansionCaps}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Shots}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Workup.ShotLog}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="w:WorkupShotRow">
+                      <Grid ColumnDefinitions="44,1.2*,1.4*,Auto,1.4*,1.2*,Auto" Margin="0,0,0,4">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Classes="small muted" Text="{Binding Number}" />
+                          <c:Icon Kind="stop" Size="13" Foreground="{DynamicResource Ogive.Danger}" IsVisible="{Binding Flagged}" />
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Classes="field" Classes.bad="{Binding VelocityBad}" Margin="0,0,6,0" Text="{Binding VelocityText}" AutomationProperties.Name="{Binding VelocityName}" />
+                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" Margin="0,0,6,0" ItemsSource="{Binding PrimerLooks}" SelectedIndex="{Binding PrimerIndex}" AutomationProperties.Name="{Binding PrimerName}" />
+                        <CheckBox Grid.Column="3" Margin="6,0" MinWidth="0" IsChecked="{Binding Ejector}" AutomationProperties.Name="{Binding EjectorName}" ToolTip.Tip="{l:T Workup.ShotEjector}" />
+                        <ComboBox Grid.Column="4" HorizontalAlignment="Stretch" Margin="0,0,6,0" ItemsSource="{Binding BoltLifts}" SelectedIndex="{Binding BoltIndex}" AutomationProperties.Name="{Binding BoltName}" />
+                        <TextBox Grid.Column="5" Classes="field" Classes.bad="{Binding ExpansionBad}" Margin="0,0,6,0" Text="{Binding ExpansionText}" AutomationProperties.Name="{Binding ExpansionName}" />
+                        <Button Grid.Column="6" Classes="o icon" Width="30" Height="30" Padding="0"
+                                Command="{Binding $parent[UserControl].((w:WorkupViewModel)DataContext).DeleteShotCommand}" CommandParameter="{Binding}"
+                                ToolTip.Tip="{l:T Workup.DeleteShot}" AutomationProperties.Name="{Binding DeleteName}">
+                          <c:Icon Kind="trash" Size="13" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="micro muted" TextWrapping="Wrap" Text="{Binding ExpansionNote}" />
+                <WrapPanel Orientation="Horizontal" IsEnabled="{Binding CanEdit}">
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding AddShotCommand}" AutomationProperties.Name="{l:T Workup.AddShot}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Workup.AddShot}" /></StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+
+              <!-- the user's pick and its confirmation -->
+              <StackPanel x:Name="PickSection" Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Workup.PickCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Workup.PickIntro}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding PickText}" />
+                <WrapPanel Orientation="Horizontal" IsEnabled="{Binding CanEdit}" IsVisible="{Binding HasPick}">
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding LogConfirmCommand}" AutomationProperties.Name="{l:T Workup.LogConfirm}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="check" Size="13" /><TextBlock Text="{l:T Workup.LogConfirm}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding ClearPickCommand}" AutomationProperties.Name="{l:T Workup.ClearPick}">
+                    <TextBlock Text="{l:T Workup.ClearPick}" />
+                  </Button>
+                </WrapPanel>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding ConfirmText}" />
+                <CheckBox IsChecked="{Binding CheckedBox}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding HasPick}" AutomationProperties.Name="{l:T Workup.Checked}">
+                  <TextBlock TextWrapping="Wrap" Text="{l:T Workup.Checked}" />
+                </CheckBox>
+              </StackPanel>
+
+              <!-- the logged velocities into the load -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="{l:T Workup.ToLoadCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Workup.ToLoadIntro}" />
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding AddToLoadCommand}" IsEnabled="{Binding CanAddToLoad}" AutomationProperties.Name="{l:T Workup.AddToLoad}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="export" Size="13" /><TextBlock Text="{l:T Workup.AddToLoad}" /></StackPanel>
+                  </Button>
+                  <Button Classes="o" Margin="0,0,8,4" Command="{Binding ShowFileCommand}" AutomationProperties.Name="{l:T Workup.ShowFile}">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="file" Size="13" /><TextBlock Text="{l:T Workup.ShowFile}" /></StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+              <TextBlock Classes="micro muted" TextWrapping="Wrap" Text="{l:T Workup.NotAdvice}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- GMP's own target: reads the database passphrase from GMP's git-ignored grt-db.secret and compiles it in
+       (scrambled, into this project's obj). Without that file the build works but the database can't be opened. -->
+  <Import Project="$(GmpSrc)GrtSecret.targets" />
+</Project>
