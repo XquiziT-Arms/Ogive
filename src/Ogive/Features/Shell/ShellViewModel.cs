@@ -118,6 +118,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Canvas.Keep = KeepEntry;
         Canvas.UnlockJump = AskPrimerJump;
         Canvas.OpenBore = OpenBore;
+        Canvas.SwitchUnit = SwitchFieldUnit;   // A click on a field's unit, as in Gordon's
+        Entries.SwitchUnit = SwitchFieldUnit;
+        Ladder.SwitchUnit = SwitchFieldUnit;
         Canvas.OpenAssist = OpenAssist;
         Canvas.BurnRateText = s => s.Settings.Model == Grt.Engine.InteriorModel.Bnp1 ? Core.BurnRate.Summary(Model.Store, s.Doc) : null;   // The load's model
         Canvas.OpenBurnRate = OpenBurnRate;
@@ -387,8 +390,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The load shown: the active tab's.</summary>
     public LoadSession? Session => ActiveTab?.Session;
     public bool AnyChanged => Tabs.Any(t => t.Session.Changed);
-    /// <summary>The display units: the all-switch and the Units panel's rows (<see cref="UnitRows.Build"/>).</summary>
-    public UnitSet Units => _unitSet ??= UnitRows.Build(Imperial, Prefs.UnitChoices);
+    /// <summary>The display units: the all-switch, the Units panel's rows and the fields given their own unit
+    /// (<see cref="UnitRows.Build"/>).</summary>
+    public UnitSet Units => _unitSet ??= UnitRows.Build(Imperial, Prefs.UnitChoices, Prefs.UnitFields);
     UnitSet? _unitSet;
     /// <summary>GMP's engine settings every load is run with.</summary>
     public Grt.Engine.Settings Settings { get; private set; }
@@ -582,8 +586,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(AllImperial));
         OnPropertyChanged(nameof(AllMetric));
         foreach (var r in UnitRowChoices) r.Refresh();
+        OnPropertyChanged(nameof(FieldUnitCount));
+        OnPropertyChanged(nameof(HasFieldUnits));
+        OnPropertyChanged(nameof(FieldUnitsText));
         OnPropertyChanged(nameof(Units));
         Canvas.SetUnits(Units);
+        Entries.SetUnits(Units);
         Ladder.SetUnits(Units);
         Brass.SetUnits(Units);
         Cases.SetUnits(Units);

@@ -142,11 +142,17 @@
 
       <!-- the Loads folder -->
       <StackPanel IsVisible="{Binding Library.HasFolder}" Margin="0,28,0,0">
-        <StackPanel Orientation="Horizontal" Spacing="10" Margin="2,0,0,10">
-          <TextBlock Classes="group" Text="{l:T Library.LoadsFolder}" VerticalAlignment="Center" />
-          <TextBlock Classes="small faint" Text="{Binding Library.FolderCount}" VerticalAlignment="Center" />
-        </StackPanel>
-        <Border Classes="card" Padding="6">
+        <!-- a click on the heading opens or closes the list (122 loads, no reason to show them all) -->
+        <c:SectionButton x:Name="LoadsFolderHeader" Classes="o" IsOpen="{Binding Library.FolderOpen}" Command="{Binding Library.ToggleFolderCommand}"
+                         HorizontalAlignment="Left" Padding="2,0,8,0" Margin="0,0,0,10" ToolTip.Tip="{l:T Library.FolderToggleTip}"
+                         AutomationProperties.Name="{l:T Library.LoadsFolder}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <c:Icon Classes="sectionchevron" Classes.open="{Binding Library.FolderOpen}" Kind="chevron" Size="14" Foreground="{DynamicResource Ogive.TextFaint}" VerticalAlignment="Center" />
+            <TextBlock Classes="group" Text="{l:T Library.LoadsFolder}" VerticalAlignment="Center" />
+            <TextBlock Classes="small faint" Text="{Binding Library.FolderCount}" VerticalAlignment="Center" />
+          </StackPanel>
+        </c:SectionButton>
+        <Border x:Name="LoadsFolderList" Classes="card" Padding="6" IsVisible="{Binding Library.FolderOpen}">
           <ItemsControl ItemsSource="{Binding Library.Folder}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="v:FolderLoad">

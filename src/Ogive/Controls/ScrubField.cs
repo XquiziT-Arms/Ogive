@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace Ogive.Controls;
 
@@ -30,6 +31,15 @@ public interface IScrubValue : INotifyPropertyChanged
     double? Maximum => null;
     /// <summary>One step of an arrow key, in the unit shown.</summary>
     double? SmallChange => null;
+
+    // A click on the unit switches this value's unit alone. A value without a unit
+    // to switch (a plain number, an angle, the "default" note) leaves these as they are and its unit stays plain text.
+    /// <summary>True when the unit can be clicked to switch it.</summary>
+    bool UnitSwitches => false;
+    /// <summary>The unit a click switches to, for the tip.</summary>
+    string NextUnitLabel => "";
+    /// <summary>Switches the unit to the next one (the values stay as they are, only the unit they show in changes).</summary>
+    void SwitchUnit() { }
 }
 
 /// <summary>A number you can drag. Drag sideways to scrub (Shift = ten times coarser, Alt = ten times finer), click
@@ -44,6 +54,9 @@ public sealed class ScrubField : Border
     readonly TextBlock _unit = new() { VerticalAlignment = VerticalAlignment.Center };
     /// <summary>Around the unit: a plain place for a unit, a small pill for a note such as "default" (which is not one).</summary>
     readonly Border _unitBox = new() { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+    /// <summary>The unit as a button, in the unit's place when it can be switched (<see cref="IScrubValue.UnitSwitches"/>).</summary>
+    readonly Button _unitButton = new() { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+    readonly TextBlock _unitButtonText = new() { VerticalAlignment = VerticalAlignment.Center };
     readonly TextBox _edit = new() { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch };
     // The text the box was opened with, and whether the user changed it since; a box left as it was
     // opened commits nothing (no "User entered" mark, no undo step, no save), as GMP's Text setter does
@@ -66,7 +79,12 @@ public sealed class ScrubField : Border
         Grid.SetColumn(_edit, 1);
         _unitBox.Classes.Add("scrub-unitbox");
         _unitBox.Child = _unit;
-        var unitPlace = new Panel { Children = { _unitBox } };
+        _unitButton.Classes.Add("o");
+        _unitButton.Classes.Add("scrub-unitbtn");
+        _unitButtonText.Classes.Add("scrub-unit");
+        _unitButton.Content = _unitButtonText;
+        _unitButton.Click += (_, e) => { e.Handled = true; Field?.SwitchUnit(); };
+        var unitPlace = new Panel { Children = { _unitBox, _unitButton } };
         unitPlace.Classes.Add("scrub-unitplace");
         Grid.SetColumn(unitPlace, 2);
         grid.Children.Add(_label);
@@ -104,7 +122,19 @@ public sealed class ScrubField : Border
         _label.Text = f?.Label ?? "";
         _value.Text = f?.Text ?? "";
         _unit.Text = f?.UnitLabel ?? "";
-        _unitBox.Classes.Set("note", f != null && f.UnitLabel.Length > 0 && f.UnitLabel == Ogive.Core.Loc.T("Fields.Default"));
+        bool note = f != null && f.UnitLabel.Length > 0 && f.UnitLabel == Ogive.Core.Loc.T("Fields.Default");
+        _unitBox.Classes.Set("note", note);
+        bool switches = f != null && !note && f.UnitLabel.Length > 0 && f.UnitSwitches;
+        _unitBox.IsVisible = !switches;
+        _unitButton.IsVisible = switches;
+        _unitButtonText.Text = switches ? f!.UnitLabel : "";
+        if (switches)
+        {
+            string tip = Ogive.Core.Loc.F("Units.FieldTip", f!.NextUnitLabel);
+            ToolTip.SetTip(_unitButton, tip);
+            Avalonia.Automation.AutomationProperties.SetName(_unitButton, Ogive.Core.Loc.F("Units.FieldSpoken", f.Label, f.UnitLabel));
+            Avalonia.Automation.AutomationProperties.SetHelpText(_unitButton, tip);
+        }
         ToolTip.SetTip(this, Tip(f?.Hint));
         // what a screen reader says for the row: the input's name; its value and unit come from the peer
         Avalonia.Automation.AutomationProperties.SetName(this, f?.Label ?? "");
@@ -134,9 +164,16 @@ public sealed class ScrubField : Border
 
     // ── scrubbing ────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>True when the event came from the unit's button, which does its own thing (a click switches the unit).</summary>
+    bool FromUnitButton(RoutedEventArgs e) => e.Source is Visual v && (ReferenceEquals(v, _unitButton) || _unitButton.IsVisualAncestorOf(v));
+
+    /// <summary>The unit's button (for tests).</summary>
+    internal Button UnitButton => _unitButton;
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        if (FromUnitButton(e)) return;
         if (_edit.IsVisible || Field == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         _pressed = true;
         _scrubbing = false;
@@ -196,7 +233,7 @@ public sealed class ScrubField : Border
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || Field is not { } f || _edit.IsVisible) return;
+        if (e.Handled || Field is not { } f || _edit.IsVisible || FromUnitButton(e)) return;
         double scale = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 10 : e.KeyModifiers.HasFlag(KeyModifiers.Alt) ? 0.1 : 1;
         switch (e.Key)
         {

@@ -36,6 +36,14 @@ public sealed partial class RangeValue(string labelKey, string hintKey, Func<dou
     }
     public IDisposable BeginScrub() => Nothing.Instance;
     public void Refresh() => OnPropertyChanged(new PropertyChangedEventArgs(null));
+    /// <summary>The input whose unit the box shows, its unit now, and how a click on the unit switches that
+    /// input's unit (as in Gordon's). Without them the unit is plain text.</summary>
+    public Func<FieldDef>? UnitField { get; set; }
+    public Func<UnitDef>? CurrentUnit { get; set; }
+    public Action<FieldDef>? SwitchUnitTo { get; set; }
+    public bool UnitSwitches => SwitchUnitTo != null && CurrentUnit != null && UnitField?.Invoke() is { Quantity: { } q } && UnitRows.Switchable(q);
+    public string NextUnitLabel => CurrentUnit is { } u ? Format.Label(UnitCatalog.Next(u())) : "";
+    public void SwitchUnit() { if (UnitSwitches) SwitchUnitTo!(UnitField!()); }
     sealed class Nothing : IDisposable { public static readonly Nothing Instance = new(); public void Dispose() { } }
 }
 
@@ -128,8 +136,22 @@ public sealed partial class LadderViewModel : ObservableObject
         From = new("Ladder.From", "Ladder.WhereTheLadderStarts", () => _from, v => { _from = Math.Max(0, v); Changed(); }, () => Grid, () => UnitLabel, () => Decimals);
         To = new("Ladder.To", "Ladder.WhereTheLadderEnds", () => _to, v => { _to = Math.Max(0, v); Changed(); }, () => Grid, () => UnitLabel, () => Decimals);
         Step = new("Ladder.Step", "Ladder.TheGapFromOneStep", () => _step, v => { _step = Math.Max(Grid, v); Changed(); }, () => Grid, () => UnitLabel, () => Decimals);
-        foreach (var range in new[] { From, To, Step }) range.Refused = t => Say(t);
+        foreach (var range in new[] { From, To, Step })
+        {
+            range.Refused = t => Say(t);
+            range.UnitField = () => Field;
+            range.CurrentUnit = () => Unit;
+        }
     }
+
+    /// <summary>A click on a range box's unit switches the unit of the input the ladder steps (the shell keeps
+    /// it as that field's own unit), for the two-input grid too.</summary>
+    public Action<FieldDef>? SwitchUnit
+    {
+        get => _switchUnit;
+        set { _switchUnit = value; foreach (var r in new[] { From, To, Step }) r.SwitchUnitTo = value; TwoWay.SwitchUnit = value; }
+    }
+    Action<FieldDef>? _switchUnit;
 
     public RangeValue From { get; }
     public RangeValue To { get; }

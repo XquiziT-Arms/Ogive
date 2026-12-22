@@ -116,6 +116,20 @@ public sealed partial class LibraryViewModel : ObservableObject
     [ObservableProperty] bool _hasFolder;
     [ObservableProperty] string _folderPath = "";
     [ObservableProperty] string _folderCount = "";
+    /// <summary>Whether the Loads folder list shows its loads or only its heading.</summary>
+    [ObservableProperty] bool _folderOpen = true;
+
+    /// <summary>Up to this many loads the Loads folder starts open; with more it starts closed, until the user picks.</summary>
+    public const int FolderOpenUpTo = 12;
+
+    [RelayCommand]
+    void ToggleFolder()
+    {
+        FolderOpen = !FolderOpen;
+        if (_prefs is not { } prefs) return;
+        prefs.LoadsFolderOpen = FolderOpen;
+        prefs.Save();
+    }
     [ObservableProperty] bool _databaseFound;
     [ObservableProperty] string _databaseText = "";
     [ObservableProperty] string _greeting = "";
@@ -170,6 +184,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { FolderUnread?.Invoke(e); }
         HasFolder = Folder.Count > 0;
+        FolderOpen = prefs.LoadsFolderOpen ?? Folder.Count <= FolderOpenUpTo;
         FolderCount = Folder.Count == 1 ? Loc.T("Library.OneLoad") : Loc.F("Library.LoadCount", Folder.Count);
         ShowDatabase(dbFound);
     }

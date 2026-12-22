@@ -30,9 +30,14 @@ damaged file is kept beside itself as `prefs.json.bad`.
     `UpdateAsked`, `UpdateLastCheck`, `UpdateShownVersion` (13.21.0, the update check: on or off, whether the start
     has asked, the last check in Unix seconds, and the newer version last shown; a shown version over 40 characters or
     with control characters reads as none). `UnitChoices` (each unit its own switch: unit rows `length`, `weight`,
-    `velocity`, `pressure`, `energy`, `temperature`, `capacity`, `gunweight`, `recoil`, `range`, true for imperial,
-    kept only where a row differs from `Imperial`; `capacity` is there only when false, cm³. Missing or empty: every
-    row as `Imperial`, with the case capacity in grains of water. A row Ogive does not know is left out).
+    `density` (13.24.0, Pc and Pcd; before, they went with `weight`), `velocity`, `pressure`, `energy`,
+    `temperature`, `capacity`, `gunweight`, `recoil`, `range`, true for imperial, kept only where a row differs from
+    `Imperial`; `capacity` is there only when false, cm³. Missing or empty: every row as `Imperial`, with the case
+    capacity in grains of water. A row Ogive does not know is left out). `UnitFields` (13.24.0, each field its own
+    unit, set by clicking the unit beside a value: the field's key, its name in the load such as `mc` for the charge,
+    to a unit symbol GMP knows, such as `grain`, `g`, `mm`, `in`, `kg/m3`, `lb/ft3`; put over the rows and
+    `Imperial`, which leave it alone. Display only: the values are stored as they always are. Missing or empty: every
+    field as its row. An unknown unit, an empty key or a key over 40 characters is left out, and at most 200 are kept).
   - No longer written or read since 13.5.1: `Bnp1Model` and `CompareGordon`. Ogive always starts in Gordon's model.
   - `SafetyAcknowledged` went in the final review before 0.1's release; an old file that has it still reads (the
     field is skipped).
@@ -49,6 +54,7 @@ damaged file is kept beside itself as `prefs.json.bad`.
 | `Theme` | text |
 | `Imperial` | true or false |
 | `UnitChoices` | map of text to true or false |
+| `UnitFields` | map of text to text |
 | `Bnp1HeatLoss` | number |
 | `Bnp1Covolume` | true or false |
 | `ModelAllTabs` | true or false |
@@ -76,6 +82,7 @@ damaged file is kept beside itself as `prefs.json.bad`.
 | `EngineWorkers` | whole number |
 | `RecentCommands` | list of text |
 | `LibraryOpen` | list of text |
+| `LoadsFolderOpen` | true or false or null |
 | `EasyRead` | true or false |
 | `WideSpacing` | true or false |
 | `BigTargets` | true or false |

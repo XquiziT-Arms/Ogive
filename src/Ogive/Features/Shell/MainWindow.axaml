@@ -139,6 +139,13 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                  <!-- A click on a field's unit switches that field alone, as in Gordon's -->
+                  <TextBlock Classes="small muted" Text="{l:T Units.FieldsHint}" TextWrapping="Wrap" MaxWidth="340" Margin="0,6,0,0" />
+                  <Grid x:Name="FieldUnitsLine" ColumnDefinitions="*,Auto" IsVisible="{Binding HasFieldUnits}">
+                    <TextBlock Text="{Binding FieldUnitsText}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <Button x:Name="ResetFieldUnitsButton" Grid.Column="1" Classes="o" Command="{Binding ResetFieldUnitsCommand}"
+                            Content="{l:T Units.ResetFields}" AutomationProperties.Name="{l:T Units.ResetFields}" />
+                  </Grid>
                 </StackPanel>
               </Flyout>
             </Button.Flyout>

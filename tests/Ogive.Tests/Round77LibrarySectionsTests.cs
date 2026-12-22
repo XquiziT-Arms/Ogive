@@ -200,7 +200,9 @@ public class Round77LibrarySectionsTests
     public void The_header_is_one_button_with_the_chevron_name_count_and_inside_line()
     {
         var xaml = Xaml;
-        Assert.Single(Regex.Matches(xaml, @"<c:SectionButton "));
+        // one shared header for the six sections; the Loads folder heading (opens and closes its list) is the other one
+        Assert.Single(Regex.Matches(xaml, @"<c:SectionButton (?!x:Name=""LoadsFolderHeader"")"));
+        Assert.Single(Regex.Matches(xaml, @"<c:SectionButton x:Name=""LoadsFolderHeader"""));
         Assert.Contains("AutomationProperties.Name=\"{Binding Name}\"", xaml);
         Assert.Contains("IsOpen=\"{Binding IsOpen}\"", xaml);
         Assert.Contains("Kind=\"chevron\"", xaml);

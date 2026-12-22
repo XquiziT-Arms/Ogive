@@ -20,7 +20,7 @@ public sealed record UnitRow(string Id, string ImperialText, string MetricText)
 /// was.</para></summary>
 public static class UnitRows
 {
-    public const string Length = "length", Weight = "weight", Velocity = "velocity", Pressure = "pressure", Energy = "energy",
+    public const string Length = "length", Weight = "weight", Density = "density", Velocity = "velocity", Pressure = "pressure", Energy = "energy",
         Temperature = "temperature", Capacity = "capacity", GunWeight = "gunweight", Recoil = "recoil", Range = "range";
 
     /// <summary>The key the range row rides on in a <see cref="UnitSet"/> (inch: yards, feet, inHg and mph; millimetre:
@@ -35,6 +35,7 @@ public static class UnitRows
     [
         new(Length, L(UnitCatalog.Inch), L(UnitCatalog.Millimetre)),
         new(Weight, L(UnitCatalog.Grain), L(UnitCatalog.Gram)),
+        new(Density, L(UnitCatalog.PoundPerCubicFoot), L(UnitCatalog.KilogramPerCubicMetre)),
         new(Velocity, L(UnitCatalog.FootPerSecond), L(UnitCatalog.MetrePerSecond)),
         new(Pressure, L(UnitCatalog.Psi), L(UnitCatalog.Bar)),
         new(Energy, L(UnitCatalog.FootPound), L(UnitCatalog.Joule)),
@@ -52,17 +53,30 @@ public static class UnitRows
     public static bool Of(string row, bool imperial, IReadOnlyDictionary<string, bool>? rows) =>
         rows != null && rows.TryGetValue(row, out var v) ? v : row == Capacity || imperial;
 
-    /// <summary>The display units for the all-switch and the saved rows. Every row as the all-switch, with the capacity
-    /// in grains of water, gives GMP's <see cref="UnitSet.Imperial"/> or <see cref="UnitSet.Metric"/> itself.</summary>
-    public static UnitSet Build(bool imperial, IReadOnlyDictionary<string, bool>? rows)
+    /// <summary>The display units for the all-switch, the saved rows and the fields given their own unit (a click on a
+    /// field's unit, as in Gordon's: key to unit symbol, put over the rows with GMP's <see cref="UnitSet.With"/>). Every
+    /// row as the all-switch, with the capacity in grains of water and no field of its own, gives GMP's
+    /// <see cref="UnitSet.Imperial"/> or <see cref="UnitSet.Metric"/> itself.</summary>
+    public static UnitSet Build(bool imperial, IReadOnlyDictionary<string, bool>? rows, IReadOnlyDictionary<string, string>? fields = null)
+    {
+        var set = Rows(imperial, rows);
+        foreach (var (key, symbol) in fields ?? new Dictionary<string, string>())
+            if (!string.IsNullOrWhiteSpace(key) && UnitCatalog.Find(symbol) is { } unit) set = set.With(key, unit);
+        return set;
+    }
+
+    /// <summary>The rows alone, without the fields' own units.</summary>
+    public static UnitSet Rows(bool imperial, IReadOnlyDictionary<string, bool>? rows)
     {
         bool Is(string r) => Of(r, imperial, rows);
-        bool length = Is(Length), weight = Is(Weight), velocity = Is(Velocity), pressure = Is(Pressure), energy = Is(Energy),
+        bool length = Is(Length), weight = Is(Weight), density = Is(Density), velocity = Is(Velocity), pressure = Is(Pressure), energy = Is(Energy),
             temperature = Is(Temperature), grainsOfWater = Is(Capacity), gun = Is(GunWeight), recoil = Is(Recoil), range = Is(Range);
         var set = UnitSet.PerQuantity(q => q switch
         {
             Quantity.Length or Quantity.Area => length,
-            Quantity.Mass or Quantity.Density => weight,
+            Quantity.Mass => weight,
+            // Pc and Pcd have their own row, so grains for the charge leave them as they were
+            Quantity.Density => density,
             Quantity.Velocity => velocity,
             Quantity.Pressure => pressure,
             Quantity.Energy => energy,
@@ -80,6 +94,23 @@ public static class UnitRows
         return set;
     }
 
+    /// <summary>Whether a field of <paramref name="q"/> has a unit to click to: the quantity has more than one.</summary>
+    public static bool Switchable(Quantity q) => UnitCatalog.For(q).Skip(1).Any();
+
+    /// <summary>The fields' own units after a click on <paramref name="key"/>'s unit: GMP's <see cref="UnitSet.Cycle"/>, its
+    /// next unit of <paramref name="q"/>. A field that comes back to the unit its row gives has no unit of its own again.
+    /// The values never change, only the unit they show in.</summary>
+    public static Dictionary<string, string> Cycle(string key, Quantity q, bool imperial, IReadOnlyDictionary<string, bool>? rows,
+        IReadOnlyDictionary<string, string>? fields)
+    {
+        var next = UnitCatalog.Next(Build(imperial, rows, fields)[key, q]);
+        var own = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (k, v) in fields ?? new Dictionary<string, string>()) own[k] = v;
+        if (Rows(imperial, rows)[key, q] == next) own.Remove(key);
+        else own[key] = next.Symbol;
+        return own;
+    }
+
     /// <summary>Lengths in inches: cartridge sizes, group sizes, sight heights and drops.</summary>
     public static bool LengthImperial(UnitSet units) => units[Quantity.Length] == UnitCatalog.Inch;
 
@@ -93,6 +124,7 @@ public static class UnitRows
     {
         Length => LengthImperial(units),
         Weight => units[Quantity.Mass] == UnitCatalog.Grain,
+        Density => units[Quantity.Density] == UnitCatalog.PoundPerCubicFoot,
         Velocity => units[Quantity.Velocity] == UnitCatalog.FootPerSecond,
         Pressure => units[Quantity.Pressure] == UnitCatalog.Psi,
         Energy => units[Quantity.Energy] == UnitCatalog.FootPound,

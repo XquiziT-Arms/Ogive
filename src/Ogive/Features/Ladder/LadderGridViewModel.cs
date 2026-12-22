@@ -50,7 +50,12 @@ public sealed partial class LadderGridViewModel : ObservableObject
         DownTo = new("Ladder.To", "Ladder.WhereTheLadderEnds", () => _dTo, v => { _dTo = DownBounded(v); Changed(); }, () => DownGrid, () => DownLabel, () => DownDecimals);
         DownStep = new("Ladder.Step", "Ladder.TheGapFromOneStep", () => _dStep, v => { _dStep = Math.Max(DownGrid, v); Changed(); }, () => DownGrid, () => DownLabel, () => DownDecimals);
         foreach (var range in Ranges) range.Refused = t => Say(t);
+        foreach (var range in new[] { AcrossFrom, AcrossTo, AcrossStep }) { range.UnitField = () => LadderGrid.Field(Across); range.CurrentUnit = () => AcrossUnit; }
+        foreach (var range in new[] { DownFrom, DownTo, DownStep }) { range.UnitField = () => LadderGrid.Field(Down); range.CurrentUnit = () => DownUnit; }
     }
+
+    /// <summary>A click on a range box's unit switches that input's unit (<see cref="LadderViewModel.SwitchUnit"/>).</summary>
+    public Action<FieldDef>? SwitchUnit { set { foreach (var r in Ranges) r.SwitchUnitTo = value; } }
 
     public RangeValue AcrossFrom { get; }
     public RangeValue AcrossTo { get; }
@@ -158,13 +163,15 @@ public sealed partial class LadderGridViewModel : ObservableObject
     string AcrossLabel => Format.Label(AcrossUnit);
     string DownLabel => Format.Label(DownUnit);
     bool Grains => Format.ChargeUnit(_units).Symbol == "grain";
-    bool Inches => Format.UnitOf(Fields.SeatingDepth, _units).Symbol == "in";
+    // Each length by its own unit, as a field can have its own (before, every length was the seating depth's)
+    bool AcrossInches => AcrossUnit.Symbol == "in";
+    bool DownInches => DownUnit.Symbol == "in";
     bool Fahrenheit => DownUnit.FromBase(100) - DownUnit.FromBase(0) > 150;
     /// <summary>The steps a range keeps to: a tenth of a grain (a hundredth of a gram), 0.005 in (0.05 mm) for a
     /// cartridge length, half an inch (5 mm) for a barrel, a degree for a temperature.</summary>
-    double AcrossGrid => Across == GridAcross.Charge ? (Grains ? 0.1 : 0.01) : Inches ? 0.005 : 0.05;
-    int AcrossDecimals => Across == GridAcross.Charge ? (Grains ? 1 : 2) : Inches ? 3 : 2;
-    double DownGrid => Down switch { GridDown.Temperature => 1, GridDown.BarrelLength => Inches ? 0.5 : 5, _ => Inches ? 0.005 : 0.05 };
+    double AcrossGrid => Across == GridAcross.Charge ? (Grains ? 0.1 : 0.01) : AcrossInches ? 0.005 : 0.05;
+    int AcrossDecimals => Across == GridAcross.Charge ? (Grains ? 1 : 2) : AcrossInches ? 3 : 2;
+    double DownGrid => Down switch { GridDown.Temperature => 1, GridDown.BarrelLength => DownInches ? 0.5 : 5, _ => DownInches ? 0.005 : 0.05 };
     int DownDecimals => DownDecimalsOf(Down);
     /// <summary>The lowest value down: 0 for a length, GMP's lowest powder temperature (−60 °C) for a temperature.</summary>
     double DownLowest => Down == GridDown.Temperature ? Math.Ceiling(DownUnit.FromBase(Fields.Temperature.Min)) : 0;
@@ -260,7 +267,7 @@ public sealed partial class LadderGridViewModel : ObservableObject
         }
         else
         {
-            _aStep = Inches ? 0.01 : 0.25;
+            _aStep = AcrossInches ? 0.01 : 0.25;
             _aFrom = Math.Max(_aStep, Math.Round((c - 3 * _aStep) / _aStep) * _aStep);
             _aTo = Math.Round((c + 3 * _aStep) / _aStep) * _aStep;
         }
@@ -286,13 +293,13 @@ public sealed partial class LadderGridViewModel : ObservableObject
                 break;
             case GridDown.BarrelLength:
                 if (!(d > 0)) { (_dFrom, _dTo) = (0, 0); break; }
-                _dStep = Inches ? 1 : 25;
+                _dStep = DownInches ? 1 : 25;
                 _dFrom = Math.Max(_dStep, Math.Round((d - 3 * _dStep) / _dStep) * _dStep);
                 _dTo = Math.Round((d + 3 * _dStep) / _dStep) * _dStep;
                 break;
             default:
                 if (!(d > 0)) { (_dFrom, _dTo) = (0, 0); break; }
-                _dStep = Inches ? 0.01 : 0.25;
+                _dStep = DownInches ? 0.01 : 0.25;
                 _dFrom = Math.Max(_dStep, Math.Round((d - 3 * _dStep) / _dStep) * _dStep);
                 _dTo = Math.Round((d + 3 * _dStep) / _dStep) * _dStep;
                 break;
@@ -542,14 +549,18 @@ public sealed partial class LadderGridViewModel : ObservableObject
     {
         var g = step.Grid;
         var (au, du) = (LadderExport.GridAcrossUnit(g.AcrossBy, _units), Format.UnitOf(LadderGrid.Field(g.Down), _units));
-        string across = g.AcrossBy == GridAcross.Charge ? Format.Charge(step.AcrossValue, _units) : Format.In(step.AcrossValue, au, Inches ? 3 : 2);
+        string across = g.AcrossBy == GridAcross.Charge ? Format.Charge(step.AcrossValue, _units) : Format.In(step.AcrossValue, au, au.Symbol == "in" ? 3 : 2);
         return (Loc.T("Ladder.OverLimitTitle"), Loc.F("Ladder.GridOverLimitPair",
             LadderExport.GridAcrossName(g.AcrossBy), across, Format.Label(au),
             LadderExport.GridDownName(g.Down), Format.In(step.DownValue, du, DownDecimalsOf(g.Down)), Format.Label(du),
             Format.OfLimit(g.Cell(step.Row, step.Column)!.Sim.PressureRatio)));
     }
 
-    int DownDecimalsOf(GridDown down) => down switch { GridDown.Temperature => 0, GridDown.BarrelLength => Inches ? 1 : 0, _ => Inches ? 3 : 2 };
+    int DownDecimalsOf(GridDown down)
+    {
+        bool inches = Format.UnitOf(LadderGrid.Field(down), _units).Symbol == "in";
+        return down switch { GridDown.Temperature => 0, GridDown.BarrelLength => inches ? 1 : 0, _ => inches ? 3 : 2 };
+    }
 
     /// <summary>Makes the cell's two values (the charge or seating depth across, the value down) the load's, as one
     /// undo step. A cell at or over the limit is only applied when the user was asked and said so; when the grid ran
@@ -572,7 +583,7 @@ public sealed partial class LadderGridViewModel : ObservableObject
             s.SetBase(af, au.ToBase(Math.Round(au.FromBase(step.AcrossValue), g.AcrossBy == GridAcross.Charge ? 4 : 5)));
             s.SetBase(df, du.ToBase(Math.Round(du.FromBase(step.DownValue), 5)));
         }
-        string across = g.AcrossBy == GridAcross.Charge ? Format.Charge(step.AcrossValue, _units) : Format.In(step.AcrossValue, au, Inches ? 3 : 2);
+        string across = g.AcrossBy == GridAcross.Charge ? Format.Charge(step.AcrossValue, _units) : Format.In(step.AcrossValue, au, au.Symbol == "in" ? 3 : 2);
         // the powder temperature is the powder's own pt (GMP's PowderTempDelta writes it too), and a powder saved to Your
         // entries carries it
         Say(Loc.F("Ladder.GridSetPair", LadderExport.GridAcrossName(g.AcrossBy), across, Format.Label(au),

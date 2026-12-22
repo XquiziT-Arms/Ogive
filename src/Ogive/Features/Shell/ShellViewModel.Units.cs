@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Grt.Core;
 using Ogive.Core;
 
 namespace Ogive.Features.Shell;
@@ -55,6 +56,34 @@ public partial class ShellViewModel
             Imperial = !Imperial;   // every row went the other way: that is the all-switch (OnImperialChanged saves)
             return;
         }
+        Prefs.Save();
+        UnitsChanged();
+    }
+
+    // ── Each field its own unit (as in Gordon's: a click on a field's unit switches that field) ──
+
+    /// <summary>A click on <paramref name="field"/>'s unit: it shows in its next unit (GMP's Cycle), every other field
+    /// as it was. Kept in the settings; the rows and the all-switch leave it alone. Display only.</summary>
+    public void SwitchFieldUnit(FieldDef field)
+    {
+        if (field.Quantity is not { } q || !UnitRows.Switchable(q)) return;
+        Prefs.UnitFields = UnitRows.Cycle(field.UnitKey, q, Imperial, Prefs.UnitChoices, Prefs.UnitFields);
+        Prefs.Save();
+        UnitsChanged();
+    }
+
+    /// <summary>How many fields have a unit of their own.</summary>
+    public int FieldUnitCount => Prefs.UnitFields.Count;
+    public bool HasFieldUnits => FieldUnitCount > 0;
+    /// <summary>The Units panel's line under the rows ("Fields with their own unit: 2").</summary>
+    public string FieldUnitsText => Loc.F("Units.FieldsOwn", FieldUnitCount);
+
+    /// <summary>The Units panel's Reset field units: every field shows its row's unit again.</summary>
+    [RelayCommand]
+    void ResetFieldUnits()
+    {
+        if (Prefs.UnitFields.Count == 0) return;
+        Prefs.UnitFields = [];
         Prefs.Save();
         UnitsChanged();
     }

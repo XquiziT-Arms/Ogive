@@ -48,6 +48,15 @@ public sealed partial class FieldViewModel(FieldDef def, LoadSession session, Un
     double Display => UsesStandard ? def.Standard!.Value : _unit is { } u ? u.FromBase(Raw) : Raw;
     int Decimals => _unit?.Decimals ?? def.Decimals;
 
+    /// <summary>A click on the field's unit switches that field alone. The shell keeps
+    /// the field's own unit and sends the new units back through <see cref="SetUnits"/>; null leaves the unit plain text.</summary>
+    public Action<FieldDef>? SwitchUnitTo { get; set; }
+    /// <summary>True when the unit can be clicked: a unit of a quantity with more than one, not a choice or the "default" note.</summary>
+    public bool UnitSwitches => SwitchUnitTo != null && def.Choices == null && _unit != null && !UsesStandard
+        && def.Quantity is { } q && UnitRows.Switchable(q);
+    public string NextUnitLabel => _unit is { } u ? Format.Label(UnitCatalog.Next(u)) : "";
+    public void SwitchUnit() { if (UnitSwitches) SwitchUnitTo!(def); }
+
     public void SetUnits(UnitSet u)
     {
         _unit = def.Quantity is null ? null : Format.UnitOf(def, u);

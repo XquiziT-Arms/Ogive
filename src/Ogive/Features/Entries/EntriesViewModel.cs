@@ -306,6 +306,17 @@ public sealed partial class EntriesViewModel : ObservableObject
     /// <summary>The user's database changed: whoever shows its entries reads them again.</summary>
     public Action Changed { get; set; } = () => { };
 
+    /// <summary>A click on an input's unit switches that field's unit alone (the shell keeps it, as on the canvas).</summary>
+    public Action<FieldDef>? SwitchUnit { get; set; }
+
+    /// <summary>The units changed (a field's own unit, a row or the all-switch): the editor's inputs show in
+    /// them. The extra rows keep the units the entry was opened with; the next entry shows them in the new ones.</summary>
+    public void SetUnits(UnitSet units)
+    {
+        _units = units;
+        foreach (var f in Fields) f.SetUnits(units);
+    }
+
     public void Open(UserDb user, UnitSet units, string? table = null, ReloadingDb? library = null)
     {
         _user = user;
@@ -408,7 +419,7 @@ public sealed partial class EntriesViewModel : ObservableObject
         _session.InputsChanged += (_, _) => Reread();
         foreach (var def in UserEntryEdit.FieldsOf(Table))
         {
-            var f = new FieldViewModel(def, _session, _units) { Refused = t => Say(t) };
+            var f = new FieldViewModel(def, _session, _units) { Refused = t => Say(t), SwitchUnitTo = SwitchUnit };
             f.Refresh();
             Fields.Add(f);
         }

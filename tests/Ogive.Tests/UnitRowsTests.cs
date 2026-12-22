@@ -74,7 +74,8 @@ public class UnitRowsTests
     static readonly Dictionary<string, Quantity[]> RowQuantities = new()
     {
         [UnitRows.Length] = [Quantity.Length, Quantity.Area],
-        [UnitRows.Weight] = [Quantity.Mass, Quantity.Density],
+        [UnitRows.Weight] = [Quantity.Mass],
+        [UnitRows.Density] = [Quantity.Density],   // Pc and Pcd have their own row
         [UnitRows.Velocity] = [Quantity.Velocity],
         [UnitRows.Pressure] = [Quantity.Pressure],
         [UnitRows.Energy] = [Quantity.Energy],

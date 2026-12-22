@@ -68,7 +68,7 @@ public static class MoveFile
     /// loads folder, the chosen database and other things of one computer stay where they are.</summary>
     public static readonly string[] TravellingSettings =
     [
-        nameof(Prefs.Theme), nameof(Prefs.Imperial), nameof(Prefs.UnitChoices), nameof(Prefs.Bnp1HeatLoss), nameof(Prefs.Bnp1Covolume),
+        nameof(Prefs.Theme), nameof(Prefs.Imperial), nameof(Prefs.UnitChoices), nameof(Prefs.UnitFields), nameof(Prefs.Bnp1HeatLoss), nameof(Prefs.Bnp1Covolume),
         nameof(Prefs.HalfNodes), nameof(Prefs.Language), nameof(Prefs.ReduceMotion),
         nameof(Prefs.ChronoDistanceM), nameof(Prefs.GroupRings), nameof(Prefs.GroupRingMm), nameof(Prefs.CardPaper),
         nameof(Prefs.MoneyRegion), nameof(Prefs.EasyRead), nameof(Prefs.WideSpacing), nameof(Prefs.BigTargets),

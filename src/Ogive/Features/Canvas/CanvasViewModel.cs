@@ -259,6 +259,9 @@ public sealed partial class CanvasViewModel : ObservableObject
     /// <summary>How a group's entry stands to the user's database (the shell's).</summary>
     public Func<string, LoadSession, EntryState> EntryState { get; set; } = (_, _) => Core.EntryState.None;
 
+    /// <summary>A click on a field's unit switches that field's unit alone (the shell keeps it); null: units are plain text.</summary>
+    public Action<FieldDef>? SwitchUnit { get; set; }
+
     /// <summary>Shows a load (null: none). <paramref name="pins"/> are the variants pinned when the load was last
     /// shown, so a tab comes back as it was left.</summary>
     public void Attach(LoadSession? session, UnitSet units, IEnumerable<PinViewModel>? pins = null)
@@ -283,6 +286,7 @@ public sealed partial class CanvasViewModel : ObservableObject
                 Fields = g.Fields.Select(f => new FieldViewModel(f, session, units)
                 {
                     Refused = t => Refused(t), Scrubbing = on => Scrubbing = on, BlankWhenZero = f.Quantity != Quantity.Temperature,
+                    SwitchUnitTo = SwitchUnit,
                     Assist = Features.Assist.Assistants.TitleKey(f) != null ? () => OpenAssist(f) : null,
                     AssistTip = Features.Assist.Assistants.Tip(f),
                 }).ToList(),
@@ -297,6 +301,7 @@ public sealed partial class CanvasViewModel : ObservableObject
                 {
                     AskUnlock = () => UnlockJump(),
                     Refused = t => Refused(t),
+                    SwitchUnitTo = SwitchUnit,
                     Scrubbing = on => Scrubbing = on,
                     Assist = f == Fields.BoreArea ? () => OpenBore() : Features.Assist.Assistants.TitleKey(f) != null ? () => OpenAssist(f) : null,
                     AssistTip = f == Fields.BoreArea ? Loc.T("Canvas.WorkItOutFromThe") : Features.Assist.Assistants.Tip(f),

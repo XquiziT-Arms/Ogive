@@ -24,6 +24,13 @@ public sealed class Prefs
     /// A null (a moved-in settings file's) reads as empty.</summary>
     public Dictionary<string, bool> UnitChoices { get => _unitChoices; set => _unitChoices = value ?? []; }
     Dictionary<string, bool> _unitChoices = [];
+    /// <summary>The fields given their own unit by a click on the unit beside them (as in Gordon's
+    /// Reloading Tool): the field's key (its name in the load, "mc" for the charge) to the unit's symbol ("grain").
+    /// Put over the rows and the all-switch, which leave it alone. Empty: every field as its row. A null reads as empty.</summary>
+    public Dictionary<string, string> UnitFields { get => _unitFields; set => _unitFields = value ?? []; }
+    Dictionary<string, string> _unitFields = [];
+    /// <summary>The most fields kept with their own unit, and the longest key (a hand-edited file stays small).</summary>
+    public const int MaxUnitFields = 200, MaxUnitFieldKey = 40;
     /// <summary>Kolbe's model (GMP's Bnp1) instead of the model of Gordon's Reloading Tool, and its two options as GMP keeps them.</summary>
     /// <remarks>Ogive always starts in Gordon's model with Compare off, so neither switch is
     /// written to the file, and one an older Ogive wrote there is not read. Heat loss and covolume are kept.</remarks>
@@ -100,6 +107,9 @@ public sealed class Prefs
     /// <summary>The ids of the Library's sections left open, as the user left them (a profile's
     /// own, since each profile has its own prefs file). Empty: every section closed, as at the first run.</summary>
     public List<string> LibraryOpen { get; set; } = [];
+    /// <summary>Whether Home's Loads folder list is open, as the user left it. Not set: open with up to
+    /// <c>LibraryViewModel.FolderOpenUpTo</c> loads, closed with more (122 loads, no reason to show them all).</summary>
+    public bool? LoadsFolderOpen { get; set; }
     /// <summary>The Accessibility page's options. An easier-to-read typeface, wider letter and
     /// line spacing, bigger click targets, and every chart shown as its table (each chart can still switch back).</summary>
     public bool EasyRead { get; set; }
@@ -337,6 +347,14 @@ public sealed class Prefs
             if (id != null && Core.UnitRows.Known(id)) rows[id] = imperial;
         if (rows.Count != UnitChoices.Count) good = false;
         UnitChoices = rows;
+        // Each field's own unit, a unit GMP knows by its stored symbol; anything else is left out
+        var fields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, symbol) in UnitFields)
+            if (!string.IsNullOrWhiteSpace(key) && key.Length <= MaxUnitFieldKey && fields.Count < MaxUnitFields
+                && !fields.ContainsKey(key) && UnitCatalog.Find(symbol) is { } unit)
+                fields[key] = unit.Symbol;
+        if (fields.Count != UnitFields.Count) good = false;   // "gr" for "grain" is fine
+        UnitFields = fields;
         var powders = Favourites.Clean(FavPowders);
         var bullets = Favourites.Clean(FavBullets);
         if (FavPowders == null || FavBullets == null || powders.Count != FavPowders.Count || bullets.Count != FavBullets.Count) good = false;

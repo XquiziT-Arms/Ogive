@@ -20,7 +20,7 @@ namespace Ogive.Tests;
 /// languages with the longest words.</summary>
 public sealed class Round77LibrarySectionsUiTests
 {
-    static List<SectionButton> Headers(Control library) => library.GetVisualDescendants().OfType<SectionButton>().Where(h => h.IsEffectivelyVisible).ToList();
+    static List<SectionButton> Headers(Control library) => library.GetVisualDescendants().OfType<SectionButton>().Where(h => h.IsEffectivelyVisible && h.Name != "LoadsFolderHeader").ToList();
     static List<Button> Tiles(Control library) => library.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tile") && b.IsEffectivelyVisible).ToList();
 
     [Fact]
