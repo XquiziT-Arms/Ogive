@@ -110,7 +110,7 @@ public class Round17DownrangeTests
         Assert.Contains("TwistRightHand = TwistRightHand,", vm);
         Assert.Contains("BulletDiameterM = dia,", vm);
         Assert.Contains("TwistRateMPerTurn = twist,", vm);
-        Assert.Contains("double? len = Length.Value is { } lv ? _len.ToBase(lv) : dia is { } d0 && twist != null ? Ext.BulletLength.EstimateM(massKg, d0) : null;", vm);
+        Assert.Contains("double? len = Length.Value is { } lv ? U(KeyLength).ToBase(lv) : dia is { } d0 && twist != null ? Ext.BulletLength.EstimateM(massKg, d0) : null;", vm);
         Assert.Contains("Ext.Stability.MillerSg(massKg, d1, l1, t1, mv, air)", vm);
         string jump = File.ReadAllText(Path.Combine(GmpLoads.Root, "src", "Grt.Engine", "Exterior", "Corrections", "AeroJump.cs"));
         Assert.Contains("double moa = -twistSign * moaPerMph * crosswindMph;", jump);

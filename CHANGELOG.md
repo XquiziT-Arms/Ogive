@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 13.24.1 (beta)
+
+- Built on GMP 1.1.19: About shows GMP engine 1.1.19. The ballistics engine has not changed since 1.0.0, so results
+  are the same.
+- Safer spreadsheet import: Ogive counts what a .xlsx file really unpacks to, not only what the file says about
+  itself, and refuses a damaged or doctored file.
+- Grams of water show four decimals: a case volume clicked to g H2O keeps 3.5651 as typed (before, 3.57).
+
 ## 13.24.0 (beta)
 
 - Click a unit to switch just that field. As in Gordon's Reloading Tool, the unit beside a value is a button: click it
