@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Attenzione: ora le velocità corrispondono meglio (scarto massimo {0} {1}, prima del fit {2} {1}), ma le pressioni di questo fit non sono affidabili. Se lo usi, non fare affidamento sulle sue pressioni quando sviluppi una carica.",
   "AutoFit.CautionMoved": "I valori di combustione si sono spostati molto ({0}). Il fit potrebbe aver scambiato un valore con un altro solo per far tornare le velocità.",
   "AutoFit.CautionPressure": "A {0} {1} la velocità prevista è salita ({2} → {3} {4}) mentre la pressione di picco prevista è scesa ({5} → {6} {7}). Una carica più veloce del previsto è a una pressione più alta, non più bassa.",
-  "Chart.PmaxZone": "Pmax da {0} a {1}"
+  "Chart.PmaxZone": "Pmax da {0} a {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

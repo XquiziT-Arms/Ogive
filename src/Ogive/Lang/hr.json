@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Oprez: brzine se sada bolje poklapaju (najveća razlika {0} {1}, prije prilagodbe {2} {1}), ali tlakovima ove prilagodbe ne može se vjerovati. Ako je koristite, ne oslanjajte se na njezine tlakove kad razrađujete punjenje.",
   "AutoFit.CautionMoved": "Vrijednosti izgaranja pomaknule su se daleko ({0}). Prilagodba je možda zamijenila jednu vrijednost drugom samo da bi se brzine poklopile.",
   "AutoFit.CautionPressure": "Pri {0} {1} predviđena brzina je porasla ({2} → {3} {4}), a predviđeni vršni tlak je pao ({5} → {6} {7}). Punjenje brže od predviđenog ima viši tlak, ne niži.",
-  "Chart.PmaxZone": "Pmax od {0} do {1}"
+  "Chart.PmaxZone": "Pmax od {0} do {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

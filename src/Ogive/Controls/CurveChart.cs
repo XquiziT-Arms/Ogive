@@ -34,6 +34,11 @@ public sealed record ChartModel(double[] X, double[] Y, ChartTone Tone, string X
     public string LimitLabel { get; init; } = Loc.T("Canvas.Limit");
     /// <summary>Gordon's zone from 25 % to 15 % under the limit, shaded under the curve; null without a limit.</summary>
     public PressureZone? Zone => PressureZone.Of(Limit);
+    /// <summary>The load's shot-start (initial) pressure, in the chart's unit: where the pressure colours begin (ten
+    /// times it, at most Pmax −30 %).</summary>
+    public double? ShotStart { get; init; }
+    /// <summary>The pressure colours and dashed lines behind the curve; null without a limit.</summary>
+    public PressureBands? Bands => PressureBands.Of(Limit, ShotStart);
     public IReadOnlyList<ChartOverlay> Overlays { get; init; } = [];
     public int XDecimals { get; init; } = 2;
     public int YDecimals { get; init; }
@@ -221,7 +226,42 @@ public sealed partial class CurveChart : DrawnChart
 
     // ── drawing ──────────────────────────────────────────────────────────────────────────────────────────────
 
-    Rect Plot => new(46, 10, Math.Max(10, Bounds.Width - 46 - 14), Math.Max(10, Bounds.Height - 10 - 26));
+    Rect Plot => new(46, 10, Math.Max(10, Bounds.Width - 46 - RightPad), Math.Max(10, Bounds.Height - 10 - 26));
+
+    /// <summary>The words beside the dashed lines, lowest first; empty without a limit.</summary>
+    List<string> LineLabels() => Model.Bands is null ? [] :
+        [PressureBands.LineLabel(PressureBands.Low), PressureBands.LineLabel(PressureBands.High), Model.LimitLabel];
+
+    /// <summary>Room on the right for the lines' words, outside the plot; the usual 14 without a limit or when the chart
+    /// is too narrow to give it (then the words are left out).</summary>
+    double RightPad
+    {
+        get
+        {
+            var labels = LineLabels();
+            if (labels.Count == 0 || !Draw.AtLeast(Bounds.Width, 260)) return 14;
+            double w = labels.Max(l => Draw.Text(l, FontFamily, 10.5, Brushes.Transparent, FontWeight.Medium).Width);
+            return Math.Min(Bounds.Width * 0.3, w + 14);
+        }
+    }
+
+    /// <summary>Where the lines' words go: each centred on its line, pushed apart so none overlaps the one below it,
+    /// and kept between <paramref name="top"/> and <paramref name="bottom"/>. Lowest first in and out.</summary>
+    internal static double[] LabelTops(IReadOnlyList<double> lineYs, double height, double top, double bottom)
+    {
+        var at = lineYs.Select(y => y - height / 2).ToArray();
+        for (int i = 0; i < at.Length; i++)
+        {
+            if (i > 0) at[i] = Math.Min(at[i], at[i - 1] - height - 1);   // higher up the screen than the one below
+            at[i] = Math.Min(at[i], bottom - height);
+        }
+        for (int i = at.Length - 1; i >= 0; i--)
+        {
+            at[i] = Math.Max(at[i], top);
+            if (i < at.Length - 1) at[i] = Math.Max(at[i], at[i + 1] + height + 1);
+        }
+        return at;
+    }
 
     /// <summary>Where each mark's label goes (marks left to right; x is the line, width the label's). A label sits to the
     /// right of its line, to the left at the plot's edge, or when the next line is so close that it would run behind
@@ -289,21 +329,25 @@ public sealed partial class CurveChart : DrawnChart
         // the burnt fraction is data, not a state: it does not borrow the "within the limit" green
         var tone = ToneColor(p, m.Tone);
 
-        // the limit: a dashed line and a tint above it; under it Gordon's zone, shaded below the curves
-        if (m.Limit is { } limit && limit > 0 && limit <= s.YMax)
+        // the limit: the pressure colours behind the curves, dashed lines at Pmax −25 %, −15 % and the limit, their
+        // words outside the plot on the right (no values)
+        if (m.Bands is { } bands && bands.Limit <= s.YMax)
         {
-            double ly = Math.Round(Py(limit)) + 0.5;
-            var lt = Draw.Text(m.LimitLabel, FontFamily, 10.5, Palette.Brush(p.Danger), FontWeight.Medium);
-            var ltAt = new Point(plot.Right - lt.Width - 2, ly - lt.Height - 3);
-            if (m.Zone is { } zone)
+            bands.Paint(ctx, plot, Py);
+            var lines = bands.Lines;
+            var pens = new[] { PressureBands.ZonePen(p), PressureBands.ZonePen(p), new Pen(Palette.Brush(Palette.Mix(p.Danger, 0.9)), 1.2, new DashStyle([5, 4], 0)) };
+            for (int i = 0; i < lines.Count; i++)
             {
-                var curves = new List<IReadOnlyList<Point>> { s.X.Select((x, i) => new Point(Px(x), Py(s.Y[i]))).ToList() };
-                curves.AddRange(m.Overlays.Where(Drawable).Select(o => (IReadOnlyList<Point>)o.X.Select((x, i) => new Point(Px(x), Py(o.Y[i]))).ToList()));
-                zone.Paint(ctx, p, plot, Py, FontFamily, curves, [new Rect(ltAt, new Size(lt.Width, lt.Height))]);
+                double ly = Math.Round(Py(lines[i])) + 0.5;
+                if (ly >= plot.Top && ly <= plot.Bottom) ctx.DrawLine(pens[i], new(plot.Left, ly), new(plot.Right, ly));
             }
-            ctx.FillRectangle(Palette.Brush(Palette.Mix(p.Danger, 0.06)), new Rect(plot.Left, plot.Top, plot.Width, Math.Max(0, ly - plot.Top)));
-            ctx.DrawLine(new Pen(Palette.Brush(Palette.Mix(p.Danger, 0.9)), 1.2, new DashStyle([5, 4], 0)), new(plot.Left, ly), new(plot.Right, ly));
-            ctx.DrawText(lt, ltAt);
+            if (RightPad > 14)
+            {
+                var labels = LineLabels();
+                var texts = labels.Select((l, i) => Draw.Text(l, FontFamily, 10.5, Palette.Brush(i == 2 ? p.Danger : p.TextMuted), FontWeight.Medium)).ToList();
+                var tops = LabelTops(lines.Select(v => Py(v)).ToList(), texts[0].Height, plot.Top - 6, plot.Bottom);
+                for (int i = 0; i < texts.Count; i++) ctx.DrawText(texts[i], new(plot.Right + 6, tops[i]));
+            }
         }
 
         using (ctx.PushClip(new Rect(plot.Left - 1, plot.Top - 2, plot.Width + 2, plot.Height + 3)))

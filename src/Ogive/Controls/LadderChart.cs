@@ -21,6 +21,10 @@ public sealed record LadderChartModel(IReadOnlyList<LadderChartPoint> Points, st
     public double? PressureLimit { get; init; }
     /// <summary>Gordon's zone from 25 % to 15 % under the limit, shaded in the pressure panel; null without a limit.</summary>
     public PressureZone? Zone => PressureZone.Of(PressureLimit);
+    /// <summary>The load's shot-start pressure (pressure unit): where the pressure colours begin.</summary>
+    public double? ShotStart { get; init; }
+    /// <summary>The pressure colours in the pressure panel; null without a limit.</summary>
+    public PressureBands? Bands => PressureBands.Of(PressureLimit, ShotStart);
     /// <summary>The charge at which the pressure crosses the limit.</summary>
     public double? LimitCharge { get; init; }
     public double? LoadCharge { get; init; }
@@ -227,15 +231,15 @@ public sealed partial class LadderChart : DrawnChart
                 return false;
             }
             var spot = spots.FirstOrDefault(x => !Crossed(x), spots[0]);
-            if (m.Zone is { } zone)
+            // the pressure colours, as on the pressure charts, with dashed lines at Pmax −25 % and −15 %
+            if (m.Bands is { } bands)
             {
-                var name = Draw.Text(Loc.F("Ladder.PeakPressureChart", m.PressureUnit), FontFamily, 10.5, Brushes.Transparent, FontWeight.Medium);
-                var line = m.Points.Where(x => x.Valid).Select(x => new Point(Px(x.Charge), Pp(x.Pressure))).ToList();
-                // off the limit's words, the panel's name and the row of node names at the foot
-                var taken = new List<Rect> { new(spot, new Size(lt.Width, lt.Height)), new(pres.Left + 4, pres.Top + 3, name.Width + 8, name.Height + 2) };
-                if (m.Nodes.Count > 0) taken.Add(new Rect(plot.Left, plot.Bottom - name.Height - 6, plot.Width, name.Height + 6));
-                using (ctx.PushClip(pres))
-                    zone.Paint(ctx, p, pres, Pp, FontFamily, [line], taken);
+                bands.Paint(ctx, pres, Pp);
+                foreach (double v in new[] { bands.Limit * PressureBands.Low, bands.Limit * PressureBands.High })
+                {
+                    double zy = Math.Round(Pp(v)) + 0.5;
+                    if (zy >= pres.Top && zy <= pres.Bottom) ctx.DrawLine(PressureBands.ZonePen(p), new(plot.Left, zy), new(plot.Right, zy));
+                }
             }
             ctx.DrawLine(new Pen(Palette.Brush(p.Danger), 1.2, new DashStyle([5, 4], 0)), new(plot.Left, ly), new(plot.Right, ly));
             ctx.DrawText(lt, spot);

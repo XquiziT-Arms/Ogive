@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Let op: de snelheden kloppen nu beter (grootste verschil {0} {1}, vóór de fit {2} {1}), maar de drukken van deze fit zijn niet te vertrouwen. Als u hem gebruikt, leun dan niet op zijn drukken wanneer u een lading opbouwt.",
   "AutoFit.CautionMoved": "De brandwaarden zijn ver verschoven ({0}). De fit heeft misschien de ene waarde tegen de andere ingeruild, alleen om de snelheden te laten kloppen.",
   "AutoFit.CautionPressure": "Bij {0} {1} ging de voorspelde snelheid omhoog ({2} → {3} {4}) terwijl de voorspelde piekdruk omlaag ging ({5} → {6} {7}). Een lading die sneller is dan voorspeld, staat onder een hogere druk, niet een lagere.",
-  "Chart.PmaxZone": "Pmax {0} tot {1}"
+  "Chart.PmaxZone": "Pmax {0} tot {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

@@ -238,6 +238,9 @@ public sealed partial class CanvasViewModel : ObservableObject
     [ObservableProperty] double _sliderValue;
     [ObservableProperty] double _sliderNearAt = double.NaN;
     [ObservableProperty] double _sliderLimitAt = double.NaN;
+    /// <summary>The charges (display unit) where the pressure colours change on the slider: ten times the shot start
+    /// (at most Pmax −30 %), −25 %, −15 %, −10 % and −5 %; NaN past the slider's end. Empty until the sweep is in.</summary>
+    [ObservableProperty] double[] _sliderBandAt = [];
     [ObservableProperty] double _sliderTick = 1;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ChargeSpoken))] string _chargeText = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ChargeSpoken))] string _chargeUnit = "";
@@ -469,7 +472,8 @@ public sealed partial class CanvasViewModel : ObservableObject
         if (sim.Gordon is { } other) pins.Insert(0, ("Gordon's", other, ChartOverlay.Other));
         PressureChart = new(sim.TimeMs, sim.PressureBar.Select(pu.FromBase).ToArray(), ChartTone.Pressure, "ms", Format.Label(pu))
         {
-            Limit = sim.MaxAllowedBar > 0 ? pu.FromBase(sim.MaxAllowedBar) : null, LimitLabel = Loc.T("Canvas.Limit"), MarkPeak = true, XDecimals = 3,
+            Limit = sim.MaxAllowedBar > 0 ? pu.FromBase(sim.MaxAllowedBar) : null, ShotStart = sim.ShotStartBar > 0 ? pu.FromBase(sim.ShotStartBar) : null,
+            LimitLabel = Loc.T("Canvas.Limit"), MarkPeak = true, XDecimals = 3,
             Overlays = pins.Select(x => new ChartOverlay(x.Name, x.Sim.TimeMs, x.Sim.PressureBar.Select(pu.FromBase).ToArray(), x.ColorIndex)).ToList(),
         };
         VelocityChart = new(sim.TravelM.Select(lu.FromBase).ToArray(), sim.VelocityMs.Select(vu.FromBase).ToArray(), ChartTone.Velocity,
@@ -498,7 +502,8 @@ public sealed partial class CanvasViewModel : ObservableObject
         TravelChart = new(sim.TravelM.Select(lu.FromBase).ToArray(), sim.PressureBar.Select(pu.FromBase).ToArray(), ChartTone.Pressure,
             Format.Label(lu), Format.Label(pu))
         {
-            Limit = sim.MaxAllowedBar > 0 ? pu.FromBase(sim.MaxAllowedBar) : null, LimitLabel = Loc.T("Canvas.Limit"), MarkPeak = true,
+            Limit = sim.MaxAllowedBar > 0 ? pu.FromBase(sim.MaxAllowedBar) : null, ShotStart = sim.ShotStartBar > 0 ? pu.FromBase(sim.ShotStartBar) : null,
+            LimitLabel = Loc.T("Canvas.Limit"), MarkPeak = true,
             XDecimals = lu.Symbol == "in" ? 2 : 0, Marks = travelMarks,
             Overlays = pins.Select(x => new ChartOverlay(x.Name, x.Sim.TravelM.Select(lu.FromBase).ToArray(), x.Sim.PressureBar.Select(pu.FromBase).ToArray(), x.ColorIndex)).ToList(),
         };
@@ -1091,9 +1096,22 @@ public sealed partial class CanvasViewModel : ObservableObject
             var unit = ChargeUnitDef;
             SliderLimitAt = sweep.CrossingKg(1.0) is { } l ? unit.FromBase(l) : sweep.StartsAbove(1.0) ? SliderMin : double.NaN;
             SliderNearAt = sweep.CrossingKg(0.9) is { } n ? unit.FromBase(n) : sweep.StartsAbove(0.9) ? SliderMin : double.NaN;
+            SliderBandAt = BandCharges(sweep).Select(c => double.IsNaN(c) ? c : unit.FromBase(c)).ToArray();
         }
         ShowCharge();
         if (_timed is { HasNumbers: true } timed) ShowTimingOf(BarrelTiming.Of(timed, HalfNodes));
+    }
+
+    /// <summary>The charges (kg) of a sweep where peak pressure reaches the start of the pressure colours and Pmax −25,
+    /// −15, −10 and −5 %; the lowest charge when even it is over, NaN when the sweep never gets there. The start is ten
+    /// times the shot-start pressure, at most Pmax −30 %, as the charts draw it.</summary>
+    internal static double[] BandCharges(LadderSweep sweep)
+    {
+        if (!(sweep.MaxAllowedBar > 0) || sweep.Points.FirstOrDefault(x => x.Valid) is not { } first) return [];
+        var bands = PressureBands.Of(sweep.MaxAllowedBar, first.Sim.ShotStartBar)!;
+        double lowest = first.ChargeKg;
+        return new[] { bands.Start / bands.Limit, PressureBands.Low, PressureBands.High, PressureBands.OrangeFrom, PressureBands.OrangeTo }
+            .Select(f => sweep.CrossingKg(f) is { } c ? c : sweep.StartsAbove(f) ? lowest : double.NaN).ToArray();
     }
 
     public void SliderDragStarted() { _sliderGroup = _session?.UndoStep(); Scrubbing = true; }

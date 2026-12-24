@@ -7316,5 +7316,6 @@
   "AutoFit.Caution": "Careful: the speeds now match better (largest gap {0} {1}, before the fit {2} {1}), but this fit's pressures can't be trusted. If you use it, don't lean on its pressures when you work up a load.",
   "AutoFit.CautionMoved": "The burn values moved a long way ({0}). The fit may have traded one value against another just to match the speeds.",
   "AutoFit.CautionPressure": "At {0} {1} the predicted speed went up ({2} → {3} {4}) while the predicted peak pressure went down ({5} → {6} {7}). A load that runs faster than predicted is at a higher pressure, not a lower one.",
-  "Chart.PmaxZone": "Pmax {0} to {1}"
+  "Chart.PmaxZone": "Pmax {0} to {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

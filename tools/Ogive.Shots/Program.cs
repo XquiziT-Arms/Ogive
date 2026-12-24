@@ -30,7 +30,7 @@ static partial class Program
         // The shots never go online; a scene that shows the update pop-up gives its own made-up file
         ShellViewModel.DefaultFetchUpdate = _ => Task.FromException<Ogive.Core.UpdateInfo>(new Ogive.Core.UpdateCheckException("the shots never go online"));
         ShellViewModel.StartTimerOn = false;
-        // usage: [outdir] [--lang=de,fi,ru] [--themes=dark] [--card] [--verify] [--frames] [--scale=150,200]; the languages' shots are named <scene>-<code>-<theme>
+        // usage: [outdir] [--lang=de,fi,ru] [--themes=dark] [--card] [--canvas] [--verify] [--frames] [--scale=150,200]; the languages' shots are named <scene>-<code>-<theme>
         string? folder = args.FirstOrDefault(a => !a.StartsWith("--"));
         string[] langs = Option(args, "--lang")?.Split(',') ?? ["en"];
         if (Option(args, "--size")?.Split('x') is [var w, var h]) (_width, _height) = (int.Parse(w), int.Parse(h));   // e.g. --size=1280x800
@@ -137,6 +137,12 @@ static partial class Program
                 }
                 Save(win, $"canvas-{tag}");
                 Names(win, "canvas");
+                if (args.Contains("--canvas"))   // only the Canvas and its card: a quick look at the pressure chart and the slider
+                {
+                    win.SaveCard(shell.LoadCard()!, Path.Combine(_out, $"load-card-{tag}.png"), CardPaper.A4);
+                    win.Close();
+                    continue;
+                }
                 // (9): the fit check also lays out the Canvas over the limit, where the charge card says a
                 // three-figure percent ("Pressure 101 % of the limit"); only checked, never a picture
                 if (_fit)

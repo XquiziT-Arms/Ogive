@@ -755,7 +755,7 @@
           </StackPanel>
           <c:ChargeSlider x:Name="Slider" Grid.Column="1" Height="64" Margin="8,0,16,0" VerticalAlignment="Center"
                           Minimum="{Binding SliderMin}" Maximum="{Binding SliderMax}" Value="{Binding SliderValue}"
-                          NearAt="{Binding SliderNearAt}" LimitAt="{Binding SliderLimitAt}" Stale="{Binding ZonesStale}" TickStep="{Binding SliderTick}" LimitLabel="{l:T Canvas.Limit}"
+                          NearAt="{Binding SliderNearAt}" BandAt="{Binding SliderBandAt}" LimitAt="{Binding SliderLimitAt}" Stale="{Binding ZonesStale}" TickStep="{Binding SliderTick}" LimitLabel="{l:T Canvas.Limit}"
                           IsEnabled="{Binding HasCharge}"
                           UnitLabel="{Binding ChargeUnit}"
                           AutomationProperties.Name="{Binding ChargeName}" AutomationProperties.HelpText="{l:T Canvas.LeftAndRightArrowsChange}" />

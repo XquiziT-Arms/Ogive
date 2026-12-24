@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Attention : les vitesses concordent mieux maintenant (plus grand écart {0} {1}, avant l'ajustement {2} {1}), mais les pressions de cet ajustement ne sont pas fiables. Si vous l'utilisez, ne vous fiez pas à ses pressions pour monter une charge.",
   "AutoFit.CautionMoved": "Les valeurs de combustion ont beaucoup bougé ({0}). L'ajustement a peut-être échangé une valeur contre une autre uniquement pour faire concorder les vitesses.",
   "AutoFit.CautionPressure": "À {0} {1}, la vitesse prédite a augmenté ({2} → {3} {4}) alors que la pression maximale prédite a baissé ({5} → {6} {7}). Une charge plus rapide que prévu est à une pression plus haute, pas plus basse.",
-  "Chart.PmaxZone": "Pmax {0} à {1}"
+  "Chart.PmaxZone": "Pmax {0} à {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

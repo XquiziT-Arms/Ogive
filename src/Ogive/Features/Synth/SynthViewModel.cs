@@ -512,11 +512,13 @@ public sealed partial class SynthViewModel : ObservableObject
         Mark(r.PointIdxZ1, "z1");
         Mark(r.PointIdxZ2, "z2");
         if (r.BurnoutInBarrel) Mark(r.PointIdxBurnout, Loc.T("Canvas.AllBurnt"));
-        double maxBar = _runLoad is { } run ? GrtLoad.Parse(run).W.pMaxZul : 0;
+        var runW = _runLoad is { } run ? GrtLoad.Parse(run).W : null;
+        double maxBar = runW?.pMaxZul ?? 0, shotStart = runW?.ps ?? 0;
         int xd = lu.Symbol == "in" ? 2 : 0;
         var pressure = new ChartModel(x, pts.Select(pt => pu.FromBase(pt.pressure)).ToArray(), ChartTone.Pressure, Format.Label(lu), Format.Label(pu))
         {
-            Limit = maxBar > 0 ? pu.FromBase(maxBar) : null, LimitLabel = Loc.T("Canvas.Limit"), MarkPeak = true, XDecimals = xd, Marks = marks,
+            Limit = maxBar > 0 ? pu.FromBase(maxBar) : null, ShotStart = shotStart > 0 ? pu.FromBase(shotStart) : null,
+            LimitLabel = Loc.T("Canvas.Limit"), MarkPeak = true, XDecimals = xd, Marks = marks,
         };
         var velocity = new ChartModel(x, pts.Select(pt => vu.FromBase(pt.velocity)).ToArray(), ChartTone.Velocity, Format.Label(lu), Format.Label(vu))
         {

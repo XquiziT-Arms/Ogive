@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Pasop: die snelhede pas nou beter (grootste verskil {0} {1}, voor die passing {2} {1}), maar hierdie passing se drukke kan nie vertrou word nie. As jy dit gebruik, moenie op sy drukke staatmaak wanneer jy 'n lading opwerk nie.",
   "AutoFit.CautionMoved": "Die brandwaardes het ver geskuif ({0}). Die passing het dalk een waarde teen 'n ander verruil net om die snelhede te laat pas.",
   "AutoFit.CautionPressure": "By {0} {1} het die voorspelde snelheid gestyg ({2} → {3} {4}) terwyl die voorspelde piekdruk gedaal het ({5} → {6} {7}). 'n Lading wat vinniger is as voorspel, is teen 'n hoër druk, nie 'n laer een nie.",
-  "Chart.PmaxZone": "Pmax {0} tot {1}"
+  "Chart.PmaxZone": "Pmax {0} tot {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

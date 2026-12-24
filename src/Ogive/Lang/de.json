@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Vorsicht: Die Geschwindigkeiten passen jetzt besser (größte Abweichung {0} {1}, vor der Anpassung {2} {1}), aber den Drücken dieser Anpassung ist nicht zu trauen. Wenn Sie sie verwenden, verlassen Sie sich beim Herantasten an eine Ladung nicht auf ihre Drücke.",
   "AutoFit.CautionMoved": "Die Abbrandwerte haben sich weit bewegt ({0}). Die Anpassung hat womöglich einen Wert gegen einen anderen getauscht, nur damit die Geschwindigkeiten passen.",
   "AutoFit.CautionPressure": "Bei {0} {1} stieg die vorhergesagte Geschwindigkeit ({2} → {3} {4}), während der vorhergesagte Spitzendruck fiel ({5} → {6} {7}). Eine Ladung, die schneller ist als vorhergesagt, hat einen höheren Druck, keinen niedrigeren.",
-  "Chart.PmaxZone": "Pmax {0} bis {1}"
+  "Chart.PmaxZone": "Pmax {0} bis {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

@@ -1018,7 +1018,12 @@ public static class CardPdf
         void DrawChart(ChartModel m, double x, double y, double w, double h)
         {
             if (m.X.Length < 2) return;
-            var plot = new SKRect((float)(x + 46), (float)(y + 10), (float)(x + w - 14), (float)(y + h - 26));
+            // the lines' words go outside the plot on the right, as on the screen
+            var lab = new Spec(10.5, FontWeight.Medium);
+            var bandWords = m.Bands is null || w < 260 ? new List<string>()
+                : [PressureBands.LineLabel(PressureBands.Low), PressureBands.LineLabel(PressureBands.High), m.LimitLabel];
+            double rightPad = bandWords.Count == 0 ? 14 : Math.Min(w * 0.3, bandWords.Max(t => Width(t, lab)) + 14);
+            var plot = new SKRect((float)(x + 46), (float)(y + 10), (float)(x + w - rightPad), (float)(y + h - 26));
             double pw = plot.Width, ph = plot.Height;
             var (xs, ys) = CurveChart.Resample(m.X, m.Y, 180);
             double xMax = m.X[^1] > 0 ? m.X[^1] : 1, yHigh = m.Y.Max();
@@ -1048,34 +1053,37 @@ public static class CardPdf
 
             var tone = CurveChart.ToneColor(p, m.Tone);
 
-            if (m.Limit is { } limit && limit > 0 && limit <= yMax)
+            // the pressure colours behind the curve, dashed lines at Pmax −25 %, −15 % and the limit, their words outside
+            if (m.Bands is { } bands && bands.Limit <= yMax)
             {
-                double ly = Math.Round(Py(limit)) + 0.5;
-                var lab = new Spec(10.5, FontWeight.Medium);
-                var limitAt = new Avalonia.Rect(plot.Right - Width(m.LimitLabel, lab) - 2, ly - LineHeight(lab) - 3, Width(m.LimitLabel, lab), LineHeight(lab));
-                // Gordon's zone under the limit, as the screen draws it: shade, dotted edges, its words where the curve is not
-                if (m.Zone is { } zone)
+                c.Save();
+                c.ClipRect(plot);
+                var stops = bands.Stops;
+                for (int i = 1; i < stops.Count; i++)
                 {
-                    double zt = Math.Max(plot.Top, Py(zone.High)), zb = Math.Min(plot.Bottom, Py(zone.Low));
-                    if (zb - zt >= 1)
-                    {
-                        Fill(new SKRect(plot.Left, (float)zt, plot.Right, (float)zb), PressureZone.Wash(p));
-                        foreach (double ey in new[] { Py(zone.High), Py(zone.Low) })
-                            if (ey >= plot.Top && ey <= plot.Bottom) Line(plot.Left, Math.Round(ey) + 0.5, plot.Right, Math.Round(ey) + 0.5, PressureZone.Edge(p), 1, [1, 2.5f]);
-                        string zl = PressureZone.Label;
-                        var area = new Avalonia.Rect(plot.Left, plot.Top, pw, ph);
-                        var size = new Avalonia.Size(Width(zl, lab), LineHeight(lab));
-                        if (size.Width + 12 <= pw && ph >= size.Height + 4)
-                        {
-                            var curve = xs.Select((v, i) => new Avalonia.Point(Px(v), Py(ys[i]))).ToList();
-                            var at = PressureZone.Place(area, zt, zb, size, [curve], [limitAt]);
-                            Text(zl, at.X, at.Y, lab, PressureZone.Ink(p));
-                        }
-                    }
+                    var (a, b) = (stops[i - 1], stops[i]);
+                    if (b.Value <= a.Value) continue;
+                    float ya = (float)Py(a.Value), yb = (float)Py(b.Value);
+                    using var paint = new SKPaint { IsAntialias = true };
+                    paint.Shader = SKShader.CreateLinearGradient(new SKPoint(0, ya), new SKPoint(0, yb),
+                        [Col(PressureBands.WithAlpha(a.Color, a.Alpha)), Col(PressureBands.WithAlpha(b.Color, b.Alpha))], SKShaderTileMode.Clamp);
+                    c.DrawRect(new SKRect(plot.Left, Math.Min(ya, yb), plot.Right, Math.Max(ya, yb)), paint);
                 }
-                Fill(new SKRect(plot.Left, plot.Top, plot.Right, (float)Math.Max(plot.Top, ly)), Pal.Mix(p.Danger, 0.06));
-                Line(plot.Left, ly, plot.Right, ly, Pal.Mix(p.Danger, 0.9), 1.2, [5, 4]);
-                Text(m.LimitLabel, limitAt.X, limitAt.Y, lab, p.Danger);
+                Fill(new SKRect(plot.Left, plot.Top, plot.Right, (float)Math.Max(plot.Top, Py(bands.Limit))), PressureBands.WithAlpha(PressureBands.Red, 0.32));
+                c.Restore();
+                var lines = bands.Lines;
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    double ly = Math.Round(Py(lines[i])) + 0.5;
+                    if (ly < plot.Top || ly > plot.Bottom) continue;
+                    if (i == 2) Line(plot.Left, ly, plot.Right, ly, Pal.Mix(p.Danger, 0.9), 1.2, [5, 4]);
+                    else Line(plot.Left, ly, plot.Right, ly, Pal.Mix(p.Text, 0.45), 1, [4, 4]);
+                }
+                if (bandWords.Count > 0)
+                {
+                    var tops = CurveChart.LabelTops(lines.Select(v => Py(v)).ToList(), LineHeight(lab), plot.Top - 6, plot.Bottom);
+                    for (int i = 0; i < bandWords.Count; i++) Text(bandWords[i], plot.Right + 6, tops[i], lab, i == 2 ? p.Danger : p.TextMuted);
+                }
             }
 
             c.Save();

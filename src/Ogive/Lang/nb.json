@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Pass på: hastighetene stemmer nå bedre (største avvik {0} {1}, før tilpasningen {2} {1}), men trykkene i denne tilpasningen kan ikke stoles på. Hvis du bruker den, ikke len deg på trykkene når du arbeider opp en ladning.",
   "AutoFit.CautionMoved": "Brennverdiene flyttet seg langt ({0}). Tilpasningen kan ha byttet én verdi mot en annen bare for å treffe hastighetene.",
   "AutoFit.CautionPressure": "Ved {0} {1} gikk forutsagt hastighet opp ({2} → {3} {4}) mens forutsagt topptrykk gikk ned ({5} → {6} {7}). En ladning som er raskere enn forutsagt, har høyere trykk, ikke lavere.",
-  "Chart.PmaxZone": "Pmax {0} til {1}"
+  "Chart.PmaxZone": "Pmax {0} til {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

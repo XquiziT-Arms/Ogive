@@ -319,6 +319,7 @@ public sealed partial class LessonsViewModel : ObservableObject
         Chart = new(now.TimeMs, now.PressureBar.Select(pu.FromBase).ToArray(), ChartTone.Pressure, "ms", Format.Label(pu))
         {
             Limit = now.MaxAllowedBar > 0 ? pu.FromBase(now.MaxAllowedBar) : null, LimitLabel = Loc.T("Lessons.MadeUpLimit"),
+            ShotStart = now.ShotStartBar > 0 ? pu.FromBase(now.ShotStartBar) : null,
             MarkPeak = true, XDecimals = 3, Overlays = overlays,
         };
         ChartName = Loc.F("Lessons.ChartName", Format.Label(pu), Format.Pressure(r.MaxPressure, _units), Format.MuzzleVelocity(r.MuzzleVelocity, _units), Format.Label(vu));

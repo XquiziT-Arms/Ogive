@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Uwaga: prędkości zgadzają się teraz lepiej (największa różnica {0} {1}, przed dopasowaniem {2} {1}), ale ciśnieniom tego dopasowania nie można ufać. Jeśli go użyjesz, nie polegaj na jego ciśnieniach, gdy dochodzisz do naważenia.",
   "AutoFit.CautionMoved": "Wartości spalania przesunęły się daleko ({0}). Dopasowanie mogło wymienić jedną wartość na inną tylko po to, by zgadzały się prędkości.",
   "AutoFit.CautionPressure": "Przy {0} {1} przewidywana prędkość wzrosła ({2} → {3} {4}), a przewidywane ciśnienie szczytowe spadło ({5} → {6} {7}). Naważenie szybsze, niż przewidziano, ma wyższe ciśnienie, nie niższe.",
-  "Chart.PmaxZone": "Pmax od {0} do {1}"
+  "Chart.PmaxZone": "Pmax od {0} do {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

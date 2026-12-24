@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 13.27.0 (beta)
+
+- Pressure charts are coloured by how close they come to the max pressure: clear up to ten times the initial pressure
+  (or Pmax −30 % if that is lower), fading in to silver at Pmax −25 %, silver to −15 %, silver to orange by −10 %,
+  orange to −5 %, orange to red at the limit, red above. Dashed lines at Pmax −25 %, −15 % and the limit, named outside
+  the chart on the right; a dot on the peak. Replaces 13.26.0's grey zone on every pressure chart and the printed card.
+- The charge slider shows the same colours at the charges that give those pressures: full up to the selected charge,
+  dimmed after it, with marks at −25 %, −15 % and the limit.
+
 ## 13.26.0 (beta)
 
 - Pressure charts shade Gordon's zone, Pmax −15 % to −25 %: every pressure chart with a max pressure (Canvas, sensitivity,

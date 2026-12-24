@@ -143,6 +143,8 @@ public sealed class SmallPlotUiTests
             var sliders = new Func<ChargeSlider>[]
             {
                 () => new() { Minimum = 10, Maximum = 60, Value = 41.5, TickStep = 5, NearAt = 44, LimitAt = 47 },
+                () => new() { Minimum = 10, Maximum = 60, Value = 41.5, TickStep = 5, LimitAt = 47, BandAt = [30, 36, 40, 44, 46] },
+                () => new() { Minimum = 10, Maximum = 60, Value = 55, LimitAt = double.NaN, BandAt = [double.NaN, 70, double.NaN, 5, double.NaN] },
                 () => new() { Minimum = 10, Maximum = 60, Value = double.NaN, TickStep = double.NaN },
                 () => new() { Minimum = 1e17, Maximum = 1e17 + 64, Value = 1e17, TickStep = 1 },   // v += 8 never moved
                 () => new() { Minimum = 0, Maximum = double.PositiveInfinity, Value = 3, TickStep = 1 },

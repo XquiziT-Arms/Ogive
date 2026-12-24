@@ -466,6 +466,7 @@ public sealed partial class LadderViewModel : ObservableObject
             UnitLabel, Format.Label(vu), Format.Label(pu))
         {
             PressureLimit = sweep.MaxAllowedBar > 0 ? pu.FromBase(sweep.MaxAllowedBar) : null,
+            ShotStart = sweep.Points.FirstOrDefault(p => p.Valid)?.Sim.ShotStartBar is > 0 and var ip ? pu.FromBase(ip) : null,
             LimitCharge = sweep.LimitChargeKg is { } l ? Unit.FromBase(l) : sweep.StartsAbove(1) ? Unit.FromBase(sweep.Points[0].Value) : null,
             LoadCharge = Unit.FromBase(loadKg), ChargeDecimals = Decimals, AxisName = LadderExport.AxisName(Axis),
             Measured = sweep.Axis == LadderAxis.Charge && _session is { } s ? MeasuredPoints(s, Unit, vu) : [],

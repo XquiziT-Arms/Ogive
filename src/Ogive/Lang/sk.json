@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Pozor: rýchlosti teraz sedia lepšie (najväčší rozdiel {0} {1}, pred fitovaním {2} {1}), ale tlakom tohto fitu sa nedá veriť. Ak ho použijete, nespoliehajte sa na jeho tlaky pri vypracovaní náplne.",
   "AutoFit.CautionMoved": "Hodnoty horenia sa posunuli ďaleko ({0}). Fit možno vymenil jednu hodnotu za inú len preto, aby sedeli rýchlosti.",
   "AutoFit.CautionPressure": "Pri {0} {1} predpovedaná rýchlosť stúpla ({2} → {3} {4}), kým predpovedaný špičkový tlak klesol ({5} → {6} {7}). Náplň rýchlejšia, než predpoveď, má vyšší tlak, nie nižší.",
-  "Chart.PmaxZone": "Pmax {0} až {1}"
+  "Chart.PmaxZone": "Pmax {0} až {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }

@@ -7314,5 +7314,6 @@
   "AutoFit.Caution": "Atenție: vitezele se potrivesc acum mai bine (cea mai mare diferență {0} {1}, înainte de ajustare {2} {1}), dar presiunilor acestei ajustări nu li se poate da crezare. Dacă o folosiți, nu vă bazați pe presiunile ei când urcați o încărcătură.",
   "AutoFit.CautionMoved": "Valorile de ardere s-au mutat mult ({0}). Ajustarea poate să fi schimbat o valoare pe alta doar ca să se potrivească vitezele.",
   "AutoFit.CautionPressure": "La {0} {1} viteza prezisă a crescut ({2} → {3} {4}), în timp ce presiunea de vârf prezisă a scăzut ({5} → {6} {7}). O încărcătură mai rapidă decât s-a prezis are o presiune mai mare, nu mai mică.",
-  "Chart.PmaxZone": "Pmax de la {0} la {1}"
+  "Chart.PmaxZone": "Pmax de la {0} la {1}",
+  "Chart.PmaxLine": "Pmax {0}"
 }
