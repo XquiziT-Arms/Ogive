@@ -186,9 +186,9 @@
                 <Button Grid.Column="1" Classes="o soft" Padding="8,3" Command="{Binding DeleteChargeCommand}" Content="{l:T Measure.DeleteCharge}" />
               </Grid>
               <Grid ColumnDefinitions="*,10,130">
-                <TextBox Classes="field" Text="{Binding ChargeName, UpdateSourceTrigger=LostFocus}" PlaceholderText="{l:T Measure.Name}" AutomationProperties.Name="{l:T Measure.Name}" AutomationProperties.HelpText="{Binding ChargeNameTip}" ToolTip.Tip="{Binding ChargeNameTip, Converter={x:Static c:TipConverter.Instance}}" />
+                <TextBox x:Name="ChargeNameBox" Classes="field" Text="{Binding ChargeName, UpdateSourceTrigger=LostFocus}" PlaceholderText="{l:T Measure.Name}" AutomationProperties.Name="{l:T Measure.Name}" AutomationProperties.HelpText="{Binding ChargeNameTip}" ToolTip.Tip="{Binding ChargeNameTip, Converter={x:Static c:TipConverter.Instance}}" />
                 <Grid Grid.Column="2" ColumnDefinitions="*,Auto">
-                  <TextBox Classes="field num" Classes.bad="{Binding MassBad}" Text="{Binding ChargeMass, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{Binding ChargeHeader}" />
+                  <TextBox x:Name="ChargeMassBox" Classes="field num" Classes.bad="{Binding MassBad}" Text="{Binding ChargeMass, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{Binding ChargeHeader}" />
                   <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding ChargeUnitLabel}" VerticalAlignment="Center" Margin="7,0,0,0" />
                 </Grid>
               </Grid>

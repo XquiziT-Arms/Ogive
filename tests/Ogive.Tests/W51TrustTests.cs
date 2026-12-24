@@ -76,7 +76,7 @@ public sealed class W51TrustTests
         else Assert.DoesNotContain(report.Reasons, x => x.Kind == TrustKind.Burnout);
         // the example's own measured sheets: without one it is not yet backed; the calibration is left out when unknown
         var charges = Measurements.Sheets(new LoadDocument(new XDocument(doc))).SelectMany(x => x.Charges).ToList();
-        int rows = ChronoVsSim.Usable(charges) ? ChronoVsSim.Compute(doc, settings, charges).Rows.Count : 0;
+        int rows = ChronoVsSim.Usable(charges) ? ChronoVsSim.Compute(doc, settings, charges, TestContext.Current.CancellationToken).Rows.Count : 0;
         Assert.Equal(rows == 0, report.Level == TrustLevel.NotYet);
         Assert.Equal(rows == 0 ? "None" : "Some", Of(report, TrustKind.Shots).Case);
         if (report.Level == TrustLevel.Backed) Assert.Equal(0, report.Weakening);
@@ -90,7 +90,7 @@ public sealed class W51TrustTests
         AddSheet(s, [-1, 0, 1], scale: 1.004);
         var report = Report(s);
         var charges = Measurements.Sheets(s.Doc).SelectMany(x => x.Charges).ToList();
-        var cvs = ChronoVsSim.Compute(s.Doc.Snapshot(), s.Settings, charges);
+        var cvs = ChronoVsSim.Compute(s.Doc.Snapshot(), s.Settings, charges, TestContext.Current.CancellationToken);
         var nearest = cvs.Rows.MinBy(r => Math.Abs(r.ChargeKg - report.ChargeKg))!;
         var agree = Of(report, TrustKind.Agree);
         Assert.Equal(nearest.ChargeKg, agree.A);
@@ -423,6 +423,56 @@ public sealed class W51TrustTests
             }
         }
         finally { Loc.Use("en"); }
+    }
+
+    // ── (10): the rifle well ahead of the model ─────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(1.06, true)]     // 6 % ahead (the reviewed 25 Sherman MEGA): the caution
+    [InlineData(1.025, true)]    // just past 2 %
+    [InlineData(1.015, false)]   // ahead, but by less than 2 %
+    [InlineData(1.0, false)]     // the model agrees
+    [InlineData(0.94, false)]    // the model is faster than the rifle
+    public void A_rifle_well_ahead_of_the_model_is_said_beside_the_pressure(double scale, bool caution)
+    {
+        Loc.Use("en");
+        using var s = OpenCopy();
+        AddSheet(s, [-1, 0, 1], scale);
+        var report = Report(s);
+        Assert.Equal(caution, report.RifleAhead);
+        // the same rows as Chrono vs Sim: the mean over the comparable charges
+        var charges = Measurements.Sheets(s.Doc).SelectMany(x => x.Charges).ToList();
+        var rows = ChronoVsSim.Compute(s.Doc.Snapshot(), s.Settings, charges, TestContext.Current.CancellationToken).Rows;
+        var (ms, share) = TrustCheck.Ahead(rows, report.ChargeKg);
+        Assert.Equal(1 - 1 / scale, share, 3);   // measured − model, over the measured
+        if (caution) { Assert.Equal(ms, report.AheadMs, 9); Assert.Equal(share, report.AheadShareOf, 12); }
+
+        var vm = new TrustViewModel { CurrentLoad = () => s, Store = () => null, User = () => null, Work = f => Task.FromResult(f()) };
+        vm.SetUnits(UnitSet.Imperial);
+        vm.Refresh(s.RunNow());
+        Assert.Equal(caution, vm.HasAhead);
+        if (!caution) { Assert.Equal("", vm.AheadText); return; }
+        string speed = Format.Velocity(ms, UnitSet.Imperial) + " " + Format.Label(UnitSet.Imperial.Result(Quantity.Velocity));
+        Assert.Equal(Loc.F("Canvas.Ahead.Gap", speed, Format.Percent(share, 1) + " %"), vm.AheadText);
+        Assert.Contains("ft/s", vm.AheadText);
+        // the caution leads to Powder calibration; the result itself is not changed
+        TrustLink? went = null;
+        vm.Follow = l => went = l;
+        vm.CalibrateCommand.Execute(null);
+        Assert.Equal(TrustLink.Calibration, went);
+    }
+
+    [Fact]
+    public void Only_the_comparable_charges_count_and_the_nearest_when_none_is()
+    {
+        static ChronoVsSimRow Row(double kg, double measured, double sim) => new("x", kg, 5, measured, null, 0, sim);
+        // near the charge (within 5 %) the rifle is 3 % ahead; far below it, 10 %
+        IReadOnlyList<ChronoVsSimRow> rows = [Row(0.00300, 900, 900 / 1.10), Row(0.00400, 1000, 1000 / 1.03), Row(0.00405, 1010, 1010 / 1.03)];
+        var (_, near) = TrustCheck.Ahead(rows, 0.00402);
+        Assert.InRange(near, 0.028, 0.03);
+        var (_, far) = TrustCheck.Ahead(rows, 0.00250);   // none within 5 %: the nearest charge's
+        Assert.InRange(far, 0.09, 0.091);
+        Assert.True(double.IsNaN(TrustCheck.Ahead([], 0.004).Share));
     }
 }
 

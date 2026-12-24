@@ -66,9 +66,17 @@
                     <TextBlock Grid.Column="1" Classes="micro faint" Text="{l:T AutoFit.String}" VerticalAlignment="Bottom" />
                     <c:HyphenText Grid.Column="2" Classes="micro faint" Text="{Binding ChargeHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" />
                     <c:HyphenText Grid.Column="3" Classes="micro faint" Text="{Binding MuzzleHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" />
-                    <c:HyphenText Grid.Column="4" Classes="micro faint" Text="{Binding SimHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                    <!-- The predicted peak pressure (GMP's shared guard) is a second, smaller line under each predicted
+                         speed: two more columns would leave the string's name no room beside the chart -->
+                    <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                      <c:HyphenText Classes="micro faint" Text="{Binding SimHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" />
+                      <c:HyphenText Classes="micro faint" Text="{Binding PeakHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" ToolTip.Tip="{l:T AutoFit.PeakTip}" />
+                    </StackPanel>
                     <TextBlock Grid.Column="5" Classes="micro faint" Text="{l:T AutoFit.Gap}" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{l:T AutoFit.GapTip}" />
-                    <c:HyphenText Grid.Column="6" Classes="micro faint" Text="{Binding SimAfterHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Bottom" IsVisible="{Binding IsResult}" />
+                    <StackPanel Grid.Column="6" VerticalAlignment="Bottom" IsVisible="{Binding IsResult}">
+                      <c:HyphenText Classes="micro faint" Text="{Binding SimAfterHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" />
+                      <c:HyphenText Classes="micro faint" Text="{Binding PeakHeader}" MaxWidth="66" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" ToolTip.Tip="{l:T AutoFit.PeakTip}" />
+                    </StackPanel>
                     <TextBlock Grid.Column="7" Classes="micro faint" Text="{l:T AutoFit.Gap}" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{l:T AutoFit.GapTip}" IsVisible="{Binding IsResult}" />
                   </Grid>
                   <Border Classes="rule" />
@@ -82,12 +90,18 @@
                           <TextBlock Grid.Column="1" Classes="small" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="{Binding Fade}" Margin="4,0,0,0" />
                           <TextBlock Grid.Column="2" Classes="small" Text="{Binding Charge}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
                           <TextBlock Grid.Column="3" Classes="small" Text="{Binding Muzzle}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
-                          <TextBlock Grid.Column="4" Classes="small muted" Text="{Binding Sim}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
+                          <StackPanel Grid.Column="4" VerticalAlignment="Center" Opacity="{Binding Fade}">
+                            <TextBlock Classes="small muted" Text="{Binding Sim}" HorizontalAlignment="Right" />
+                            <TextBlock Classes="micro faint" Text="{Binding Peak}" HorizontalAlignment="Right" IsVisible="{Binding Peak, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
                           <TextBlock Grid.Column="5" Classes="small" Text="{Binding Gap}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}"
                                      Classes.tone-ok="{Binding GapTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=ok}"
                                      Classes.tone-warn="{Binding GapTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
                                      Classes.tone-muted="{Binding GapTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=muted}" />
-                          <TextBlock Grid.Column="6" Classes="small muted" Text="{Binding SimAfter}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}" />
+                          <StackPanel Grid.Column="6" VerticalAlignment="Center" Opacity="{Binding Fade}">
+                            <TextBlock Classes="small muted" Text="{Binding SimAfter}" HorizontalAlignment="Right" />
+                            <TextBlock Classes="micro faint" Text="{Binding PeakAfter}" HorizontalAlignment="Right" IsVisible="{Binding PeakAfter, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
                           <TextBlock Grid.Column="7" Classes="small" Text="{Binding GapAfter}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{Binding Fade}"
                                      Classes.tone-ok="{Binding GapAfterTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=ok}"
                                      Classes.tone-warn="{Binding GapAfterTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
@@ -140,6 +154,7 @@
                          Classes.tone-ok="{Binding VerdictTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=ok}"
                          Classes.tone-warn="{Binding VerdictTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=warn}"
                          Classes.tone-danger="{Binding VerdictTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=danger}" />
+              <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding PressureText}" IsVisible="{Binding HasPressureText}" />
               <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RangeText}" />
               <TextBlock Classes="micro" Text="{l:T AutoFit.WhatChangedCaps}" Margin="0,4,0,0" />
               <ItemsControl ItemsSource="{Binding Changes}">

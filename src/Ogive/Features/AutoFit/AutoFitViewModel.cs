@@ -39,6 +39,10 @@ public sealed partial class AutoFitRow : ObservableObject
     [ObservableProperty] string _simAfter = "";
     [ObservableProperty] string _gapAfter = "";
     [ObservableProperty] string _gapAfterTone = "muted";
+    /// <summary>Predicted peak pressure at this charge before and after the fit (GMP's shared guard), in the pressure unit;
+    /// "" while not run or when the run failed.</summary>
+    [ObservableProperty] string _peak = "";
+    [ObservableProperty] string _peakAfter = "";
     /// <summary>Used in the fit (untick strings shot with another lot, barrel or temperature).</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Fade))] bool _isTicked;
     /// <summary>The tick can be changed (step 1 only).</summary>
@@ -78,10 +82,16 @@ public sealed partial class AutoFitViewModel : ObservableObject
         public AutoFitCheck? Before, After;
         public PowderModel? Fitted;
         public Bnp1Powder? Start, FittedKolbe;
-        public string Verdict = "", Tone = "warn";
+        public string Verdict = "", Tone = "warn", Pressure = "";
         public bool CanUse;
         public IReadOnlyList<string> Changes = [];
-        public void Clear() { After = null; Fitted = null; FittedKolbe = null; Verdict = ""; Tone = "warn"; CanUse = false; Changes = []; }
+        /// <summary>GMP's shared Auto Fit guard on this run (null until fitted).</summary>
+        public AutoFitCaution? Caution;
+        public void Clear()
+        {
+            After = null; Fitted = null; FittedKolbe = null; Verdict = Pressure = ""; Tone = "warn"; CanUse = false; Caution = null;
+            Changes = [];
+        }
         public void Reset() { Clear(); Before = null; Start = null; }
     }
 
@@ -126,6 +136,12 @@ public sealed partial class AutoFitViewModel : ObservableObject
     [ObservableProperty] string _verdictTone = "warn";
     [ObservableProperty] string _rangeText = "";
     [ObservableProperty] IReadOnlyList<string> _changes = [];
+    /// <summary>Step 3: predicted speed and peak pressure before and after the fit at the highest ticked charge.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasPressureText))] string _pressureText = "";
+    public bool HasPressureText => PressureText.Length > 0;
+    /// <summary>Step 3: the shown model's fit tripped GMP's shared guard (values moved far, or the pressure fell as
+    /// the speed rose): a caution, never "Good fit"; Use stays, the user decides.</summary>
+    [ObservableProperty] bool _cautioned;
     [ObservableProperty] string _saveText = "";
     [ObservableProperty] bool _canUse;
     [ObservableProperty] LadderChartModel _chart = LadderChartModel.Empty;
@@ -160,10 +176,12 @@ public sealed partial class AutoFitViewModel : ObservableObject
 
     UnitDef Vel => _units.Result(Quantity.Velocity);
     UnitDef Mass => Format.ChargeUnit(_units);
+    UnitDef Pres => _units.Result(Quantity.Pressure);
     public string ChargeHeader => Loc.F("AutoFit.ChargeIn", Format.Whole(Mass));
     public string MuzzleHeader => Loc.F("AutoFit.MeasuredIn", Format.Whole(Vel));
     public string SimHeader => Loc.F("AutoFit.PredictedIn", Format.Whole(Vel));
     public string SimAfterHeader => Loc.F("AutoFit.AfterFitIn", Format.Whole(Vel));
+    public string PeakHeader => Loc.F("AutoFit.PeakIn", Format.Whole(Pres));
     public string SimLegend => IsResult ? Loc.T("AutoFit.FittedPowder") : Loc.T("AutoFit.OriginalPowder");
     public string MeasuredLegend => Loc.T("AutoFit.MeasuredAtTheMuzzle");
 
@@ -188,7 +206,7 @@ public sealed partial class AutoFitViewModel : ObservableObject
         double g1 = session.Doc.GetNumber("projectile", "g1bc"), g7 = session.Doc.GetNumber("projectile", "g7bc");
         G1Text = g1 > 0 ? g1.ToString("0.###", Loc.Culture) : "";
         G7Text = g7 > 0 ? g7.ToString("0.###", Loc.Culture) : "";
-        foreach (var n in new[] { nameof(DistanceUnit), nameof(ChargeHeader), nameof(MuzzleHeader), nameof(SimHeader), nameof(SimAfterHeader) }) OnPropertyChanged(n);
+        foreach (var n in new[] { nameof(DistanceUnit), nameof(ChargeHeader), nameof(MuzzleHeader), nameof(SimHeader), nameof(SimAfterHeader), nameof(PeakHeader) }) OnPropertyChanged(n);
         IsOpen = true;
         Restart();
         return true;
@@ -340,12 +358,16 @@ public sealed partial class AutoFitViewModel : ObservableObject
             Rows[i].SimAfter = a?.SimMs is { } sa ? Speed(sa) : "";
             Rows[i].GapAfter = Gap(a?.GapMs);
             Rows[i].GapAfterTone = !Rows[i].IsTicked || a?.GapMs is not { } g ? "muted" : Math.Abs(g) <= run.After!.ToleranceMs ? "ok" : "warn";
+            Rows[i].Peak = Pressure(p);
+            Rows[i].PeakAfter = Pressure(a);
         }
         GapTones(before);
         Chart = ChartOf((run.After ?? before).Points);
         Verdict = run.Verdict;
         VerdictTone = run.Tone;
         Changes = run.Changes;
+        PressureText = run.Pressure;
+        Cautioned = run.Caution?.Any == true;
     }
 
     void ShowSuggestion()
@@ -475,6 +497,12 @@ public sealed partial class AutoFitViewModel : ObservableObject
     void ShowResult(AutoFitStart start, HashSet<int> ticked)
     {
         _fitTicked = ticked;
+        // GMP's shared guard before the verdicts: a fit that moved its values far, or whose pressure fell as its speed
+        // rose, gets a caution instead of "Good fit"
+        if (_gordons is { After: { } ga, Before: { } gb, Fitted: { } gm })
+            _gordons.Caution = ObtAutoFit.Caution(start.Original, gm, gb, ga, ticked);
+        if (_kolbes is { After: { } ka, Before: { } kb })
+            _kolbes.Caution = ObtAutoFit.Caution(kb, ka, ticked, []);   // Ba alone: nothing to trade it against
         Judge(_gordons, ticked);
         Judge(_kolbes, ticked);
         _gordons.Changes = _gordons.Fitted is { } m ? ObtAutoFit.Changes(start.Original, m)
@@ -500,14 +528,27 @@ public sealed partial class AutoFitViewModel : ObservableObject
         OnPropertyChanged(nameof(CanShowBoth));
     }
 
-    /// <summary>The verdict of one fitted model: close, better or worse than the original (GMP's Judge).</summary>
+    /// <summary>The verdict of one fitted model: close, better or worse than the original (GMP's Judge). A fit that
+    /// would be close or better but tripped the guard gets the caution instead (Use stays, the user decides).</summary>
     void Judge(Run run, HashSet<int> ticked)
     {
         if (run.After is not { } after || run.Before is null) return;
         var before = ObtAutoFit.Stats(run.Before.Points, ticked);
         double was = Math.Abs(before.LargestGapMs ?? double.PositiveInfinity), now = Math.Abs(after.LargestGapMs ?? double.PositiveInfinity);
         string unit = Format.Label(Vel);
-        if (after.Close)
+        run.Pressure = TopPressure(run.Caution);
+        if (run.Caution is { Any: true } caution && (after.Close || now < was))
+        {
+            var lines = new List<string> { Loc.F("AutoFit.Caution", Gap(after.LargestGapMs), unit, Gap(before.LargestGapMs)) };
+            if (caution.MovedFar)
+                lines.Add(Loc.F("AutoFit.CautionMoved",
+                    string.Join(", ", caution.FarMoves.Select(m => $"{m.Name} {ChangePercent(m.Before, m.After)}"))));
+            if (caution.PressureFellAsSpeedRose)
+                lines.Add(Loc.F("AutoFit.CautionPressure", TopNumbers(caution)));
+            run.Verdict = string.Join("\n", lines);
+            (run.Tone, run.CanUse) = ("warn", true);
+        }
+        else if (after.Close)
         {
             run.Verdict = Loc.F("AutoFit.GoodFitEveryTickedString", Speed(after.ToleranceMs), unit, Gap(before.LargestGapMs));
             (run.Tone, run.CanUse) = ("ok", true);
@@ -610,14 +651,14 @@ public sealed partial class AutoFitViewModel : ObservableObject
     {
         _units = units;
         if (!IsOpen) return;
-        foreach (var n in new[] { nameof(DistanceUnit), nameof(ChargeHeader), nameof(MuzzleHeader), nameof(SimHeader), nameof(SimAfterHeader) }) OnPropertyChanged(n);
+        foreach (var n in new[] { nameof(DistanceUnit), nameof(ChargeHeader), nameof(MuzzleHeader), nameof(SimHeader), nameof(SimAfterHeader), nameof(PeakHeader) }) OnPropertyChanged(n);
         if (_metres is { } m) ShowDistance(m);
         Restart();   // always: at distance 0 the text does not change, yet every cell must change unit
     }
 
     public void Relocalize()
     {
-        foreach (var n in new[] { nameof(StepTitle), nameof(StepHelp), nameof(ChargeHeader), nameof(MuzzleHeader), nameof(SimHeader), nameof(SimAfterHeader), nameof(SimLegend), nameof(MeasuredLegend), nameof(KolbeNote), nameof(HasKolbeNote) })
+        foreach (var n in new[] { nameof(StepTitle), nameof(StepHelp), nameof(ChargeHeader), nameof(MuzzleHeader), nameof(SimHeader), nameof(SimAfterHeader), nameof(PeakHeader), nameof(SimLegend), nameof(MeasuredLegend), nameof(KolbeNote), nameof(HasKolbeNote) })
             OnPropertyChanged(n);
         if (!IsOpen) return;
         if (Step == 2) _relocalize = true;   // shown again once the fit ends
@@ -678,6 +719,22 @@ public sealed partial class AutoFitViewModel : ObservableObject
     }
 
     string Speed(double ms) => Format.In(ms, Vel, 1);
+
+    /// <summary>The point's predicted peak pressure in the user's pressure unit; "" when the run failed.</summary>
+    string Pressure(AutoFitPoint? p) => p?.SimBar is { } bar ? Format.Pressure(bar, _units) : "";
+
+    /// <summary>"Highest ticked charge …: speed a → b, peak pressure c → d", or "" when it didn't run both times.</summary>
+    string TopPressure(AutoFitCaution? c) =>
+        c is { TopBefore.SimBar: not null, TopAfter.SimBar: not null, TopBefore.SimMs: not null, TopAfter.SimMs: not null }
+            ? Loc.F("AutoFit.TopPressure", TopNumbers(c)) : "";
+
+    /// <summary>The charge and its unit, speed before → after and unit, pressure before → after and unit ({0}–{7}).</summary>
+    object[] TopNumbers(AutoFitCaution c) =>
+    [
+        Format.Charge(c.TopBefore!.String.ChargeKg, _units), Format.Label(Mass),
+        Speed(c.TopBefore.SimMs!.Value), Speed(c.TopAfter!.SimMs!.Value), Format.Label(Vel),
+        Pressure(c.TopBefore), Pressure(c.TopAfter), Format.Label(Pres),
+    ];
 
     string Gap(double? ms)
     {

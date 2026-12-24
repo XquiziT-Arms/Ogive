@@ -81,7 +81,7 @@ public class Round36InsightsTests
             var src = SourceOf(GmpLoads.Path_(name));
             var result = Insights.Compute([src], settings, InsightFiles.None, TestContext.Current.CancellationToken);
             var gmp = ChronoVsSim.Compute(src.Doc.Snapshot(), settings,
-                LoadAppendix.Read(src.Doc).OfType<MeasurementTab>().SelectMany(t => t.Charges));
+                LoadAppendix.Read(src.Doc).OfType<MeasurementTab>().SelectMany(t => t.Charges), TestContext.Current.CancellationToken);
             var powder = result.Items.Single(i => i.Kind == InsightKind.Powder);
             Assert.Equal(Insights.PowderOf(src.Link), powder.Group);
             Assert.Equal(gmp.MeanOffsetMs, powder.Value);
@@ -115,7 +115,7 @@ public class Round36InsightsTests
         for (int i = 0; i < 3; i++)
         {
             var gmp = ChronoVsSim.Compute(RangeRun.AtTemperature(src.Doc.Snapshot(), temps[i]), settings,
-                LoadAppendix.Read(src.Doc).OfType<MeasurementTab>().Single(t => t.Title == "Insights").Charges.Skip(i).Take(1));
+                LoadAppendix.Read(src.Doc).OfType<MeasurementTab>().Single(t => t.Title == "Insights").Charges.Skip(i).Take(1), TestContext.Current.CancellationToken);
             Assert.Equal(gmp.Rows.Single().SimMs, strings[i].ModelAtTempMs);
         }
         Assert.NotEqual(strings[0].ModelAtTempMs, strings[2].ModelAtTempMs);

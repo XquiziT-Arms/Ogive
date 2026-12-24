@@ -59,9 +59,12 @@ public sealed class Simulation
     /// <summary>The model in Ogive's words; empty for the model of Gordon's Reloading Tool.</summary>
     public string ModelText => ModelTextOf(Result);
     /// <summary>Which model made a result, in words; "" for the model of Gordon's Reloading Tool.</summary>
-    public static string ModelTextOf(Result r) =>
-        !r.ModelLabel.StartsWith("BNP1", StringComparison.Ordinal) ? ""
-        : r.ModelLabel.Contains("seeded", StringComparison.Ordinal) ? Loc.T("Sim.Bnp1ModelBurnRateSeeded") : Loc.T("Sim.Bnp1Model");
+    public static string ModelTextOf(Result r) => ModelTextOf(r.ModelLabel);
+
+    /// <summary><see cref="ModelTextOf(Result)"/> from GMP's model label.</summary>
+    public static string ModelTextOf(string modelLabel) =>
+        !modelLabel.StartsWith("BNP1", StringComparison.Ordinal) ? ""
+        : modelLabel.Contains("seeded", StringComparison.Ordinal) ? Loc.T("Sim.Bnp1ModelBurnRateSeeded") : Loc.T("Sim.Bnp1Model");
 
     /// <summary>GMP's rule for "this result has numbers to show".</summary>
     public bool HasNumbers => !(Result.invalidData || Result.invalidPressure || Result.invalidPropellant);
@@ -151,6 +154,15 @@ public sealed record Notice(bool Serious, string Text)
 public static class Status
 {
     public static bool AtLimit(Simulation sim) => sim.Level == PressureLevel.Near && sim.PressureRatio >= 0.995;
+
+    /// <summary>The badge's words for a peak pressure against a limit (both bar; a limit of 0 is none), by the same levels
+    /// as <see cref="Simulation.Level"/> and <see cref="AtLimit"/> (the batch file marks them too).</summary>
+    public static string TextOf(double pressureBar, double limitBar) =>
+        !double.IsFinite(pressureBar) ? ""
+        : limitBar <= 0 ? Loc.T("Canvas.NoPressureLimitSet")
+        : pressureBar >= limitBar ? Loc.T("Canvas.OverTheLimit")
+        : pressureBar > 0.9 * limitBar ? Loc.T(pressureBar / limitBar >= 0.995 ? "Canvas.AtTheLimit" : "Canvas.NearTheLimit")
+        : Loc.T("Canvas.WithinTheLimit");
 
     public static (string Text, string Icon, string Tone) Of(Simulation sim) => sim.Level switch
     {

@@ -23,6 +23,9 @@ public sealed partial class ShellViewModel
         Imports.Problem = SayProblem;
         Imports.Pick = PickImportAsync;
         Imports.PlanFor = PlanForImport;   // Offer the load's test plan
+        // The device list keeps the chronograph last chosen
+        Imports.LastDevice = () => Enum.TryParse<ImportDevice>(Prefs.ImportDevice, out var d) && Enum.IsDefined(d) ? d : null;
+        Imports.DeviceChosen = d => { if (Prefs.ImportDevice != d.ToString()) { Prefs.ImportDevice = d.ToString(); Prefs.Save(); } };
         Imports.Added = id =>
         {
             Page = Page.Measured;

@@ -60,6 +60,13 @@ public enum TrustCalibration : byte
 public sealed record TrustReport(TrustLevel Level, IReadOnlyList<TrustReason> Reasons, double ChargeKg)
 {
     public static readonly TrustReport Empty = new(TrustLevel.None, [], double.NaN);
+    /// <summary>(10): how much faster the rifle is than the model at the charges comparable to the result's
+    /// (GMP's Chrono vs Sim rows, <see cref="TrustCheck.Ahead"/>): the mean difference in m/s and as a share of the measured
+    /// velocity. NaN unless the rifle is ahead by more than <see cref="TrustCheck.AheadShare"/>.</summary>
+    public double AheadMs { get; init; } = double.NaN;
+    public double AheadShareOf { get; init; } = double.NaN;
+    /// <summary>The rifle runs well ahead of the model, so the real peak pressure is likely higher than the result's.</summary>
+    public bool RifleAhead => double.IsFinite(AheadMs);
     public int Weakening => Reasons.Count(r => r.Tone == TrustTone.Weakens);
 }
 
@@ -77,6 +84,18 @@ public static class TrustCheck
     public const double BetweenShare = 0.05;
     /// <summary>GMP's own "close" for a model against the chronograph (OBT Auto Fit's 0.5 % of the speed).</summary>
     public static double CloseShare => ObtAutoFit.TolerancePercent / 100;
+    /// <summary>(10): the rifle is "well ahead" of the model when its measured mean velocity is more than
+    /// this share above the model's, on average over the comparable charges (<see cref="Ahead"/>). Why 2 %: it is four times
+    /// GMP's own "close" (<see cref="CloseShare"/>, 0.5 %), so a chronograph's scatter and a lot's spread do not trip it;
+    /// and at the same charge a velocity gap that large means the real pressure is well above the model's, since a load's peak
+    /// pressure rises much faster than its velocity (in a rifle typically some 2–3 % per 1 % of velocity), enough to move a load
+    /// from "Within" past "Near" the limit. A plain 2 % (not a fixed ft/s) holds for a 1,000 ft/s handgun as for a 3,000 ft/s
+    /// rifle: about 60 ft/s at 3,000 ft/s. The reviewed 25 Sherman MEGA (rifle 5.6–6.1 % ahead) trips it; a 7 Creedmoor whose
+    /// gap is 0.8–2.6 % trips it only at charges where the comparable strings average over 2 % (its top charges), not below.
+    /// A model faster than the rifle, or slower by less, says nothing. The rule is GMP's shared one
+    /// (<see cref="ChronoVsSim.AheadPercent"/>, the same 2 %), so GMP's speed caution and this badge always agree.</summary>
+    public static double AheadShare => ChronoVsSim.AheadPercent / 100;
+
     /// <summary>Burnout before this share of the bullet's travel is very early.</summary>
     public const double EarlyShare = 0.10;
     /// <summary>Burnout after this share of the bullet's travel (but in the barrel) is late.</summary>
@@ -104,6 +123,17 @@ public static class TrustCheck
         catch (Exception e) when (e is not OutOfMemoryException) { return TrustCalibration.Unknown; }
     }
 
+    /// <summary>(10): the mean of GMP's Chrono vs Sim differences (measured − model, m/s, and as a share of
+    /// the measured velocity) over the measured charges comparable to <paramref name="kg"/>: those within
+    /// <see cref="BetweenShare"/> of it, or the nearest one with a difference when none is. NaN when no row has one.
+    /// The charges are GMP's shared <see cref="ChronoVsSim.Comparable"/> (the same 5 % window).</summary>
+    public static (double Ms, double Share) Ahead(IReadOnlyList<ChronoVsSimRow> rows, double kg)
+    {
+        var near = ChronoVsSim.Comparable(new ChronoVsSimResult(rows, null, 0, null), kg);
+        if (near.Count == 0) return (double.NaN, double.NaN);
+        return (near.Average(r => r.DiffMs!.Value), near.Average(r => r.DiffMs!.Value / r.MeasuredMs));
+    }
+
     /// <summary>The badge of <paramref name="sim"/> (a run of <paramref name="load"/>, a copy here) with
     /// <paramref name="settings"/>, the settings it ran with. The measured charges are run by GMP's Chrono vs Sim at their
     /// own masses, with the same settings.</summary>
@@ -117,7 +147,7 @@ public static class TrustCheck
         // the user's shots: charges with a mass and a velocity that counts, as GMP's Chrono vs Sim takes them
         var charges = Measurements.Sheets(doc).SelectMany(s => s.Charges).ToList();
         ct.ThrowIfCancellationRequested();
-        var cvs = ChronoVsSim.Usable(charges) ? ChronoVsSim.Compute(doc.Snapshot(), settings, charges) : null;
+        var cvs = ChronoVsSim.Usable(charges) ? ChronoVsSim.Compute(doc.Snapshot(), settings, charges, ct) : null;
         ct.ThrowIfCancellationRequested();
         var rows = cvs?.Rows ?? [];
         bool haveShots = rows.Count > 0;
@@ -193,6 +223,9 @@ public static class TrustCheck
         var level = !haveShots ? TrustLevel.NotYet
             : near && agree && reasons.All(x => x.Tone != TrustTone.Weakens) ? TrustLevel.Backed
             : TrustLevel.Partly;
-        return new(level, reasons, kg);
+        // the rifle well ahead of the model: GMP's shared speed caution, so both apps say it at the same loads
+        return cvs is { } c && ChronoVsSim.Ahead(c, kg) is { } ahead
+            ? new(level, reasons, kg) { AheadMs = ahead.MeanGapMs, AheadShareOf = ahead.MeanPercent / 100 }
+            : new(level, reasons, kg);
     }
 }

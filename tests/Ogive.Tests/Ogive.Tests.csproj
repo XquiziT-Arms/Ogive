@@ -33,5 +33,6 @@
     <Compile Include="$(GmpRoot)src/Grt.App/Fields/FileUnits.cs" Link="Gmp/FileUnits.cs" />
     <!-- GMP's own sample chronograph and trace files (as its import tests write them), for the import parity tests -->
     <Compile Include="$(GmpRoot)tests/TestSupport/ImportFixtures.cs" Link="Gmp/ImportFixtures.cs" />
+    <Compile Include="$(GmpRoot)tests/TestSupport/SevenCreedmoorFixture.cs" Link="Gmp/SevenCreedmoorFixture.cs" />
   </ItemGroup>
 </Project>

@@ -13,9 +13,10 @@ public sealed record ImportKind(ImportDevice Device, string NameKey, string File
 public sealed record ImportFile(string Name, int Charges, int Shots, string? Problem, bool LabelledFps = false, bool Unreadable = false);
 
 /// <summary>One charge as it will be added: the name and mass (kg) GMP's <see cref="ImportMass"/> gives it, its shots,
-/// how many count (a velocity above 0, not excluded) and the first shot's velocity (m/s, as read), which shows a wrong
-/// unit at a glance.</summary>
-public sealed record ImportCharge(string Name, double MassKg, int Shots, int Counted, string Note, double? FirstMs = null);
+/// how many count (a velocity above 0, not excluded) and the average velocity of those (m/s, as read; the Measured page's
+/// own reading, <see cref="Measurements.Summary"/>), which shows a wrong unit at a glance. It was the
+/// first shot's velocity, shown unlabelled; it is the string's average now, labelled.</summary>
+public sealed record ImportCharge(string Name, double MassKg, int Shots, int Counted, string Note, double? AverageMs = null);
 
 /// <summary>What an import will add, read and shown before anything is written. <see cref="Charges"/> are GMP's own
 /// &lt;charge&gt; elements, appended as they are.</summary>
@@ -174,7 +175,7 @@ public static class MeasureImport
         if (charges.Count == 0) return [];
         var tab = (MeasurementTab)LoadAppendix.Parse(MeasurementEdit.AppendCharges(MeasurementEdit.NewTab(), charges));
         return tab.Charges.Select((c, i) => new ImportCharge(Measurements.ChargeName(c, i), c.MassKg, c.Shots.Count,
-            c.Shots.Count(s => !s.Excluded && c.Velocity(s) is > 0), c.Note, c.Shots.Select(c.Velocity).FirstOrDefault(v => v is > 0))).ToList();
+            c.Shots.Count(s => !s.Excluded && c.Velocity(s) is > 0), c.Note, Measurements.Summary(c).VelocityMs)).ToList();
     }
 
     /// <summary>The same import with other charges (filed under a test plan), its rows read again.</summary>

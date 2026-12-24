@@ -381,6 +381,9 @@ public sealed class Round31BulletsTests
         {
             Assert.Equal(Format.Pressure(step.PressureBar, UnitSet.Metric), row.Pressure);
             Assert.Equal(Format.Milliseconds(step.BarrelTimeMs), row.Time);
+            // A step over the pressure limit is marked, and only such a step
+            Assert.Equal(step.Point.Sim.Level == PressureLevel.Over, row.Over);
+            Assert.Equal(row.Over ? Loc.T("Ladder.OverLimitTitle") : "", row.OverText);
         }
         // the load is left as it was: the planner never seats the bullet for the user
         Assert.Equal(before, sheet.Load.Doc.Snapshot().ToString());

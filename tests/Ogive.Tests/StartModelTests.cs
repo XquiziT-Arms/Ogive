@@ -88,8 +88,8 @@ public sealed class StartModelTests
                 new SideStore(TestHome.NewFolder("start-cli-store")), new Prefs { Bnp1Model = true }, Ct);
             return (code, error.ToString(), output.ToString());
         }
-        string Speed(string output) => output.Split("\r\n")[2].Split(',')[4];
-        string Want(bool kolbe) => Interior.Run(XDocument.Load(load), new EngineModel().Build(kolbe, 1, true)).MuzzleVelocity.ToString("R", CultureInfo.InvariantCulture);
+        string Speed(string output) => output.Split("\r\n")[2].Split(',')[6];   // Model and limit columns first
+        string Want(bool kolbe) => Interior.Run(XDocument.Load(load), new EngineModel().Build(kolbe, 1, true)).MuzzleVelocity.ToString("F1", CultureInfo.InvariantCulture);
 
         var plain = Run();
         Assert.True(plain.Code == BatchCli.Exit.AllRan, plain.Error);
@@ -100,9 +100,45 @@ public sealed class StartModelTests
         Assert.Equal(Want(true), Speed(kolbe.Output));
         Assert.NotEqual(Speed(plain.Output), Speed(kolbe.Output));
 
+        Assert.Equal(Loc.T("W79Model.GordonsModel"), plain.Output.Split("\r\n")[2].Split(',')[3]);
+        Assert.Equal(Loc.T("Sim.Bnp1Model"), kolbe.Output.Split("\r\n")[2].Split(',')[3]);
+
         var wrong = Run("--model", "quickload");
         Assert.Equal(BatchCli.Exit.Usage, wrong.Code);
         Assert.Contains(Loc.F("Batch.Cli.BadModel", "quickload"), wrong.Error);
         Assert.Equal("", wrong.Output);
+    }
+
+    /// <summary>(4): --model, when given, is the model of every load, a load that Ogive saved with its
+    /// own model included; without --model such a load runs in its own model (This tab only), and the file names it.</summary>
+    [Fact]
+    public void The_command_line_model_wins_over_a_load_saved_with_its_own_model()
+    {
+        string dir = TestHome.NewFolder("start-cli-own");
+        string load = Path.Combine(dir, "own.grtload");
+        var doc = GrtLoadFile.Open(GmpLoads.Path_(GmpLoads.Examples[0]));
+        LoadModel.WriteQuiet(doc, new ModelChoice(InteriorModel.Bnp1, false, 1, true));
+        GrtLoadFile.Write(doc.Snapshot(), load);
+        (int Code, string Error, string[] Cells) Run(params string[] more)
+        {
+            var error = new StringWriter();
+            var output = new StringWriter();
+            int code = BatchCli.Run(["--run", load, "--out", "-", "--units", "metric", .. more], error, output, null,
+                new SideStore(TestHome.NewFolder("start-cli-own-store")), new Prefs { ModelPerTab = true }, Ct);
+            var lines = output.ToString().Split("\r\n");
+            return (code, error.ToString(), lines.Length > 2 ? lines[2].Split(',') : []);
+        }
+        string Want(bool kolbe) => Interior.Run(XDocument.Load(load), new EngineModel().Build(kolbe, 1, true)).MuzzleVelocity.ToString("F1", CultureInfo.InvariantCulture);
+
+        var own = Run();
+        Assert.True(own.Code == BatchCli.Exit.AllRan, own.Error);
+        Assert.Equal(Loc.T("Sim.Bnp1Model"), own.Cells[3]);
+        Assert.Equal(Want(true), own.Cells[6]);
+        var gordon = Run("--model", "gordon");
+        Assert.True(gordon.Code == BatchCli.Exit.AllRan, gordon.Error);
+        Assert.Equal(Loc.T("W79Model.GordonsModel"), gordon.Cells[3]);
+        Assert.Equal(Want(false), gordon.Cells[6]);
+        Assert.NotEqual(own.Cells[6], gordon.Cells[6]);
+        Assert.Equal(Loc.T("Sim.Bnp1Model"), Run("--model", "kolbe").Cells[3]);
     }
 }

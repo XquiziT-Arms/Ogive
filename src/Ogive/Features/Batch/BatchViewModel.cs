@@ -467,7 +467,7 @@ public sealed partial class BatchViewModel : ObservableObject
         string Or(Func<string> show) => ran ? show() : "";
         var cells = new List<string>
         {
-            r.Load, r.Variation, BatchCsv.Outcome(r),
+            r.Load, r.Variation, BatchCsv.Outcome(r), BatchCsv.Model(r), BatchCsv.Limit(r),
             double.IsFinite(row.ChargeKg) ? Format.Charge(row.ChargeKg, u) : "",
             Or(() => Format.MuzzleVelocity(row.VelocityMs, u)),
             Or(() => Format.Pressure(row.PressureBar, u)),
@@ -484,12 +484,12 @@ public sealed partial class BatchViewModel : ObservableObject
             var f = t.Varied[i];
             cells.Add(!double.IsFinite(v) ? "" : BatchInputs.ShownUnit(f, u) is { } unit ? Format.In(v, unit) : Format.Number(v, Math.Min(f.Decimals, 6)));
         }
-        foreach (double v in r.Formulas) cells.Add(double.IsFinite(v) ? FormulaText(v) : "");
+        foreach (double v in r.Formulas) cells.Add(double.IsFinite(v) ? FormulaText(v) : ran ? BatchCsv.NoNumber : "");
         return cells;
     }
 
     /// <summary>A formula's value: up to four decimals, fewer when they are 0.</summary>
-    static string FormulaText(double v) => v.ToString(Math.Abs(v) >= 1e9 || Math.Abs(v) < 1e-4 && v != 0 ? "G6" : "#,0.####", Loc.Culture);
+    static string FormulaText(double v) => BatchCsv.FormulaNumber(v, Loc.Culture, groups: true);
 
     // ── export ───────────────────────────────────────────────────────────────────────────────────────────────────
 

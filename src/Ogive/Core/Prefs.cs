@@ -82,6 +82,9 @@ public sealed class Prefs
     public List<string> LessonsDone { get; set; } = [];
     /// <summary>OBT Auto Fit: how far the chronograph stood from the muzzle, in metres (GMP's ChronoDistance); null = not set.</summary>
     public double? ChronoDistanceM { get; set; }
+    /// <summary>The chronograph the Import sheet last read, by its name (GMP's <c>ImportDevice</c>);
+    /// empty or a name this Ogive does not know: Caldwell, the first.</summary>
+    public string ImportDevice { get; set; } = "";
     /// <summary>The GMP folder picked with "Choose database…": its user entries (and library) are used first. Empty: none.</summary>
     public string ChosenDatabase { get; set; } = "";
     /// <summary>A loads folder used where it is (a GMP's, moved in "in place"). Empty: Ogive's own.</summary>
@@ -280,6 +283,7 @@ public sealed class Prefs
         if (!Fix(double.IsFinite(GroupRingMm) && GroupRingMm is > 0 and <= 1000)) GroupRingMm = 10;
         if (ChronoDistanceM is { } d && !Fix(double.IsFinite(d) && d > 0 && d <= MaxChronoDistanceM)) ChronoDistanceM = null;
         if (!Fix(Language is "" || Language is { Length: <= 35 } && LanguageCode.IsMatch(Language))) Language = "";
+        if (!Fix(ImportDevice is { Length: <= 40 })) ImportDevice = "";
         ChosenDatabase = Text(ChosenDatabase);
         LoadsFolder = Text(LoadsFolder);
         if (UpdateShownVersion is not { Length: <= 40 } || UpdateShownVersion.Any(char.IsControl)) UpdateShownVersion = "";

@@ -55,7 +55,7 @@ The apps are not signed or notarised, so Windows and macOS warn the first time.
   1. Unzip it with Finder (double-click the zip) and put the `Ogive` folder where you want to keep it. Other unzip
      tools can leave parts out, and macOS then says Ogive.app is damaged.
   2. Open **Terminal** (press Cmd+Space, type `Terminal`, press Return).
-  3. Type this, with a space at the end, and don't press Return yet:
+  3. Type this, with a space at the end, and **don't press Return yet**:
 
      ```
      xattr -dr com.apple.quarantine 

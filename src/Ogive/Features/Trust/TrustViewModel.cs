@@ -47,6 +47,11 @@ public static class TrustWords
     public static string LevelTone(TrustLevel l) => l switch { TrustLevel.Backed => "ok", TrustLevel.Partly => "warn", _ => "muted" };
     public static string LevelIcon(TrustLevel l) => l switch { TrustLevel.Backed => "check", TrustLevel.Partly => "alert", _ => "info" };
 
+    /// <summary>(10): the Canvas's caution beside the pressure badge when the rifle runs well ahead of the
+    /// model ("" when it does not).</summary>
+    public static string Ahead(TrustReport r, UnitSet u) =>
+        r.RifleAhead ? Loc.F("Canvas.Ahead.Gap", Speed(r.AheadMs, u), Share(r.AheadShareOf)) : "";
+
     public static string Summary(TrustReport r) => r.Level switch
     {
         TrustLevel.Backed => Loc.T("Trust.Summary.Backed"),
@@ -107,6 +112,10 @@ public sealed partial class TrustViewModel : ObservableObject
     public string BadgeTone => TrustWords.LevelTone(Level);
     public string BadgeIcon => TrustWords.LevelIcon(Level);
     public string Summary => TrustWords.Summary(Report);
+    /// <summary>(10): the rifle runs well ahead of the model at these charges (the Canvas says so beside
+    /// the pressure badge, with <see cref="AheadText"/> and a way to Powder calibration).</summary>
+    public bool HasAhead => Report.RifleAhead;
+    public string AheadText => TrustWords.Ahead(Report, Units);
     public bool HasItems => Items.Count > 0;
 
     /// <summary>Works the badge out again for the open load after a run of it (<paramref name="sim"/>; the load's latest
@@ -152,6 +161,8 @@ public sealed partial class TrustViewModel : ObservableObject
         Rebuild();
         Level = report.Level;
         OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(HasAhead));
+        OnPropertyChanged(nameof(AheadText));
     }
 
     void Rebuild()
@@ -178,13 +189,17 @@ public sealed partial class TrustViewModel : ObservableObject
         if (ReferenceEquals(units, Units)) return;
         Units = units;
         Rebuild();
+        OnPropertyChanged(nameof(AheadText));
     }
 
     public void Relocalize()
     {
         Rebuild();
-        foreach (var name in new[] { nameof(BadgeText), nameof(ChipText), nameof(ChipSpoken), nameof(Summary) }) OnPropertyChanged(name);
+        foreach (var name in new[] { nameof(BadgeText), nameof(ChipText), nameof(ChipSpoken), nameof(Summary), nameof(AheadText) }) OnPropertyChanged(name);
     }
+
+    /// <summary>(10): the caution's link, Powder calibration.</summary>
+    [RelayCommand] void Calibrate() => Follow?.Invoke(TrustLink.Calibration);
 
     /// <summary>Follows a reason's link: the sheet closes first, so the place it opens is never under it.</summary>
     public void Go(TrustItem item)

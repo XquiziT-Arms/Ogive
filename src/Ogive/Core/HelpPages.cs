@@ -85,8 +85,8 @@ public static class HelpPages
         new("rifles", "barrel"),
         new("workup", "ladder"),
         // 3.4: batch runs and the command line
-        new("batch", "ladder"),
-        new("cli", "file"),
+        new("batch", "ladder", "HelpR1322.batch.Units"),   // (8): the unit spellings
+        new("cli", "file", "HelpR1322.cli.Review"),   // (4, 7)
         new(IfStops, "folder", "HelpR77.ifstops.Crash"),   // and the crash reports
         // The database, Manual check and Cases by lot
         new(Database, "library", "HelpR77.database.Entries", "HelpR77.database.Bnp1"),

@@ -64,12 +64,12 @@ public class Round16PinTests
         var run = PowderFinder.Run(xml, settings, [other], new FinderOptions(ceiling, spreads, options), ct: Ct);
         var row = Assert.Single(run.Rows);
         Assert.Equal(LimitOutcome.Reached, row.Hit.Outcome);
-        // the charge and its numbers: the charge search's trial on the copy, the smallest grid charge reaching the ceiling
+        // the charge and its numbers: the charge search's trial on the copy, the largest grid charge at or under the ceiling
         var trial = ChargeAtLimit.Trial(copy, settings, row.Hit.ChargeKg, Ct);
         Assert.Equal(trial.MuzzleVelocity, row.Hit.Row.VelocityMs);
         Assert.Equal(trial.MaxPressure, row.Hit.Row.PressureBar);
-        Assert.True(trial.MaxPressure >= ceiling);
-        Assert.True(ChargeAtLimit.Trial(copy, settings, row.Hit.ChargeKg - ChargeAtLimit.StepKg, Ct).MaxPressure < ceiling);
+        Assert.True(trial.MaxPressure <= ceiling);
+        Assert.True(ChargeAtLimit.Trial(copy, settings, row.Hit.ChargeKg + ChargeAtLimit.StepKg, Ct).MaxPressure > ceiling);
         // the spread: the Monte Carlo at the charge found, with the powder resolved from the copy (not anew there)
         var at = new LoadDocument(new XDocument(copy));
         LoadEdit.SetBase(at, Fields.Charge, row.Hit.ChargeKg);

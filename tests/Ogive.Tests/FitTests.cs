@@ -173,7 +173,7 @@ public sealed class FitTests
         var charges = Measurements.Sheets(doc).SelectMany(s => s.Charges).ToList();
         var settings = new Settings();
         var ogive = ChronoSim.Compute(doc.Snapshot(), settings, charges);
-        var gmp = ChronoVsSim.Compute(doc.Snapshot(), settings, LoadAppendix.Read(doc).OfType<MeasurementTab>().SelectMany(t => t.Charges));
+        var gmp = ChronoVsSim.Compute(doc.Snapshot(), settings, LoadAppendix.Read(doc).OfType<MeasurementTab>().SelectMany(t => t.Charges), TestContext.Current.CancellationToken);
         Assert.Equal(gmp.Rows.Count, ogive.Rows.Count);
         Assert.Equal(gmp.Rows, ogive.Rows);
         Assert.Equal(gmp.MeanOffsetMs, ogive.MeanOffsetMs);

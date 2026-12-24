@@ -187,7 +187,7 @@
 
         <Border x:Name="PressureCard" Grid.Column="2" Classes="card" Padding="22,14,18,14">
           <Grid ColumnDefinitions="*,Auto">
-            <Grid RowDefinitions="Auto,*,Auto" Margin="0,4,0,4">
+            <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="0,4,0,4">
               <Grid ColumnDefinitions="Auto,*">
                 <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Accent}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <TextBlock Grid.Column="1" Classes="micro" Text="{l:T Canvas.PeakPressureCaps}" VerticalAlignment="Center"
@@ -206,6 +206,19 @@
                 </Border>
                 <TextBlock Classes="small muted" Text="{Binding LimitText}" VerticalAlignment="Center" />
               </WrapPanel>
+              <!-- (10): the rifle runs well ahead of the model at these charges (Chrono vs Sim, as Trust reads
+                   it), so the badge above may read low; said beside it, with the way to Powder calibration -->
+              <StackPanel x:Name="AheadNote" Grid.Row="3" x:DataType="tr:TrustViewModel" Spacing="4" Margin="0,8,0,0"
+                          DataContext="{Binding $parent[UserControl].((s:ShellViewModel)DataContext).Trust}" IsVisible="{Binding HasAhead}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Kind="alert" Size="13" Foreground="{DynamicResource Ogive.Warn}" VerticalAlignment="Top" Margin="0,2,6,0" />
+                  <TextBlock Grid.Column="1" Classes="small" Foreground="{DynamicResource Ogive.Warn}" Text="{Binding AheadText}" TextWrapping="Wrap" LineHeight="17" />
+                </Grid>
+                <Button Classes="o soft" Height="NaN" MinHeight="24" Padding="8,2" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                        Command="{Binding CalibrateCommand}" AutomationProperties.Name="{l:T Canvas.Ahead.Do}" ToolTip.Tip="{l:T Trust.Go.Calibration}">
+                  <TextBlock Classes="small" Text="{l:T Canvas.Ahead.Do}" TextWrapping="Wrap" />
+                </Button>
+              </StackPanel>
             </Grid>
             <Panel x:Name="GaugeBox" Grid.Column="1" Width="112" Height="112" VerticalAlignment="Center">
               <c:PressureGauge Ratio="{Binding PressureRatio}" Level="{Binding Level}" Thickness="9"
@@ -228,7 +241,10 @@
               </StackPanel>
               <c:Meter Grid.Row="2" Value="{Binding FillRatio}" Fill="{DynamicResource Ogive.TextMuted}" Margin="0,0,0,8"
                        AutomationProperties.Name="{Binding FillSpoken}" />
-              <c:HyphenText Grid.Row="3" Classes="small muted" Text="{Binding FillNote}" TextWrapping="Wrap" MaxLines="3" MinHeight="32" />
+              <c:HyphenText Grid.Row="3" Classes="small" Classes.muted="{Binding !FillCompressed}" Classes.warn="{Binding FillCompressed}"
+                            Text="{Binding FillNote}" TextWrapping="Wrap" MaxLines="3" MinHeight="32">
+                <c:HyphenText.Styles><Style Selector="c|HyphenText.warn"><Setter Property="Foreground" Value="{DynamicResource Ogive.Warn}" /></Style></c:HyphenText.Styles>
+              </c:HyphenText>
             </Grid>
             <Grid x:Name="BurntTile" Grid.Column="2" RowDefinitions="Auto,*,Auto,Auto">
               <TextBlock Classes="micro" Text="{l:T Canvas.BurntCaps}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:T Canvas.BurntCaps}" />
@@ -728,13 +744,14 @@
       <!-- the charge -->
       <Border x:Name="ChargeCard" Grid.Row="3" Classes="card" Margin="0,16,0,0" Padding="22,12,14,12">
         <Grid ColumnDefinitions="Auto,*,Auto">
-          <StackPanel VerticalAlignment="Center" Width="150">
+          <!-- (9): at least 150 wide, wider (to 210) for the percent line, which wraps rather than being cut -->
+          <StackPanel VerticalAlignment="Center" MinWidth="150" MaxWidth="210">
             <c:HyphenText Classes="micro" Text="{l:T Canvas.ChargeCaps}" />
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
               <TextBlock Classes="hero" FontSize="28" Text="{Binding ChargeText}" />
               <TextBlock Classes="muted" Text="{Binding ChargeUnit}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
             </StackPanel>
-            <TextBlock Classes="small muted" Text="{Binding HeadroomText}" Margin="0,1,0,0" />
+            <TextBlock Classes="small muted" Text="{Binding HeadroomText}" TextWrapping="Wrap" Margin="0,1,0,0" />
           </StackPanel>
           <c:ChargeSlider x:Name="Slider" Grid.Column="1" Height="64" Margin="8,0,16,0" VerticalAlignment="Center"
                           Minimum="{Binding SliderMin}" Maximum="{Binding SliderMax}" Value="{Binding SliderValue}"

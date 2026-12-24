@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 13.25.0 (beta)
+
+- Built on GMP 1.1.20: About shows GMP engine 1.1.20. The ballistics engine has not changed since 1.0.0, so results
+  are the same.
+- Auto Fit warns when a fit's pressures can't be trusted. A fit that matches your speeds by pushing the burn values a
+  long way, or by making the predicted pressure fall while the predicted speed rises, is no longer called a "Good
+  fit": Auto Fit says to be careful, which values moved and how far, and where the speed rose as the pressure fell.
+  You can still use it. The table shows the predicted peak pressure under each predicted speed, before and after the
+  fit, and a line gives the speed and pressure at the highest ticked charge.
+- A caution beside the pressure badge when your measured speeds near the load's charge run more than 2 % above the
+  prediction, with a link to Powder calibration. Ogive and GMP use the same rule for this.
+- Fixes from an outside review:
+  - Charge for a target, the Explorer's powder list and the Finder's CSV give the last 0.01 gr step at or under the
+    pressure ceiling or target, never one just over it.
+  - The percent of the limit is rounded so it never disagrees with the Within/Near/Over badge (one decimal from 99 to
+    101 %).
+  - Batch runs: --model overrides a saved load's own model; Model and Pressure limit columns; numbers to the screen's
+    decimals; a formula with no number says so. The --vary headings read the units Ogive writes and common spellings
+    (F, C, cc, ml, fps, grains).
+  - `ogive --help` (or -h) prints the help and exits without a window.
+  - Measured: Enter commits a string's charge. Box labels put the charge and weight first and cut long names.
+  - The Canvas charge card's percent line wraps, and a compressed load is noted beside the load ratio.
+  - The jump planner marks steps over the pressure limit.
+  - Import shows each string's labelled average and remembers the last chronograph.
+- The macOS install steps in the README say in bold not to press Return too early.
+- New and changed words in all 27 languages.
+
 ## 13.24.1 (beta)
 
 - Built on GMP 1.1.19: About shows GMP engine 1.1.19. The ballistics engine has not changed since 1.0.0, so results

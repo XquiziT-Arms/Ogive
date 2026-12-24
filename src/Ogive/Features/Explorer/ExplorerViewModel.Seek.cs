@@ -424,7 +424,7 @@ public sealed partial class ExplorerViewModel
         string reached = r.HasNumbers ? pressure ? ShowPressure(b.PressureBar) : ShowVelocity(b.VelocityMs) : "";
         string outcome = r.Outcome switch
         {
-            SeekOutcome.Reached => Loc.F("Explorer.Seek.ChargeReached", target),
+            SeekOutcome.Reached => Loc.F(pressure ? "Explorer.Seek.PressureReached" : "Explorer.Seek.ChargeReached", target),   // a pressure is never passed
             SeekOutcome.NotInCase => Loc.F("Explorer.Seek.ChargeNotInCase", reached),
             SeekOutcome.CeilingFirst when pressure => Loc.F("Explorer.Seek.PressureAboveCeiling", ShowPressure(r.CeilingBar)),
             SeekOutcome.CeilingFirst => Loc.F("Explorer.Seek.CeilingFirst", ShowPressure(r.CeilingBar), reached),

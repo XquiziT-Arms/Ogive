@@ -169,7 +169,7 @@ public sealed class Round34LotsTests
         Assert.Equal(4, strings.Count);
         var mine = strings.Take(2).ToList();
         var sheet = Measurements.Sheets(s.Doc).Single(x => x.Id == id);
-        var gmp = ChronoVsSim.Compute(s.Doc.Snapshot(), s.Settings, [sheet.Charges[0], sheet.Charges[1]]);
+        var gmp = ChronoVsSim.Compute(s.Doc.Snapshot(), s.Settings, [sheet.Charges[0], sheet.Charges[1]], TestContext.Current.CancellationToken);
         var r = LotOffsets.Offset(s.Doc, s.Settings, mine, Ct);
         Assert.NotNull(gmp.MeanOffsetMs);
         Assert.Equal(gmp.MeanOffsetMs, r.OffsetMs);

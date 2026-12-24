@@ -47,6 +47,15 @@ public class Round16SeekTests
         return hi * step;
     }
 
+    /// <summary>(3): the largest grid charge whose value is at or under <paramref name="target"/> (a
+    /// pressure is never passed).</summary>
+    static double HandUnder(XDocument load, Func<BatchRow, double> value, double target)
+    {
+        double first = HandBisection(load, value, target);
+        var row = BatchRow.Of(ChargeSearch.Trial(load, new Settings(), first), first);
+        return value(row) > target ? first - ChargeSearch.StepKg : first;
+    }
+
     // ── the charge for a target ──────────────────────────────────────────────────────────────────────────────
 
     [Theory]
@@ -73,9 +82,11 @@ public class Round16SeekTests
         double p = gmp.MaxPressure * 0.96;
         var byP = GoalSeek.ChargeFor(xml, new Settings(), SeekTarget.Pressure, p, 0, Ct);
         Assert.Equal(SeekOutcome.Reached, byP.Outcome);
-        double handP = HandBisection(xml, r => r.PressureBar, p);
+        double handP = HandUnder(xml, r => r.PressureBar, p);
         Assert.True(Math.Abs(byP.Hit.ChargeKg - handP) < ChargeSearch.StepKg / 2, $"{name}: {byP.Hit.ChargeKg} vs {handP}");
-        Assert.True(byP.Hit.Row.PressureBar >= p);
+        // (3): the last step at or under the pressure, the next one past it
+        Assert.True(byP.Hit.Row.PressureBar <= p);
+        Assert.True(ChargeSearch.Trial(xml, new Settings(), byP.Hit.ChargeKg + ChargeSearch.StepKg).MaxPressure > p);
         Assert.Equal(ChargeSearch.Trial(xml, new Settings(), byP.Hit.ChargeKg).MaxPressure, byP.Hit.Row.PressureBar);
         // the open load is not changed
         Assert.Equal(Xml(name).ToString(), xml.ToString());
@@ -102,12 +113,13 @@ public class Round16SeekTests
         var past = GoalSeek.ChargeFor(xml, new Settings(), SeekTarget.Velocity, gmp.MuzzleVelocity * 1.10, ceiling, Ct);
         Assert.Equal(SeekOutcome.CeilingFirst, past.Outcome);
         Assert.True(past.HasNumbers);
-        Assert.True(past.Hit.Row.PressureBar >= ceiling && past.Hit.Row.VelocityMs < gmp.MuzzleVelocity * 1.10);
-        Assert.True(Math.Abs(past.Hit.ChargeKg - HandBisection(xml, r => r.PressureBar, ceiling)) < ChargeSearch.StepKg / 2);
+        Assert.True(past.Hit.Row.PressureBar <= ceiling && past.Hit.Row.VelocityMs < gmp.MuzzleVelocity * 1.10);
+        Assert.True(Math.Abs(past.Hit.ChargeKg - HandUnder(xml, r => r.PressureBar, ceiling)) < ChargeSearch.StepKg / 2);
         // a pressure above the ceiling is not searched past it
         var above = GoalSeek.ChargeFor(xml, new Settings(), SeekTarget.Pressure, ceiling * 1.2, ceiling * 0.95, Ct);
         Assert.Equal(SeekOutcome.CeilingFirst, above.Outcome);
-        Assert.True(Math.Abs(above.Hit.ChargeKg - HandBisection(xml, r => r.PressureBar, ceiling * 0.95)) < ChargeSearch.StepKg / 2);
+        Assert.True(Math.Abs(above.Hit.ChargeKg - HandUnder(xml, r => r.PressureBar, ceiling * 0.95)) < ChargeSearch.StepKg / 2);
+        Assert.True(above.Hit.Row.PressureBar <= ceiling * 0.95);
         // no target: refused, nothing made up
         var none = GoalSeek.ChargeFor(xml, new Settings(), SeekTarget.Velocity, 0, ceiling, Ct);
         Assert.Equal(SeekOutcome.Refused, none.Outcome);
@@ -140,17 +152,17 @@ public class Round16SeekTests
         {
             Assert.Equal(SeekOutcome.Reached, hit.Outcome);
             Assert.True(hit.HasNumbers && hit.Compressed);
-            // the smallest grid charge reaching the load's own number: its own charge, or the grid step just over it
+            // the grid charge for the load's own number: its own charge, or the grid step next to it
             Assert.True(Math.Abs(hit.Hit.ChargeKg - own) <= ChargeSearch.StepKg * (1 + 1e-9), $"{hit.Hit.ChargeKg / ChargeSearch.StepKg} vs {own / ChargeSearch.StepKg} ({hit.Outcome})");
             Assert.True(hit.Hit.Row.LoadRatio > 1);
         }
         Assert.True(byV.Hit.Row.VelocityMs >= gmp.MuzzleVelocity);
-        Assert.True(byP.Hit.Row.PressureBar >= gmp.MaxPressure);
+        Assert.True(byP.Hit.Row.PressureBar <= gmp.MaxPressure);   // (3): never past it
         // the finder at a ceiling 2 % over the load's own pressure: reached, past its own charge
         double ceiling = gmp.MaxPressure * 1.02;
         var at = ChargeAtLimit.Find(xml, new Settings(), ceiling, Ct);
         Assert.Equal(LimitOutcome.Reached, at.Outcome);
-        Assert.True(at.ChargeKg > own && at.Row.PressureBar >= ceiling && at.Row.LoadRatio < ChargeAtLimit.MaxLoadRatio);
+        Assert.True(at.ChargeKg > own && at.Row.PressureBar <= ceiling && at.Row.LoadRatio < ChargeAtLimit.MaxLoadRatio);
         var run = PowderFinder.Run(xml, new Settings(), [SynthSheetTests.Powder(doc, "Own")], new FinderOptions(ceiling), ct: Ct);
         Assert.Equal(1, run.Reached);
         Assert.Equal(0, run.FullCase);

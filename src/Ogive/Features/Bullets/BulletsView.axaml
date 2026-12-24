@@ -305,7 +305,14 @@
                             <TextBlock Grid.Column="4" Text="{Binding Magazine}" Classes.danger="{Binding TooLong}" TextWrapping="Wrap">
                               <TextBlock.Styles><Style Selector="TextBlock.danger"><Setter Property="Foreground" Value="{DynamicResource Ogive.Danger}" /></Style></TextBlock.Styles>
                             </TextBlock>
-                            <TextBlock Grid.Column="5" Text="{Binding Pressure}" />
+                            <!-- A step over the pressure limit is marked, as the ladder marks one -->
+                            <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4">
+                              <TextBlock Text="{Binding Pressure}" Classes.danger="{Binding Over}">
+                                <TextBlock.Styles><Style Selector="TextBlock.danger"><Setter Property="Foreground" Value="{DynamicResource Ogive.Danger}" /></Style></TextBlock.Styles>
+                              </TextBlock>
+                              <c:Icon Kind="alert" Size="12" Foreground="{DynamicResource Ogive.Danger}" IsVisible="{Binding Over}" VerticalAlignment="Center"
+                                      ToolTip.Tip="{Binding OverText}" />
+                            </StackPanel>
                             <TextBlock Grid.Column="6" Text="{Binding Velocity}" />
                             <TextBlock Grid.Column="7" Text="{Binding Time}" />
                             <Grid Grid.Column="8" ColumnDefinitions="*,Auto">

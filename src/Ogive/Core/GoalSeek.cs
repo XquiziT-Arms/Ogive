@@ -61,7 +61,7 @@ public sealed record SeatingSeek(double Node, string NodeName, double NodeTimeMs
 
 /// <summary>Goal seek for the open load, through GMP's own code only. The charge for a target muzzle
 /// velocity or peak pressure is GMP's charge search (<see cref="ChargeAtLimit.Search"/>, "Assist ▸ Propellant mass" of
-/// Gordon's Reloading Tool): the smallest charge on its 0.01 gr grid that reaches the target, never past GMP's
+/// Gordon's Reloading Tool): the smallest charge on its 0.01 gr grid that reaches a velocity, the largest at or under a pressure, never past GMP's
 /// compressed-charge limit (a load ratio of 1.2).
 /// The seating depth for a barrel-time node is searched here (GMP has no such search) on the grid of the depth the user
 /// sees (0.01 mm or 0.001 in), each point one plain run of GMP's engine with the copy written as the canvas writes it, and
@@ -78,7 +78,8 @@ public static class GoalSeek
 
     /// <summary>The charge where the model reaches <paramref name="target"/> (m/s or bar) under <paramref name="ceilingBar"/>
     /// (0: no ceiling). A velocity is searched together with the ceiling, so the search stops at whichever comes first; a
-    /// pressure above the ceiling is not searched past it. The load is not changed.</summary>
+    /// pressure above the ceiling is not searched past it. A pressure (target or ceiling) is never passed: the charge is the
+    /// last 0.01 gr step at or under it (item 3). The load is not changed.</summary>
     public static ChargeSeek ChargeFor(XDocument load, Settings settings, SeekTarget kind, double target, double ceilingBar,
         CancellationToken ct = default)
     {
@@ -97,7 +98,8 @@ public static class GoalSeek
             LimitOutcome.Refused => SeekOutcome.Refused,
             LimitOutcome.FullCase => SeekOutcome.NotInCase,
             _ => aboveCeiling ? SeekOutcome.CeilingFirst
-                : kind == SeekTarget.Velocity && (ceiling is { } c && hit.Row.PressureBar >= c || !(hit.Row.VelocityMs >= target)) ? SeekOutcome.CeilingFirst
+                // the charge search gives the last step at or under the ceiling: short of the velocity means the ceiling came first
+                : kind == SeekTarget.Velocity && !(hit.Row.VelocityMs >= target) ? SeekOutcome.CeilingFirst
                 : SeekOutcome.Reached,
         };
         return new(kind, target, ceilingBar, outcome, hit);

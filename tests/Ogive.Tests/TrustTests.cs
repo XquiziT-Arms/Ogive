@@ -196,15 +196,36 @@ public class TrustTests
 
     [Theory]
     [InlineData(0.874, "87")]
-    [InlineData(0.8999, "89")]     // "90 %" only once the load is near the limit
+    [InlineData(0.8664, "87")]     // Rounded, not cut (86.64 % was "86")
+    [InlineData(0.8999, "90")]
     [InlineData(0.9, "90")]
-    [InlineData(0.994, "99")]
+    [InlineData(0.98, "98")]
+    [InlineData(0.9894, "99")]
+    [InlineData(0.99, "99.0")]     // a tenth between 99 and 101 %
+    [InlineData(0.994, "99.4")]
+    [InlineData(0.99496, "99.4")]  // never "at the limit" (99.5) while the badge says near
     [InlineData(0.9962, "99.6")]   // never "100 %" beside "Near the limit"
     [InlineData(0.99999, "99.9")]
-    [InlineData(1.0, "100")]
-    [InlineData(1.049, "104")]
-    public void Percent_of_the_limit_never_rounds_up_across_a_level(double ratio, string expected) =>
+    [InlineData(1.0, "100.0")]     // at the limit is over: never under 100
+    [InlineData(1.0163, "102")]    // 101.63 % was "101"
+    [InlineData(1.0096, "101.0")]
+    [InlineData(1.049, "105")]
+    public void Percent_of_the_limit_is_rounded_and_never_crosses_a_level(double ratio, string expected) =>
         Assert.Equal(expected, Format.OfLimit(ratio));
+
+    /// <summary>The percent of the limit and the badge never disagree, at any ratio near the levels.</summary>
+    [Fact]
+    public void Percent_of_the_limit_and_the_badge_never_disagree()
+    {
+        for (int i = 85_000; i <= 105_000; i++)
+        {
+            double ratio = i / 100_000.0, shown = double.Parse(Format.OfLimit(ratio), Loc.Culture);
+            if (ratio < 1) Assert.True(shown < 100, $"{ratio}: {shown}");
+            else Assert.True(shown >= 100, $"{ratio}: {shown}");
+            if (ratio < 0.995) Assert.True(shown < 99.5, $"{ratio}: {shown}");
+            Assert.True(Math.Abs(shown - ratio * 100) <= 0.5 + 1e-9, $"{ratio}: {shown}");
+        }
+    }
 
     [Fact]
     public void The_footer_does_not_repeat_the_badge()

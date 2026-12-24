@@ -77,6 +77,7 @@ public static class MoveFile
         nameof(Prefs.HiddenPanels), nameof(Prefs.InspectorRight), nameof(Prefs.WallTiles),
         nameof(Prefs.ModelAllTabs),
         nameof(Prefs.VerifyNotice),
+        nameof(Prefs.ImportDevice),
     ];
 
     /// <summary>A part's name is one this file may hold: a side file or range journal (as a backup names them), the

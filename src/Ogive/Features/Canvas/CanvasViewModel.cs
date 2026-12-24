@@ -175,6 +175,9 @@ public sealed partial class CanvasViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FillSpoken))] string _fillText = "–";
     [ObservableProperty] double _fillRatio;
     [ObservableProperty] string _fillNote = "";
+    /// <summary>A load ratio over 100 % (compressed, or GMP's too-high flag) is said beside the load ratio
+    /// in the warning colour, not only inside "Trust in this result".</summary>
+    [ObservableProperty] bool _fillCompressed;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(BurntSpoken))] string _burntText = "–";
     [ObservableProperty] double _burntRatio;
     [ObservableProperty] string _burntNote = "";
@@ -410,6 +413,7 @@ public sealed partial class CanvasViewModel : ObservableObject
             VelocityText = PressureText = FillText = BurntText = BarrelTimeText = "–";
             EfficiencyText = OutflowText = SpinText = RecoilText = FactorsText = "–";
             EnergyText = MuzzlePressureText = PercentText = FillNote = BurntNote = SpinNote = RecoilNote = "";
+            FillCompressed = false;
             PressureRatio = FillRatio = BurntRatio = 0;
             Level = PressureLevel.Unknown;
             LevelText = Loc.T("Canvas.NoResultYet");
@@ -443,8 +447,10 @@ public sealed partial class CanvasViewModel : ObservableObject
         FillRatio = Math.Clamp(r.LoadRatio, 0, 1.15);
         // No bands of Ogive's own; GMP's two flags, or what the number is
         FillNote = r.PropellantChargeTooHigh ? Loc.T("Canvas.LoadRatioTooHigh")
+            : r.LoadRatio > 1 ? Loc.T("Canvas.LoadRatioCompressed")
             : r.PropellantChargeTooSmall ? Loc.T("Canvas.LoadRatioTooSmall")
             : Loc.T("Canvas.LoadRatioMeans");
+        FillCompressed = r.PropellantChargeTooHigh || r.LoadRatio > 1;
         BurntText = Format.Percent(r.z, 1);
         BurntRatio = Math.Clamp(r.z, 0, 1);
         BurntNote = r.BurnoutInBarrel ? Loc.T("Canvas.AllBurntInBarrel") : Loc.T("Canvas.StillBurningAtTheMuzzle");

@@ -21,6 +21,11 @@ public sealed class Wave26IntegTests
     [Theory]
     [InlineData(new[] { "--run", "a.grtload" }, "Batch")]
     [InlineData(new[] { "--run", "--help" }, "Batch")]
+    [InlineData(new[] { "--help" }, "Batch")]   // (7): the help without --run, no window
+    [InlineData(new[] { "-h" }, "Batch")]
+    [InlineData(new[] { "--HELP" }, "Batch")]
+    [InlineData(new[] { "/?" }, "Batch")]
+    [InlineData(new[] { "--", "--help" }, "Window")]
     [InlineData(new[] { "a.grtload", "--run" }, "Batch")]
     [InlineData(new[] { "--", "--run" }, "Window")]
     [InlineData(new[] { "--", "C:\\loads\\a.grtload" }, "Window")]

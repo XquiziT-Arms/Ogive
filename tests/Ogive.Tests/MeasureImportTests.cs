@@ -319,7 +319,9 @@ public sealed class MeasureImportTests
         Assert.Contains(tab.Charges, c => c.Name.Length > 0);   // the fixture names its strings: not only the made-up names
         Assert.Equal(plan.Rows.Select(r => r.Shots), tab.Charges.Select(c => c.Shots.Count));
         Assert.Equal(plan.Rows.Select(r => r.MassKg), tab.Charges.Select(c => c.MassKg));
-        Assert.Equal(plan.Rows.Select(r => r.FirstMs), tab.Charges.Select(c => c.Shots.Select(c.Velocity).FirstOrDefault(v => v is > 0)));
+        // The speed shown is the string's average, the Measured page's own reading
+        Assert.Equal(plan.Rows.Select(r => r.AverageMs), tab.Charges.Select(c => Measurements.Summary(c).VelocityMs));
+        Assert.Contains(tab.Charges, c => Measurements.Summary(c).VelocityMs != c.Shots.Select(c.Velocity).FirstOrDefault(v => v is > 0));   // not the first shot
     }
 
     [Fact]

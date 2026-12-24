@@ -45,8 +45,11 @@ public sealed record BulletGroupRow(string Range, string Members, string Spoken)
 
 /// <summary>A step of the jump planner, as the table shows it. The model's numbers are a model estimate.</summary>
 public sealed record SeatingStepRow(string Oal, string Cbto, string Reading, string Jump, string Magazine, string Pressure, string Velocity,
-    string Time, bool Own, bool Shallow, bool Into, bool TooLong, bool Ran, string Spoken)
+    string Time, bool Own, bool Shallow, bool Into, bool TooLong, bool Ran, string Spoken, bool Over = false)
 {
+    /// <summary>A step whose peak pressure is over the load's pressure limit is marked in the table.</summary>
+    public string OverText => Over ? Loc.T("Ladder.OverLimitTitle") : "";
+
     public string OwnText => Own ? Loc.T("Bullets.OwnStep") : "";
 }
 
@@ -763,8 +766,10 @@ public sealed partial class BulletsViewModel : ObservableObject
         if (s.JumpM != null) said.Add($"{Loc.T("Bullets.Col.Jump")} {jump} {LengthUnit}");
         if (s.Magazine != null) said.Add(mag);
         said.Add(ran ? Loc.F("Bullets.StepSpoken", $"{p} {PressureUnit}", $"{v} {VelocityUnit}", $"{t} ms") : Loc.T("Bullets.Refused"));
+        bool over = ran && s.Point.Sim.Level == PressureLevel.Over;
+        if (over) said.Add(Loc.T("Ladder.OverLimitTitle"));
         if (s.Shallow) said.Add(Loc.T("Bullets.Shallow"));
         if (s.Own) said.Add(Format.Plain(Loc.T("Bullets.OwnStep")));
-        return new(oal, cbto, reading, jump, mag, p, v, t, s.Own, s.Shallow, s.JumpM is < 0, s.Magazine is { Fits: false }, ran, string.Join(", ", said));
+        return new(oal, cbto, reading, jump, mag, p, v, t, s.Own, s.Shallow, s.JumpM is < 0, s.Magazine is { Fits: false }, ran, string.Join(", ", said), over);
     }
 }

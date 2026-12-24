@@ -137,6 +137,20 @@ static partial class Program
                 }
                 Save(win, $"canvas-{tag}");
                 Names(win, "canvas");
+                // (9): the fit check also lays out the Canvas over the limit, where the charge card says a
+                // three-figure percent ("Pressure 101 % of the limit"); only checked, never a picture
+                if (_fit)
+                {
+                    double was = shell.Session!.GetBase(Fields.Charge);
+                    for (int i = 0; i < 40 && shell.Canvas.PressureRatio < 1.005; i++)
+                    {
+                        shell.Session.SetBase(Fields.Charge, shell.Session.GetBase(Fields.Charge) * 1.01);
+                        Settle(200);
+                    }
+                    Save(win, $"canvas-over-limit-{tag}");
+                    shell.Session.SetBase(Fields.Charge, was);
+                    Settle(300);
+                }
 
                 shell.PinVariant();
                 var charge = shell.Session!.GetBase(Fields.Charge);

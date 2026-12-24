@@ -126,7 +126,7 @@ public class Round62SecondOpinionTests
         {
             var (settings, _) = Gmp(row.Model, true, store);
             Interior.Run(doc.Snapshot(), settings);   // as the sheet runs them: the load first, then Chrono vs Sim, on one store
-            var gmp = ChronoVsSim.Compute(doc.Snapshot(), settings, gmpCharges);
+            var gmp = ChronoVsSim.Compute(doc.Snapshot(), settings, gmpCharges, TestContext.Current.CancellationToken);
             Assert.NotNull(row.Chrono);
             Assert.Equal(gmp.Rows, row.Chrono!.Rows);
             Assert.Equal(gmp.MeanOffsetMs, row.Chrono.MeanOffsetMs);

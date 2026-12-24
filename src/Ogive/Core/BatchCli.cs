@@ -39,8 +39,16 @@ public static class BatchCli
 
     /// <summary>Whether the command line asks for a batch run (or its help). Only before "--": everything after it is a
     /// file to open (the jump list starts Ogive with <c>-- "path"</c>), even a file named --run.
-    /// The options are read without case, as --selftest is (--Run is --run).</summary>
-    public static bool Wanted(string[] args) => args.TakeWhile(a => a != "--").Contains("--run", StringComparer.OrdinalIgnoreCase);
+    /// The options are read without case, as --selftest is (--Run is --run).
+    /// (7): "Ogive --help" (or -h, /?) prints the help and ends too, without a window, as the
+    /// unknown-option message tells users to run it.</summary>
+    public static bool Wanted(string[] args)
+    {
+        var before = args.TakeWhile(a => a != "--").ToList();
+        return before.Contains("--run", StringComparer.OrdinalIgnoreCase) || before.Any(IsHelp);
+    }
+
+    static bool IsHelp(string a) => a.Equals("--help", StringComparison.OrdinalIgnoreCase) || a is "-h" or "-?" or "/?";
 
     /// <summary>What the command line says.</summary>
     public sealed class Options
@@ -55,6 +63,9 @@ public static class BatchCli
         public bool? Imperial { get; set; }
         /// <summary>--model kolbe: Kolbe's model; Gordon's without it, as the app starts.</summary>
         public bool Kolbe { get; set; }
+        /// <summary>(4): --model was given, so it is the model of every load, a load's own saved model
+        /// included (that was silently ignored before).</summary>
+        public bool ModelGiven { get; set; }
         public string? Language { get; set; }
         public bool Help { get; set; }
         /// <summary>The option that is wrong, as typed; null when the command line reads.</summary>
@@ -93,12 +104,13 @@ public static class BatchCli
                     case "--model":
                         if (Value() is { } m)
                         {
+                            o.ModelGiven = true;
                             if (m.Equals("kolbe", StringComparison.OrdinalIgnoreCase)) o.Kolbe = true;
                             else if (m.Equals("gordon", StringComparison.OrdinalIgnoreCase)) o.Kolbe = false;
                             else { o.Wrong ??= m; if (o.WrongKey.Length == 0) o.WrongKey = "Batch.Cli.BadModel"; }
                         }
                         break;
-                    case "--help" or "-h" or "/?": o.Help = true; break;
+                    case var h when IsHelp(h): o.Help = true; break;
                     default:
                         if (string.IsNullOrWhiteSpace(a)) break;
                         o.Wrong ??= a; if (o.WrongKey.Length == 0) o.WrongKey = "Batch.Cli.Unknown";
@@ -129,7 +141,7 @@ public static class BatchCli
             o = Options.Parse(args);
             prefs ??= LoadPrefs();
             if (own || o.Language != null) Loc.Use(o.Language ?? prefs.Language);
-            if (o.Help) { error.WriteLine(Loc.T("Batch.Cli.Usage")); return Exit.AllRan; }
+            if (o.Help) { error.WriteLine(Loc.T("Batch.Cli.Usage")); error.WriteLine(); error.WriteLine(Loc.T("Batch.Cli.Units")); return Exit.AllRan; }
             if (o.Wrong != null)
             {
                 Say(error, Loc.F(o.WrongKey, o.Wrong));
@@ -140,7 +152,7 @@ public static class BatchCli
             // app's own rows (the Units panel)
             var units = o.Imperial is { } all ? Format.Units(all) : UnitRows.Build(prefs.Imperial, prefs.UnitChoices, prefs.UnitFields);
             settings ??= new EngineModel().Build(o.Kolbe, EngineModel.HeatLoss(prefs.Bnp1HeatLoss), prefs.Bnp1Covolume, halfNodes: prefs.HalfNodes);
-            return Work(o, units, settings, store ?? new SideStore(), error, output, ct, prefs.ChosenDatabase, prefs.ModelPerTab);
+            return Work(o, units, settings, store ?? new SideStore(), error, output, ct, prefs.ChosenDatabase, prefs.ModelPerTab && !o.ModelGiven);
         }
         catch (OperationCanceledException) { Say(error, Loc.T("Batch.Cli.Stopped")); return Exit.Stopped; }
         catch (Exception e) when (e is not OutOfMemoryException)

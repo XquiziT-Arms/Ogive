@@ -654,16 +654,18 @@ public static class PaperFacts
             : name;
     }
 
-    /// <summary>A label's face and its QR lines: the load (cartridge, bullet, powder and charge, primer and brass, OAL), then
+    /// <summary>A label's face and its QR lines: the load (cartridge, bullet weight and bullet, charge and powder, primer and brass, OAL), then
     /// the date and lot, the rifle and the note. Only what the user's load and boxes hold; no model figure.</summary>
     internal static LabelContent Label(PaperLoad load, string title, string date, string lot, string rifle, string note, bool qr)
     {
         string J(string sep, params string[] parts) => string.Join(sep, parts.Select(p => p.Trim()).Where(p => p.Length > 0));
         lot = AmmoLabels.Text(lot); rifle = AmmoLabels.Text(rifle); note = AmmoLabels.Text(note);
+        // (6): the bullet's weight and the charge come first on their lines, so a long bullet or powder
+        // name ("Shooters World Match Rifle (D073-06)") is what a small label cuts with "…", never the numbers
         var lines = new List<string>
         {
-            load.Bullet,
-            J(" · ", load.Id.Powder, load.Charge),
+            J(" ", load.Weight, load.Id.Bullet),
+            J(" · ", load.Charge, load.Id.Powder),
             J(" · ", load.Primer, load.Brass),
             load.Oal.Length > 0 ? Loc.T("Plan.Pdf.Oal") + " " + load.Oal : "",
             J(" · ", date, lot.Length > 0 ? Loc.T("Paper.Labels.Lot") + " " + lot : ""),

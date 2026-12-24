@@ -211,6 +211,31 @@ public class Round32PaperTests
         Loc.Use("en");
     }
 
+    /// <summary>(6): on the small office labels (5160 and 5163) a long powder name and a long bullet name
+    /// are what gives way, never the charge or the bullet's weight.</summary>
+    [Fact]
+    public void A_long_powder_or_bullet_name_never_cuts_the_charge_or_the_weight()
+    {
+        Loc.Use("en");
+        using var s = OpenCopy();
+        var load = PaperLoad.Of(s, UnitSet.Imperial);
+        load = load with
+        {
+            Id = load.Id with { Powder = "Shooters World Match Rifle (D073-06)", Bullet = "Berger Long Range Hybrid Target Match Grade" },
+        };
+        Assert.NotEmpty(load.Charge);
+        Assert.NotEmpty(load.Weight);
+        var content = PaperFacts.Label(load, s.Title, "06/12/2026", "Lot 7", "Tikka T3x · Bartlein 26 in", "first box", true);
+        foreach (var id in new[] { "letter-30", "letter-10" })
+        {
+            var (texts, n) = LabelsPdf.PageTexts(new LabelSheet(s.Title, LabelFormats.Find(id)!, content, 1, 0), 0);
+            Assert.Equal(1, n);
+            Assert.Contains(texts, t => t.Contains(load.Charge, StringComparison.Ordinal));
+            Assert.Contains(texts, t => t.Contains(load.Weight, StringComparison.Ordinal));
+        }
+        Loc.Use("en");
+    }
+
     [Fact]
     public void A_sheet_prints_the_labels_asked_for_from_the_label_chosen_and_never_a_model_figure()
     {

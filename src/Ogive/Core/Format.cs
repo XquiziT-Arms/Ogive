@@ -60,14 +60,20 @@ public static class Format
     }
     public static UnitDef ChargeUnit(UnitSet u) => u["mc", Quantity.Mass];
     public static string Percent(double fraction, int decimals = 0) => (fraction * 100).ToString("F" + decimals, Loc.Culture);
-    /// <summary>A peak pressure as a share of the limit (1 = the limit): never rounded up, so "100" is only shown at
-    /// or over the limit, and the last half percent under it is shown to a tenth ("99.9").</summary>
+    /// <summary>A peak pressure as a share of the limit (1 = the limit), rounded (86.64 % is "87", not
+    /// "86"), to a tenth between 99 and 101 %. It never crosses a level of the badge beside it (<see cref="Simulation.Level"/>,
+    /// <see cref="Status.AtLimit"/>): under the limit it stays under 100 ("99.9" at most), under "at the limit" (99.5 %)
+    /// under 99.5, and at or over the limit it is never under 100 ("100.0").</summary>
     public static string OfLimit(double ratio)
     {
         double pct = ratio * 100;
-        return pct >= 99.5 && pct < 100
-            ? Math.Min(99.9, Math.Floor(pct * 10 + 1e-9) / 10).ToString("0.0", Loc.Culture)
-            : Math.Floor(pct + 1e-9).ToString("0", Loc.Culture);
+        if (pct >= 99 && pct < 101)
+        {
+            double t = Math.Round(pct, 1, MidpointRounding.AwayFromZero);
+            t = pct < 100 ? Math.Min(t, pct < 99.5 ? 99.4 : 99.9) : Math.Max(t, 100);
+            return t.ToString("0.0", Loc.Culture);
+        }
+        return Math.Round(pct, MidpointRounding.AwayFromZero).ToString("0", Loc.Culture);
     }
     /// <summary>A signed figure as Ogive shows it: a real minus sign, and a space before the percent sign as
     /// everywhere else ("−1.67 %"). The digits are untouched.</summary>

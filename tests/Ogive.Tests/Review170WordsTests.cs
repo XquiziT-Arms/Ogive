@@ -118,6 +118,8 @@ public sealed class Review170WordsTests
         ["Explorer.Seek.SeatingTolerance"] = "0", ["Explorer.SortBy"] = "0", ["Explorer.Tolerance"] = "0",
         ["Explorer.Trade.Added"] = "0", ["Explorer.Trade.Already"] = "0", ["Explorer.Trade.FileName"] = "0",
         ["Explorer.Trade.LadderRange"] = "2", ["Explorer.Trade.LineSpoken"] = "13", ["Explorer.Trade.RemoveName"] = "0",
+        // {0} is the pressure ceiling with its unit, not a count
+        ["Explorer.Seek.PressureReached"] = "0",
         ["Explorer.Trade.Removed"] = "0", ["Explorer.Trade.StepsBad"] = "1", ["Learn.Inputs.Span"] = "1",
         ["YourData.Backup.RestoreText"] = "0", ["YourData.Backup.Restored0"] = "0", ["YourData.Bundle.Exported0"] = "0",
         // {0} is a file's name (Store.Kind.*) or the bundle's, not a count

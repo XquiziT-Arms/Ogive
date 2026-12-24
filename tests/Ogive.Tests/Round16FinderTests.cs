@@ -137,6 +137,14 @@ public class Round16FinderTests
         return hi * step;
     }
 
+    /// <summary>(3): the largest grid charge whose peak pressure is at or under the ceiling (the hand
+    /// bisection's charge, or the step under it when that one passes the ceiling).</summary>
+    static double HandUnder(XDocument load, double ceilingBar)
+    {
+        double first = HandBisection(load, ceilingBar);
+        return ChargeSearch.Trial(load, new Settings(), first).MaxPressure > ceilingBar ? first - ChargeSearch.StepKg : first;
+    }
+
     [Theory]
     [MemberData(nameof(GmpLoads.ExampleRows), MemberType = typeof(GmpLoads))]
     public void The_charge_at_a_limit_is_the_hand_bisection_over_GMPs_engine_to_a_hundredth_grain(string name)
@@ -146,11 +154,11 @@ public class Round16FinderTests
         var hit = ChargeAtLimit.Find(xml, new Settings(), ceiling, Ct);
         Assert.Equal(LimitOutcome.Reached, hit.Outcome);
         Assert.True(hit.HasCharge);
-        double hand = HandBisection(xml, ceiling);
+        double hand = HandUnder(xml, ceiling);
         Assert.True(Math.Abs(hit.ChargeKg - hand) < ChargeAtLimit.StepKg / 2, $"{name}: {hit.ChargeKg} vs {hand}");
-        // reached at the charge found, not one step under it
-        Assert.True(hit.Row.PressureBar >= ceiling);
-        Assert.True(ChargeAtLimit.Trial(xml, new Settings(), hit.ChargeKg - ChargeAtLimit.StepKg, Ct).MaxPressure < ceiling);
+        // (3): the last step at or under the ceiling, the next one past it
+        Assert.True(hit.Row.PressureBar <= ceiling);
+        Assert.True(ChargeAtLimit.Trial(xml, new Settings(), hit.ChargeKg + ChargeAtLimit.StepKg, Ct).MaxPressure > ceiling);
         Assert.Equal(ChargeAtLimit.StepKg, UnitCatalog.Grain.ToBase(0.01), 15);
     }
 

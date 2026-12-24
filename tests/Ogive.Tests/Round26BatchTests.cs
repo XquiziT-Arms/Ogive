@@ -170,6 +170,38 @@ public class Round26BatchTests
         Assert.Same(BatchVariations.None, BatchVariations.Parse("", m));
     }
 
+    /// <summary>(8): a results file's own headings, unit and all, read back as a variation CSV's, and a
+    /// few common spellings are units too; a unit of another quantity is still refused.</summary>
+    [Fact]
+    public void The_units_Ogive_writes_and_common_spellings_read_in_a_variation_heading()
+    {
+        var m = UnitSet.Metric;
+        foreach (var (name, f) in BatchInputs.Short)
+            foreach (var unit in UnitCatalog.For(f.Quantity!.Value))
+            {
+                var v = BatchVariations.Parse(name + " [" + Format.Label(unit) + "]\n1\n", m);
+                Assert.True(v.Ok, name + " [" + Format.Label(unit) + "]: " + string.Join("; ", v.Problems.Select(p => p.Text)));
+                Assert.Same(unit, v.Columns[0].Unit);
+            }
+        // the heading a results file has for the case capacity: its label, and gr H₂O with a small 2
+        var head = Format.FileText(Fields.CaseVolume.FullLabel) + " [" + Format.Label(UnitCatalog.GrainH2O) + "]";
+        var back = BatchVariations.Parse(head + "\n52.5\n", m);
+        Assert.True(back.Ok, string.Join("; ", back.Problems.Select(p => p.Text)));
+        Assert.Equal(Fields.CaseVolume, back.Columns[0].Field);
+        Assert.Equal(52.5, UnitCatalog.GrainH2O.FromBase(back.Rows[0].Values[0].Base), 9);
+        foreach (var (spelling, unit) in new[]
+        {
+            ("F", UnitCatalog.Fahrenheit), ("°F", UnitCatalog.Fahrenheit), ("C", UnitCatalog.Celsius), ("°C", UnitCatalog.Celsius),
+            ("cc", UnitCatalog.CubicCentimetre), ("ml", UnitCatalog.CubicCentimetre), ("mL", UnitCatalog.CubicCentimetre),
+            ("cm³", UnitCatalog.CubicCentimetre), ("gr H2O", UnitCatalog.GrainH2O), ("grain H2O", UnitCatalog.GrainH2O),
+            ("fps", UnitCatalog.FootPerSecond), ("grains", UnitCatalog.Grain), ("gr", UnitCatalog.Grain), ("psi", UnitCatalog.Psi),
+        })
+            Assert.Same(unit, BatchInputs.FindUnit(spelling));
+        Assert.Equal(70.0, UnitCatalog.Fahrenheit.FromBase(BatchVariations.Parse("temp [F]\n70\n", m).Rows[0].Values[0].Base), 9);
+        Assert.Contains(BatchVariations.Parse("barrel [F]\n24\n", m).Problems, p => p.Error == CsvError.BadUnit);
+        Assert.Null(BatchInputs.FindUnit("furlongs"));
+    }
+
     [Fact]
     public void A_wrong_variation_csv_names_the_line_the_column_and_what_is_wrong()
     {
@@ -312,28 +344,33 @@ public class Round26BatchTests
         var heads = BatchCsv.Headings(t);
         Assert.Equal(BatchCsv.FixedColumns + 2 + 1, heads.Count);
         Assert.Equal([Loc.T("Batch.Col.Load"), Loc.T("Batch.Col.Variation"), Loc.T("Batch.Col.Outcome")], heads.Take(3));
-        Assert.StartsWith(Loc.T("Batch.Col.Charge") + " [", heads[3]);
-        Assert.StartsWith(Loc.T("Batch.Col.Velocity") + " [m/s]", heads[4]);
-        Assert.StartsWith(Loc.T("Batch.Col.Burnout") + " [", heads[11]);
-        Assert.StartsWith(Fields.Charge.FullLabel + " [", heads[12]);
-        Assert.StartsWith(Fields.SeatingDepth.FullLabel + " [", heads[13]);
-        Assert.Equal("ratio", heads[14]);
+        Assert.Equal([Loc.T("Batch.Col.Model"), Loc.T("Batch.Col.Limit")], heads.Skip(3).Take(2));
+        Assert.StartsWith(Loc.T("Batch.Col.Charge") + " [", heads[5]);
+        Assert.StartsWith(Loc.T("Batch.Col.Velocity") + " [m/s]", heads[6]);
+        Assert.StartsWith(Loc.T("Batch.Col.Burnout") + " [", heads[13]);
+        Assert.StartsWith(Fields.Charge.FullLabel + " [", heads[14]);
+        Assert.StartsWith(Fields.SeatingDepth.FullLabel + " [", heads[15]);
+        Assert.Equal("ratio", heads[16]);
         // text cells a spreadsheet would run are made inert; a comma is quoted
         Assert.StartsWith("'@load,'=cmd,", lines[2]);
         Assert.StartsWith("'@load,\"b,c\",", lines[3]);
-        // the numbers read back to the last digit, invariant, in the units shown
+        // the numbers, invariant, in the units shown, to the decimals the screen shows
         var r = t.Rows[0];
         var cells = lines[2].Split(',');
         Assert.Equal(heads.Count, cells.Length);
+        Assert.Equal(Loc.T("W79Model.GordonsModel"), cells[3]);
+        Assert.Equal(Status.TextOf(r.Row.PressureBar, r.LimitBar), cells[4]);
         var expected = BatchTable.ResultValues(r.Row, r.EnergyJ, UnitSet.Metric).Select(p => p.Value).ToList();
+        int[] decimals = [2, 1, 0, 0, 1, 1, 4, 4, -1];
         for (int i = 0; i < 9; i++)
         {
-            if (!double.IsFinite(expected[i])) { Assert.Equal("", cells[3 + i]); continue; }
-            Assert.Equal(expected[i], double.Parse(cells[3 + i], NumberStyles.Float, CultureInfo.InvariantCulture));
+            if (!double.IsFinite(expected[i])) { Assert.Equal("", cells[5 + i]); continue; }
+            double read = double.Parse(cells[5 + i], NumberStyles.Float, CultureInfo.InvariantCulture);
+            if (decimals[i] >= 0) Assert.True(Math.Abs(read - expected[i]) <= 0.5 * Math.Pow(10, -decimals[i]) + 1e-9, $"{i}: {cells[5 + i]} for {expected[i]}");
         }
-        Assert.Equal(r.Row.VelocityMs, double.Parse(cells[4], CultureInfo.InvariantCulture));
-        Assert.Equal(r.Row.PressureBar, UnitSet.Metric.Result(Quantity.Pressure).ToBase(double.Parse(cells[5], CultureInfo.InvariantCulture)), 9);
-        Assert.Equal(r.Formulas[0], double.Parse(cells[14], NumberStyles.Float, CultureInfo.InvariantCulture));
+        Assert.Equal(Format.MuzzleVelocity(r.Row.VelocityMs, UnitSet.Metric).Replace(",", ""), cells[6]);
+        Assert.DoesNotContain("e", cells[5], StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(r.Formulas[0], double.Parse(cells[16], NumberStyles.Float, CultureInfo.InvariantCulture), 4);
         Assert.DoesNotContain(";", lines[2]);
     }
 
@@ -350,7 +387,7 @@ public class Round26BatchTests
             Assert.Equal(before.Split(',').Skip(3), BatchCsv.Write(t).Split("\r\n")[2].Split(',').Skip(3));
         }
         finally { CultureInfo.CurrentCulture = culture; }
-        Assert.Matches("^[0-9.eE+-]+$", before.Split(',')[4]);
+        Assert.Matches("^[0-9.-]+$", before.Split(',')[6]);
     }
 
     // ── the command line ─────────────────────────────────────────────────────────────────────────────────────────
@@ -383,7 +420,7 @@ public class Round26BatchTests
         var expected = BatchTable.Run([new BatchLoad(Path.GetFileNameWithoutExtension(load), xml)],
             BatchVariations.Parse(File.ReadAllText(vary), UnitSet.Metric), Formulas("per_grain = velocity / charge"), new Settings(), UnitSet.Metric, ct: Ct);
         Assert.Equal(BatchCsv.Write(expected), text);
-        Assert.Equal(Interior.Run(xml, new Settings()).MuzzleVelocity.ToString("R", CultureInfo.InvariantCulture), text.Split("\r\n")[3].Split(',')[4]);
+        Assert.Equal(Interior.Run(xml, new Settings()).MuzzleVelocity.ToString("F1", CultureInfo.InvariantCulture), text.Split("\r\n")[3].Split(',')[6]);
         Assert.Contains(Loc.F("Batch.Cli.Written", Path.GetFullPath(outPath)), run.Error);
         Assert.Equal("", run.Output);
         // the load file is not changed
@@ -424,6 +461,13 @@ public class Round26BatchTests
         var help = Cli(null, "--run", "--help");
         Assert.Equal(BatchCli.Exit.AllRan, help.Code);
         Assert.Contains("--vary", help.Error);
+        // (7): the help alone, as the unknown-option message tells users to type it
+        foreach (var alone in new[] { "--help", "-h" })
+        {
+            var bare = Cli(null, alone);
+            Assert.Equal(BatchCli.Exit.AllRan, bare.Code);
+            Assert.Contains("--vary", bare.Error);
+        }
         // 2: the command line
         Assert.Equal(BatchCli.Exit.Usage, Cli(null, "--run", load).Code);   // no --out
         Assert.Equal(BatchCli.Exit.Usage, Cli(null, "--run", load, "--out", outPath, "--wat").Code);

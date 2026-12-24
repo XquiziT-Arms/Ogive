@@ -38,6 +38,8 @@ damaged file is kept beside itself as `prefs.json.bad`.
     to a unit symbol GMP knows, such as `grain`, `g`, `mm`, `in`, `kg/m3`, `lb/ft3`; put over the rows and
     `Imperial`, which leave it alone. Display only: the values are stored as they always are. Missing or empty: every
     field as its row. An unknown unit, an empty key or a key over 40 characters is left out, and at most 200 are kept).
+    `ImportDevice` (review of 13.22.0, the chronograph the Import sheet last read, by its name such as `MagnetoSpeed`;
+    missing, over 40 characters or a name Ogive does not know: Caldwell, the first).
   - No longer written or read since 13.5.1: `Bnp1Model` and `CompareGordon`. Ogive always starts in Gordon's model.
   - `SafetyAcknowledged` went in the final review before 0.1's release; an old file that has it still reads (the
     field is skipped).
@@ -70,6 +72,7 @@ damaged file is kept beside itself as `prefs.json.bad`.
 | `UpdateShownVersion` | text |
 | `LessonsDone` | list of text |
 | `ChronoDistanceM` | number or null |
+| `ImportDevice` | text |
 | `ChosenDatabase` | text |
 | `LoadsFolder` | text |
 | `MoveInDone` | true or false |

@@ -29,8 +29,40 @@ public static class BatchInputs
         return d;
     }
 
-    /// <summary>The input a column or formula name means; null when none.</summary>
-    public static FieldDef? Find(string? name) => name != null && ByName.TryGetValue(name.Trim(), out var f) ? f : null;
+    /// <summary>The input a column or formula name means; null when none. (8): an input's heading in a
+    /// results file (its label in the app's language, such as Case capacity) names it too, so a results file's headings
+    /// can be used for the next variation CSV.</summary>
+    public static FieldDef? Find(string? name)
+    {
+        if (name == null) return null;
+        string n = name.Trim();
+        if (ByName.TryGetValue(n, out var f)) return f;
+        return n.Length == 0 ? null : Fields.All.FirstOrDefault(x => string.Equals(Format.FileText(x.FullLabel).Trim(), Format.FileText(n), StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The unit a heading's brackets name. (8): the spellings Ogive writes itself (gr H₂O,
+    /// °F, cm³, lbf·s …, as <see cref="Format.Label"/>), GMP's stored ones (<see cref="UnitCatalog.Find"/>), and a few
+    /// common ones: F and C, cc and ml, fps, grains. Null when none of them.</summary>
+    public static UnitDef? FindUnit(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        string s = string.Join(' ', Format.FileText(text).Replace('\u2082', '2').Replace('\u00B2', '2').Replace('\u00B3', '3').Replace("^", "")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        UnitDef? common = s.ToLowerInvariant() switch
+        {
+            "gr h2o" or "grain h2o" or "grains h2o" or "grh2o" or "gr. h2o" => UnitCatalog.GrainH2O,
+            "g h2o" or "gh2o" => UnitCatalog.GramH2O,
+            "cc" or "ml" or "cm 3" => UnitCatalog.CubicCentimetre,
+            "f" or "\u00B0f" or "degf" or "deg f" or "fahrenheit" => UnitCatalog.Fahrenheit,
+            "c" or "\u00B0c" or "degc" or "deg c" or "celsius" => UnitCatalog.Celsius,
+            "grains" or "grs" or "gr." => UnitCatalog.Grain,
+            "fps" or "ft/sec" => UnitCatalog.FootPerSecond,
+            "inch" or "inches" => UnitCatalog.Inch,
+            "ft\u00B7lb" or "ft-lbs" or "ft lb" or "ftlb" or "ft-lbf" => UnitCatalog.FootPound,
+            _ => null,
+        };
+        return common ?? UnitCatalog.Find(s);
+    }
 
     /// <summary>Every name an input answers to (lower case).</summary>
     public static IEnumerable<string> Names => ByName.Keys.Select(k => k.ToLowerInvariant());
@@ -156,7 +188,7 @@ public sealed class BatchVariations
             UnitDef? unit = BatchInputs.ShownUnit(f, units);
             if (unitText != null)
             {
-                var asked = UnitCatalog.Find(unitText);
+                var asked = BatchInputs.FindUnit(unitText);
                 if (f.Quantity == null || asked == null || asked.Quantity != f.Quantity)
                 {
                     problems.Add(new(CsvError.BadUnit, headLine, c + 1, Clip(unitText)));

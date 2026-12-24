@@ -68,7 +68,7 @@ public sealed class Round71FlatTests
     {
         var doc = GrtLoadFile.Open(GmpLoads.Path_(FirstMeasured()));
         var settings = new Settings();
-        var gmp = ChronoVsSim.Compute(doc.Snapshot(), settings, LoadAppendix.Read(doc).OfType<MeasurementTab>().SelectMany(t => t.Charges));
+        var gmp = ChronoVsSim.Compute(doc.Snapshot(), settings, LoadAppendix.Read(doc).OfType<MeasurementTab>().SelectMany(t => t.Charges), TestContext.Current.CancellationToken);
         var kg = gmp.Rows.Select(r => r.ChargeKg).Distinct().ToList();
         Assert.NotEmpty(kg);
         var model = FlatSpotStats.Model(doc.Snapshot(), settings, kg, ct: TestContext.Current.CancellationToken);

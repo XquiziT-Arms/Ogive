@@ -76,7 +76,7 @@
                   <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14" MinHeight="26">
                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                     <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Mass}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Classes="small" Text="{Binding Speed}" VerticalAlignment="Center" ToolTip.Tip="{l:T Import.FirstSpeed}" />
+                    <TextBlock Grid.Column="2" Classes="small" Text="{Binding Speed}" VerticalAlignment="Center" ToolTip.Tip="{l:T Import.AverageSpeedTip}" />
                     <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding Shots}" VerticalAlignment="Center" MinWidth="90" TextAlignment="Right" />
                   </Grid>
                 </DataTemplate>

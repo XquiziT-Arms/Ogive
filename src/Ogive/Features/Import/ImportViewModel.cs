@@ -39,6 +39,10 @@ public sealed partial class ImportViewModel : ObservableObject
     public Func<Func<ImportPlan>, Task<ImportPlan>> Work { get; set; } = f => Task.Run(f);
     /// <summary>Asks for files or a folder of a device; empty when cancelled.</summary>
     public Func<ImportKind, Task<IReadOnlyList<string>>>? Pick { get; set; }
+    /// <summary>The chronograph chosen last time (the shell keeps it in the settings), and where a
+    /// device the user chooses is told, so the next Import opens on it.</summary>
+    public Func<ImportDevice?>? LastDevice { get; set; }
+    public Action<ImportDevice>? DeviceChosen { get; set; }
     /// <summary>A problem to say calmly (the shell's notice), with the exception for its details and the log.</summary>
     public Action<string, Exception?>? Problem { get; set; }
     public Action<string>? Say { get; set; }
@@ -97,6 +101,7 @@ public sealed partial class ImportViewModel : ObservableObject
         OnPropertyChanged(nameof(IsProChrono));
         OnPropertyChanged(nameof(NeedsUnits));
         if (_loading) return;
+        if (value is { } chosen) DeviceChosen?.Invoke(chosen.Kind.Device);
         // after a wrong guess the files are kept and read again as the new device, when they are its kind of file;
         // the questions start over (another device, another answer)
         var keep = value is { Kind.Folder: false } k ? _files.Where(f => k.Kind.Extensions.Contains(Path.GetExtension(f).TrimStart('.'), StringComparer.OrdinalIgnoreCase)).ToList() : [];
@@ -123,6 +128,8 @@ public sealed partial class ImportViewModel : ObservableObject
         if (parked is { } p && !ReferenceEquals(p.Session, session)) parked = null;
         if (device != null || files != null) parked = null;
         if (parked is { } back) (device, files, currentSheet) = (back.Device, back.Files, back.Target);
+        // With nothing dropped, the sheet opens on the chronograph chosen last time, not always Caldwell
+        device ??= files is { Count: > 0 } ? null : LastDevice?.Invoke();
         _session = session;
         _units = units;
         _epoch++;
@@ -343,7 +350,7 @@ public sealed partial class ImportViewModel : ObservableObject
             Rows.Add(new(r.Name, r.MassKg > 0 ? Format.Charge(r.MassKg, _units) + " " + Format.Label(Format.ChargeUnit(_units)) : Loc.T("Import.NoMass"),
                 r.Shots == 0 ? Loc.T("Import.NoShots") : r.Counted == r.Shots ? Loc.F("Import.ShotsN", r.Shots) : Loc.F("Import.ShotsCountN", r.Shots, r.Counted),
                 r.Shots == 0 || r.MassKg <= 0,
-                r.FirstMs is { } v ? Format.Velocity(v, _units) + " " + speedUnit : ""));
+                r.AverageMs is { } v ? Loc.F("Import.AverageSpeed", Format.Velocity(v, _units) + " " + speedUnit) : ""));
         foreach (var f in plan.Files.Where(f => f.Problem != null))
             FileRows.Add(new(f.Name, "", f.Problem!, true));
         Summary = plan.CanAdd ? Loc.F("Measure.ChargesAndShots", plan.Rows.Count, plan.Shots) : Loc.T("Import.Nothing");

@@ -14,7 +14,10 @@ public sealed record BatchLoad(string Name, XDocument? Load, string Problem = ""
 /// <see cref="EnergyJ"/> is GMP's muzzle energy. <see cref="Inputs"/> are the varied inputs as the run's copy of the load
 /// has them (base units, after GMP's links), in <see cref="BatchTable.Varied"/>'s order; <see cref="Formulas"/> the formula
 /// columns in the units shown. NaN is an empty cell.</summary>
-public sealed record BatchTableRow(string Load, string Variation, bool Unreadable, BatchRow Row, double EnergyJ, double[] Inputs, double[] Formulas)
+/// Review: <see cref="ModelLabel"/> is GMP's label of the model the row ran in, <see cref="LimitBar"/> the
+/// cartridge's pressure limit in bar (0 = none); the file names both.</summary>
+public sealed record BatchTableRow(string Load, string Variation, bool Unreadable, BatchRow Row, double EnergyJ, double[] Inputs, double[] Formulas,
+    string ModelLabel = "", double LimitBar = 0)
 {
     public bool Ran => !Unreadable && Row.Ran;
 }
@@ -105,7 +108,7 @@ public sealed class BatchTable
                 foreach (var (name, f) in used) values[name] = Shown(f, LoadEdit.GetBase(doc, f), units);
             }
             var shown = formulas.Select(f => row.Ran ? f.Evaluate(values) : double.NaN).ToArray();
-            return new BatchTableRow(job.Load.Name, label, false, row, energy, inputs, shown);
+            return new BatchTableRow(job.Load.Name, label, false, row, energy, inputs, shown, sim.Result.ModelLabel, sim.MaxAllowedBar);
         }, (job, e) =>
         {
             Trouble.Log("running a batch row", e);
@@ -167,16 +170,19 @@ public sealed class BatchTable
 }
 
 /// <summary>The results table as CSV that Excel reads: UTF-8 with a BOM (the writer adds it), commas,
-/// CRLF line ends, numbers invariant with a point and every digit a double has (round trip), in the units shown, with the
-/// unit in the heading. Line 1 is a note that the numbers are model estimates; line 2 the headings; then one row per run.
-/// The columns are always in this order: load, variation, outcome, charge, velocity, peak pressure, muzzle energy, load
+/// CRLF line ends, numbers invariant with a point to the decimals the screen shows, in the units
+/// shown, with the unit in the heading. Line 1 is a note that the numbers are model estimates; line 2 the headings; then one row per run.
+/// The columns are always in this order: load, variation, outcome, model, pressure against the limit, charge, velocity, peak pressure, muzzle energy, load
 /// ratio %, burnt %, barrel time BT ms, bullet lead time BLT ms, burnout point; then the varied inputs in the variation
 /// CSV's order; then the formula columns in their order. A run that gave no numbers has empty number cells. Text cells
 /// that a spreadsheet would read as a formula get a ' first (<see cref="LadderExport.Safe"/>).</summary>
 public static class BatchCsv
 {
     /// <summary>The number of fixed columns before the varied inputs.</summary>
-    public const int FixedColumns = 12;
+    public const int FixedColumns = 14;
+
+    /// <summary>The text columns before the numbers: load, variation, outcome, model, pressure limit.</summary>
+    public const int TextColumns = 5;
 
     public static IReadOnlyList<string> Headings(BatchTable t)
     {
@@ -185,6 +191,7 @@ public static class BatchCsv
         var heads = new List<string>
         {
             Loc.T("Batch.Col.Load"), Loc.T("Batch.Col.Variation"), Loc.T("Batch.Col.Outcome"),
+            Loc.T("Batch.Col.Model"), Loc.T("Batch.Col.Limit"),
             In("Batch.Col.Charge", Format.Label(Format.ChargeUnit(u))),
             In("Batch.Col.Velocity", Format.Label(u.Result(Quantity.Velocity))),
             In("Batch.Col.Pressure", Format.Label(u.Result(Quantity.Pressure))),
@@ -207,20 +214,60 @@ public static class BatchCsv
         _ => "Batch.Outcome.Refused",
     });
 
-    /// <summary>A row's number cells in the units shown, invariant; "" for NaN.</summary>
+    /// <summary>The model a row ran in, in Ogive's words ("" for a row that did not run).</summary>
+    public static string Model(BatchTableRow r) =>
+        r.Unreadable || r.Row.Outcome == BatchOutcome.OutOfRange ? ""
+        : Simulation.ModelTextOf(r.ModelLabel) is { Length: > 0 } kolbe ? kolbe : Loc.T("W79Model.GordonsModel");
+
+    /// <summary>The row's peak pressure against the cartridge's limit, as the badge says it
+    /// ("Over the limit", …); "" for a row without numbers.</summary>
+    public static string Limit(BatchTableRow r) => r.Ran ? Status.TextOf(r.Row.PressureBar, r.LimitBar) : "";
+
+    /// <summary>A row's number cells in the units shown, invariant, to the decimals the screen shows them with (a 44.0 gr
+    /// charge was written 43.99999999983301); "" for NaN. A formula of a row that ran but gave no number (a division by 0,
+    /// the root of a negative) says so (<see cref="NoNumber"/>) instead of an empty cell.</summary>
     public static IReadOnlyList<string> Numbers(BatchTable t, BatchTableRow r)
     {
         var u = t.Units;
         var cells = new List<string>();
         var results = BatchTable.ResultValues(r.Row, r.EnergyJ, u).ToDictionary(p => p.Name, p => p.Value);
         bool ran = r.Ran;
-        foreach (var name in BatchTable.ResultNames) cells.Add(ran ? Number(results[name]) : "");
-        for (int i = 0; i < t.Varied.Count; i++) cells.Add(Number(BatchTable.Shown(t.Varied[i], r.Inputs[i], u)));
-        cells.AddRange(r.Formulas.Select(Number));
+        foreach (var name in BatchTable.ResultNames) cells.Add(ran ? ResultNumber(name, results[name], u) : "");
+        for (int i = 0; i < t.Varied.Count; i++)
+        {
+            var f = t.Varied[i];
+            cells.Add(Number(BatchTable.Shown(f, r.Inputs[i], u), BatchInputs.ShownUnit(f, u) is { } unit ? unit.Decimals : Math.Min(f.Decimals, 6)));
+        }
+        cells.AddRange(r.Formulas.Select(v => double.IsFinite(v) ? FormulaNumber(v, CultureInfo.InvariantCulture) : ran ? Cell(NoNumber) : ""));
         return cells;
     }
 
-    public static string Number(double v) => double.IsFinite(v) ? v.ToString("R", CultureInfo.InvariantCulture) : "";
+    /// <summary>The cell of a formula that gave no number for a row that ran.</summary>
+    public static string NoNumber => Loc.T("Batch.Formula.NoNumber");
+
+    /// <summary>A result in the units shown, to the screen's decimals (<see cref="Format.Charge"/>,
+    /// <see cref="Format.MuzzleVelocity"/>, <see cref="Format.Pressure"/>, …), invariant and without thousands separators.</summary>
+    public static string ResultNumber(string name, double v, UnitSet u)
+    {
+        if (!double.IsFinite(v)) return "";
+        if (name == "charge") return v.ToString(Format.ChargeUnit(u).Symbol == "grain" ? "0.0#" : "0.00#", CultureInfo.InvariantCulture);
+        return Number(v, name switch
+        {
+            "velocity" or "loadratio" or "burnt" => 1,
+            "pressure" or "energy" => 0,
+            "barreltime" or "leadtime" => 4,
+            "burnout" => BatchTable.LengthUnit(u).Decimals,
+            _ => 4,
+        });
+    }
+
+    /// <summary>A number to a fixed count of decimals, invariant; "" for NaN.</summary>
+    public static string Number(double v, int decimals) =>
+        double.IsFinite(v) ? v.ToString("F" + Math.Clamp(decimals, 0, 6), CultureInfo.InvariantCulture) : "";
+
+    /// <summary>A formula's value as the screen shows it: up to four decimals, fewer when they are 0.</summary>
+    public static string FormulaNumber(double v, IFormatProvider culture, bool groups = false) =>
+        v.ToString(Math.Abs(v) >= 1e9 || Math.Abs(v) < 1e-4 && v != 0 ? "G6" : groups ? "#,0.####" : "0.####", culture);
 
     /// <summary>The whole CSV text (without the BOM, which the file writer adds).</summary>
     public static string Write(BatchTable t)
@@ -230,7 +277,8 @@ public static class BatchCsv
         sb.Append(string.Join(",", Headings(t).Select(Cell))).Append("\r\n");
         foreach (var r in t.Rows)
         {
-            sb.Append(Cell(r.Load)).Append(',').Append(Cell(r.Variation)).Append(',').Append(Cell(Outcome(r)));
+            sb.Append(Cell(r.Load)).Append(',').Append(Cell(r.Variation)).Append(',').Append(Cell(Outcome(r)))
+                .Append(',').Append(Cell(Model(r))).Append(',').Append(Cell(Limit(r)));
             foreach (var n in Numbers(t, r)) sb.Append(',').Append(n);
             sb.Append("\r\n");
         }
