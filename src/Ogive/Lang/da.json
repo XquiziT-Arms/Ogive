@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Tilføj krudtsorter, angiv mindst ét mål og start: hver krudtsort prøves ved den ladning, der opfylder målene.",
+  "Synth.HowTo": "Tilføj krudtsorter, angiv mindst ét mål med dets min og max, og start: hver krudtsort prøves ved den ladning, der opfylder målene.",
   "Synth.OutOfTolerance": "uden for et mål",
   "Group.Detail": "Klik eller indtast skud på et mål: ES, middelradius, MOA",
   "Group.ClearPoa": "Ryd POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Ark uden navn",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "over grænsen",
-  "Synth.NoTarget": "Angiv mindst ét mål: tryk, hastighed, BT eller BLT.",
+  "Synth.NoTarget": "Angiv mindst ét mål: tryk, hastighed, BT eller BLT, med både min og max.",
   "Synth.RangeBelow": "kun under",
   "Group.HintPoa": "Klik på gruppens sigtepunkt.",
   "Synth.TabResults": "Syntesens resultater",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Ved den højeste markerede ladning ({0} {1}) går den forudsagte hastighed {2} → {3} {4} og det forudsagte toptryk {5} → {6} {7}.",
   "AutoFit.Caution": "Pas på: hastighederne passer nu bedre (største afvigelse {0} {1}, før tilpasningen {2} {1}), men denne tilpasnings tryk kan man ikke stole på. Hvis du bruger den, så støt dig ikke til dens tryk, når du arbejder en ladning op.",
   "AutoFit.CautionMoved": "Brændværdierne flyttede sig langt ({0}). Tilpasningen kan have byttet én værdi mod en anden blot for at ramme hastighederne.",
-  "AutoFit.CautionPressure": "Ved {0} {1} steg den forudsagte hastighed ({2} → {3} {4}), mens det forudsagte toptryk faldt ({5} → {6} {7}). En ladning, der er hurtigere end forudsagt, har et højere tryk, ikke et lavere."
+  "AutoFit.CautionPressure": "Ved {0} {1} steg den forudsagte hastighed ({2} → {3} {4}), mens det forudsagte toptryk faldt ({5} → {6} {7}). En ladning, der er hurtigere end forudsagt, har et højere tryk, ikke et lavere.",
+  "Chart.PmaxZone": "Pmax {0} til {1}"
 }

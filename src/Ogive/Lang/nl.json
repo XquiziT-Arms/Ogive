@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Voeg kruitsoorten toe, stel ten minste één doel in en start: elke kruitsoort wordt geprobeerd met de lading die aan de doelen voldoet.",
+  "Synth.HowTo": "Voeg kruitsoorten toe, stel ten minste één doel in met een min en een max, en start: elke kruitsoort wordt geprobeerd met de lading die aan de doelen voldoet.",
   "Synth.OutOfTolerance": "buiten een doel",
   "Group.Detail": "Klik of typ schoten op een schijf: ES, gemiddelde straal, MOA",
   "Group.ClearPoa": "POA wissen",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Naamloos blad",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "boven de limiet",
-  "Synth.NoTarget": "Stel ten minste één doel in: druk, snelheid, BT of BLT.",
+  "Synth.NoTarget": "Stel ten minste één doel in: druk, snelheid, BT of BLT, met zowel een min als een max.",
   "Synth.RangeBelow": "alleen eronder",
   "Group.HintPoa": "Klik op het richtpunt van de groep.",
   "Synth.TabResults": "Syntheseresultaten",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Bij de hoogste aangevinkte lading ({0} {1}) gaat de voorspelde snelheid {2} → {3} {4} en de voorspelde piekdruk {5} → {6} {7}.",
   "AutoFit.Caution": "Let op: de snelheden kloppen nu beter (grootste verschil {0} {1}, vóór de fit {2} {1}), maar de drukken van deze fit zijn niet te vertrouwen. Als u hem gebruikt, leun dan niet op zijn drukken wanneer u een lading opbouwt.",
   "AutoFit.CautionMoved": "De brandwaarden zijn ver verschoven ({0}). De fit heeft misschien de ene waarde tegen de andere ingeruild, alleen om de snelheden te laten kloppen.",
-  "AutoFit.CautionPressure": "Bij {0} {1} ging de voorspelde snelheid omhoog ({2} → {3} {4}) terwijl de voorspelde piekdruk omlaag ging ({5} → {6} {7}). Een lading die sneller is dan voorspeld, staat onder een hogere druk, niet een lagere."
+  "AutoFit.CautionPressure": "Bij {0} {1} ging de voorspelde snelheid omhoog ({2} → {3} {4}) terwijl de voorspelde piekdruk omlaag ging ({5} → {6} {7}). Een lading die sneller is dan voorspeld, staat onder een hogere druk, niet een lagere.",
+  "Chart.PmaxZone": "Pmax {0} tot {1}"
 }

@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Přidejte prachy, nastavte alespoň jeden cíl a spusťte: každý prach se zkouší s navážkou, která splní cíle.",
+  "Synth.HowTo": "Přidejte prachy, nastavte alespoň jeden cíl s jeho min a max a spusťte: každý prach se zkouší s navážkou, která splní cíle.",
   "Synth.OutOfTolerance": "mimo cíl",
   "Group.Detail": "Klikejte nebo zadávejte rány na terč: ES, střední poloměr, MOA",
   "Group.ClearPoa": "Smazat POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "List bez názvu",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "nad limitem",
-  "Synth.NoTarget": "Nastavte alespoň jeden cíl: tlak, rychlost, BT nebo BLT.",
+  "Synth.NoTarget": "Nastavte alespoň jeden cíl: tlak, rychlost, BT nebo BLT, vždy s min i max.",
   "Synth.RangeBelow": "pouze pod",
   "Group.HintPoa": "Klikněte na bod míření skupiny.",
   "Synth.TabResults": "Výsledky syntézy",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Při nejvyšší zaškrtnuté náplni ({0} {1}) jde předpovězená rychlost {2} → {3} {4} a předpovězený špičkový tlak {5} → {6} {7}.",
   "AutoFit.Caution": "Pozor: rychlosti teď sedí lépe (největší rozdíl {0} {1}, před fitem {2} {1}), ale tlakům tohoto fitu nelze věřit. Pokud ho použijete, nespoléhejte na jeho tlaky při vypracování náplně.",
   "AutoFit.CautionMoved": "Hodnoty hoření se posunuly daleko ({0}). Fit možná vyměnil jednu hodnotu za jinou jen proto, aby seděly rychlosti.",
-  "AutoFit.CautionPressure": "Při {0} {1} předpovězená rychlost vzrostla ({2} → {3} {4}), zatímco předpovězený špičkový tlak klesl ({5} → {6} {7}). Náplň, která je rychlejší než předpověď, má vyšší tlak, ne nižší."
+  "AutoFit.CautionPressure": "Při {0} {1} předpovězená rychlost vzrostla ({2} → {3} {4}), zatímco předpovězený špičkový tlak klesl ({5} → {6} {7}). Náplň, která je rychlejší než předpověď, má vyšší tlak, ne nižší.",
+  "Chart.PmaxZone": "Pmax {0} až {1}"
 }

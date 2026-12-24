@@ -19,6 +19,8 @@ public sealed record LadderChartNode(double Charge, string Name, Grt.Core.ObtToo
 public sealed record LadderChartModel(IReadOnlyList<LadderChartPoint> Points, string ChargeUnit, string VelocityUnit, string PressureUnit)
 {
     public double? PressureLimit { get; init; }
+    /// <summary>Gordon's zone from 25 % to 15 % under the limit, shaded in the pressure panel; null without a limit.</summary>
+    public PressureZone? Zone => PressureZone.Of(PressureLimit);
     /// <summary>The charge at which the pressure crosses the limit.</summary>
     public double? LimitCharge { get; init; }
     public double? LoadCharge { get; init; }
@@ -203,11 +205,10 @@ public sealed partial class LadderChart : DrawnChart
         var cu = Draw.Text($"{m.AxisName} · {m.ChargeUnit}", FontFamily, 11, Palette.Brush(p.TextMuted));
         ctx.DrawText(cu, new(plot.Left + plot.Width / 2 - cu.Width / 2, plot.Bottom + 25));
 
-        // the pressure limit, in the pressure panel only
+        // the pressure limit, in the pressure panel only, and Gordon's zone under it (below the pressure line)
         if (m.ShowPressure && m.PressureLimit is { } limit && limit > 0)
         {
             double ly = Math.Round(Pp(limit)) + 0.5;
-            ctx.DrawLine(new Pen(Palette.Brush(p.Danger), 1.2, new DashStyle([5, 4], 0)), new(plot.Left, ly), new(plot.Right, ly));
             var lt = Draw.Text(Loc.F("Ladder.LimitValue", limit.ToString("N0", Loc.Culture), m.PressureUnit), FontFamily, 10.5, Palette.Brush(p.Danger), FontWeight.Medium);
             // on the right above the line when that is free; else wherever the pressure line does not run through it
             Point[] spots = [new(plot.Right - 8 - lt.Width, ly - lt.Height - 3), new(plot.Right - 8 - lt.Width, ly + 3),
@@ -226,6 +227,17 @@ public sealed partial class LadderChart : DrawnChart
                 return false;
             }
             var spot = spots.FirstOrDefault(x => !Crossed(x), spots[0]);
+            if (m.Zone is { } zone)
+            {
+                var name = Draw.Text(Loc.F("Ladder.PeakPressureChart", m.PressureUnit), FontFamily, 10.5, Brushes.Transparent, FontWeight.Medium);
+                var line = m.Points.Where(x => x.Valid).Select(x => new Point(Px(x.Charge), Pp(x.Pressure))).ToList();
+                // off the limit's words, the panel's name and the row of node names at the foot
+                var taken = new List<Rect> { new(spot, new Size(lt.Width, lt.Height)), new(pres.Left + 4, pres.Top + 3, name.Width + 8, name.Height + 2) };
+                if (m.Nodes.Count > 0) taken.Add(new Rect(plot.Left, plot.Bottom - name.Height - 6, plot.Width, name.Height + 6));
+                using (ctx.PushClip(pres))
+                    zone.Paint(ctx, p, pres, Pp, FontFamily, [line], taken);
+            }
+            ctx.DrawLine(new Pen(Palette.Brush(p.Danger), 1.2, new DashStyle([5, 4], 0)), new(plot.Left, ly), new(plot.Right, ly));
             ctx.DrawText(lt, spot);
         }
 

@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Lägg till krutsorter, ange minst ett mål och starta: varje krutsort prövas med den laddning som uppfyller målen.",
+  "Synth.HowTo": "Lägg till krutsorter, ange minst ett mål med min och max, och starta: varje krutsort prövas med den laddning som uppfyller målen.",
   "Synth.OutOfTolerance": "utanför ett mål",
   "Group.Detail": "Klicka eller skriv in skott på en skiva: ES, medelradie, MOA",
   "Group.ClearPoa": "Rensa POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Namnlöst blad",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "över gränsen",
-  "Synth.NoTarget": "Ange minst ett mål: tryck, hastighet, BT eller BLT.",
+  "Synth.NoTarget": "Ange minst ett mål: tryck, hastighet, BT eller BLT, med både min och max.",
   "Synth.RangeBelow": "endast under",
   "Group.HintPoa": "Klicka på gruppens siktpunkt.",
   "Synth.TabResults": "Syntesresultat",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Vid den högsta markerade laddningen ({0} {1}) går förutsagd hastighet {2} → {3} {4} och förutsagt topptryck {5} → {6} {7}.",
   "AutoFit.Caution": "Var försiktig: hastigheterna stämmer nu bättre (största avvikelse {0} {1}, före anpassningen {2} {1}), men trycken i den här anpassningen går inte att lita på. Om du använder den, luta dig inte mot dess tryck när du arbetar upp en laddning.",
   "AutoFit.CautionMoved": "Brinnvärdena flyttade sig långt ({0}). Anpassningen kan ha bytt ett värde mot ett annat bara för att hastigheterna ska stämma.",
-  "AutoFit.CautionPressure": "Vid {0} {1} gick förutsagd hastighet upp ({2} → {3} {4}) medan förutsagt topptryck gick ner ({5} → {6} {7}). En laddning som är snabbare än förutsagt har högre tryck, inte lägre."
+  "AutoFit.CautionPressure": "Vid {0} {1} gick förutsagd hastighet upp ({2} → {3} {4}) medan förutsagt topptryck gick ner ({5} → {6} {7}). En laddning som är snabbare än förutsagt har högre tryck, inte lägre.",
+  "Chart.PmaxZone": "Pmax {0} till {1}"
 }

@@ -1051,10 +1051,31 @@ public static class CardPdf
             if (m.Limit is { } limit && limit > 0 && limit <= yMax)
             {
                 double ly = Math.Round(Py(limit)) + 0.5;
+                var lab = new Spec(10.5, FontWeight.Medium);
+                var limitAt = new Avalonia.Rect(plot.Right - Width(m.LimitLabel, lab) - 2, ly - LineHeight(lab) - 3, Width(m.LimitLabel, lab), LineHeight(lab));
+                // Gordon's zone under the limit, as the screen draws it: shade, dotted edges, its words where the curve is not
+                if (m.Zone is { } zone)
+                {
+                    double zt = Math.Max(plot.Top, Py(zone.High)), zb = Math.Min(plot.Bottom, Py(zone.Low));
+                    if (zb - zt >= 1)
+                    {
+                        Fill(new SKRect(plot.Left, (float)zt, plot.Right, (float)zb), PressureZone.Wash(p));
+                        foreach (double ey in new[] { Py(zone.High), Py(zone.Low) })
+                            if (ey >= plot.Top && ey <= plot.Bottom) Line(plot.Left, Math.Round(ey) + 0.5, plot.Right, Math.Round(ey) + 0.5, PressureZone.Edge(p), 1, [1, 2.5f]);
+                        string zl = PressureZone.Label;
+                        var area = new Avalonia.Rect(plot.Left, plot.Top, pw, ph);
+                        var size = new Avalonia.Size(Width(zl, lab), LineHeight(lab));
+                        if (size.Width + 12 <= pw && ph >= size.Height + 4)
+                        {
+                            var curve = xs.Select((v, i) => new Avalonia.Point(Px(v), Py(ys[i]))).ToList();
+                            var at = PressureZone.Place(area, zt, zb, size, [curve], [limitAt]);
+                            Text(zl, at.X, at.Y, lab, PressureZone.Ink(p));
+                        }
+                    }
+                }
                 Fill(new SKRect(plot.Left, plot.Top, plot.Right, (float)Math.Max(plot.Top, ly)), Pal.Mix(p.Danger, 0.06));
                 Line(plot.Left, ly, plot.Right, ly, Pal.Mix(p.Danger, 0.9), 1.2, [5, 4]);
-                var lab = new Spec(10.5, FontWeight.Medium);
-                Text(m.LimitLabel, plot.Right - Width(m.LimitLabel, lab) - 2, ly - LineHeight(lab) - 3, lab, p.Danger);
+                Text(m.LimitLabel, limitAt.X, limitAt.Y, lab, p.Danger);
             }
 
             c.Save();

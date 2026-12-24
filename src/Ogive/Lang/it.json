@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimo",
-  "Synth.HowTo": "Aggiungi polveri, imposta almeno un obiettivo e avvia: ogni polvere viene provata con la carica che raggiunge gli obiettivi.",
+  "Synth.HowTo": "Aggiungi polveri, imposta almeno un obiettivo con min e max, e avvia: ogni polvere viene provata con la carica che raggiunge gli obiettivi.",
   "Synth.OutOfTolerance": "fuori da un obiettivo",
   "Group.Detail": "Clicca o digita i colpi su un bersaglio: ES, raggio medio, MOA",
   "Group.ClearPoa": "Cancella POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Foglio senza titolo",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "oltre il limite",
-  "Synth.NoTarget": "Imposta almeno un obiettivo: pressione, velocità, BT o BLT.",
+  "Synth.NoTarget": "Imposta almeno un obiettivo: pressione, velocità, BT o BLT, con sia min sia max.",
   "Synth.RangeBelow": "solo sotto",
   "Group.HintPoa": "Clicca il punto di mira del gruppo.",
   "Synth.TabResults": "Risultati della sintesi",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Alla carica spuntata più alta ({0} {1}) la velocità prevista va da {2} → {3} {4} e la pressione di picco prevista da {5} → {6} {7}.",
   "AutoFit.Caution": "Attenzione: ora le velocità corrispondono meglio (scarto massimo {0} {1}, prima del fit {2} {1}), ma le pressioni di questo fit non sono affidabili. Se lo usi, non fare affidamento sulle sue pressioni quando sviluppi una carica.",
   "AutoFit.CautionMoved": "I valori di combustione si sono spostati molto ({0}). Il fit potrebbe aver scambiato un valore con un altro solo per far tornare le velocità.",
-  "AutoFit.CautionPressure": "A {0} {1} la velocità prevista è salita ({2} → {3} {4}) mentre la pressione di picco prevista è scesa ({5} → {6} {7}). Una carica più veloce del previsto è a una pressione più alta, non più bassa."
+  "AutoFit.CautionPressure": "A {0} {1} la velocità prevista è salita ({2} → {3} {4}) mentre la pressione di picco prevista è scesa ({5} → {6} {7}). Una carica più veloce del previsto è a una pressione più alta, non più bassa.",
+  "Chart.PmaxZone": "Pmax da {0} a {1}"
 }

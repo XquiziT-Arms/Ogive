@@ -32,6 +32,8 @@ public sealed record ChartModel(double[] X, double[] Y, ChartTone Tone, string X
 {
     public double? Limit { get; init; }
     public string LimitLabel { get; init; } = Loc.T("Canvas.Limit");
+    /// <summary>Gordon's zone from 25 % to 15 % under the limit, shaded under the curve; null without a limit.</summary>
+    public PressureZone? Zone => PressureZone.Of(Limit);
     public IReadOnlyList<ChartOverlay> Overlays { get; init; } = [];
     public int XDecimals { get; init; } = 2;
     public int YDecimals { get; init; }
@@ -287,14 +289,21 @@ public sealed partial class CurveChart : DrawnChart
         // the burnt fraction is data, not a state: it does not borrow the "within the limit" green
         var tone = ToneColor(p, m.Tone);
 
-        // the limit: a dashed line and a tint above it
+        // the limit: a dashed line and a tint above it; under it Gordon's zone, shaded below the curves
         if (m.Limit is { } limit && limit > 0 && limit <= s.YMax)
         {
             double ly = Math.Round(Py(limit)) + 0.5;
+            var lt = Draw.Text(m.LimitLabel, FontFamily, 10.5, Palette.Brush(p.Danger), FontWeight.Medium);
+            var ltAt = new Point(plot.Right - lt.Width - 2, ly - lt.Height - 3);
+            if (m.Zone is { } zone)
+            {
+                var curves = new List<IReadOnlyList<Point>> { s.X.Select((x, i) => new Point(Px(x), Py(s.Y[i]))).ToList() };
+                curves.AddRange(m.Overlays.Where(Drawable).Select(o => (IReadOnlyList<Point>)o.X.Select((x, i) => new Point(Px(x), Py(o.Y[i]))).ToList()));
+                zone.Paint(ctx, p, plot, Py, FontFamily, curves, [new Rect(ltAt, new Size(lt.Width, lt.Height))]);
+            }
             ctx.FillRectangle(Palette.Brush(Palette.Mix(p.Danger, 0.06)), new Rect(plot.Left, plot.Top, plot.Width, Math.Max(0, ly - plot.Top)));
             ctx.DrawLine(new Pen(Palette.Brush(Palette.Mix(p.Danger, 0.9)), 1.2, new DashStyle([5, 4], 0)), new(plot.Left, ly), new(plot.Right, ly));
-            var lt = Draw.Text(m.LimitLabel, FontFamily, 10.5, Palette.Brush(p.Danger), FontWeight.Medium);
-            ctx.DrawText(lt, new(plot.Right - lt.Width - 2, ly - lt.Height - 3));
+            ctx.DrawText(lt, ltAt);
         }
 
         using (ctx.PushClip(new Rect(plot.Left - 1, plot.Top - 2, plot.Width + 2, plot.Height + 3)))

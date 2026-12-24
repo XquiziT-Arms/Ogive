@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Legg til krutt, angi minst ett mål og start: hvert krutt prøves med den ladningen som oppfyller målene.",
+  "Synth.HowTo": "Legg til krutt, angi minst ett mål med min og max, og start: hvert krutt prøves med den ladningen som oppfyller målene.",
   "Synth.OutOfTolerance": "utenfor et mål",
   "Group.Detail": "Klikk eller skriv inn skudd på en skive: ES, middelradius, MOA",
   "Group.ClearPoa": "Fjern POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Ark uten navn",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "over grensen",
-  "Synth.NoTarget": "Angi minst ett mål: trykk, hastighet, BT eller BLT.",
+  "Synth.NoTarget": "Angi minst ett mål: trykk, hastighet, BT eller BLT, med både min og max.",
   "Synth.RangeBelow": "bare under",
   "Group.HintPoa": "Klikk på gruppens siktepunkt.",
   "Synth.TabResults": "Synteseresultater",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Ved den høyeste merkede ladningen ({0} {1}) går forutsagt hastighet {2} → {3} {4} og forutsagt topptrykk {5} → {6} {7}.",
   "AutoFit.Caution": "Pass på: hastighetene stemmer nå bedre (største avvik {0} {1}, før tilpasningen {2} {1}), men trykkene i denne tilpasningen kan ikke stoles på. Hvis du bruker den, ikke len deg på trykkene når du arbeider opp en ladning.",
   "AutoFit.CautionMoved": "Brennverdiene flyttet seg langt ({0}). Tilpasningen kan ha byttet én verdi mot en annen bare for å treffe hastighetene.",
-  "AutoFit.CautionPressure": "Ved {0} {1} gikk forutsagt hastighet opp ({2} → {3} {4}) mens forutsagt topptrykk gikk ned ({5} → {6} {7}). En ladning som er raskere enn forutsagt, har høyere trykk, ikke lavere."
+  "AutoFit.CautionPressure": "Ved {0} {1} gikk forutsagt hastighet opp ({2} → {3} {4}) mens forutsagt topptrykk gikk ned ({5} → {6} {7}). En ladning som er raskere enn forutsagt, har høyere trykk, ikke lavere.",
+  "Chart.PmaxZone": "Pmax {0} til {1}"
 }

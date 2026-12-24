@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Voeg kruite by, stel ten minste een teiken en begin: elke kruit word beproef by die lading wat die teikens haal.",
+  "Synth.HowTo": "Voeg kruite by, stel ten minste een teiken met sy min en max, en begin: elke kruit word beproef by die lading wat die teikens haal.",
   "Synth.OutOfTolerance": "buite ’n teiken",
   "Group.Detail": "Klik of tik skote op ’n teiken: ES, gemiddelde radius, MOA",
   "Group.ClearPoa": "Vee POA uit",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Naamlose blad",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "oor die limiet",
-  "Synth.NoTarget": "Stel ten minste een teiken: druk, snelheid, BT of BLT.",
+  "Synth.NoTarget": "Stel ten minste een teiken: druk, snelheid, BT of BLT, met beide 'n min en 'n max.",
   "Synth.RangeBelow": "slegs onder",
   "Group.HintPoa": "Klik die mikpunt van die groep.",
   "Synth.TabResults": "Sintese resultate",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "By die hoogste gemerkte lading ({0} {1}) gaan die voorspelde snelheid {2} → {3} {4} en die voorspelde piekdruk {5} → {6} {7}.",
   "AutoFit.Caution": "Pasop: die snelhede pas nou beter (grootste verskil {0} {1}, voor die passing {2} {1}), maar hierdie passing se drukke kan nie vertrou word nie. As jy dit gebruik, moenie op sy drukke staatmaak wanneer jy 'n lading opwerk nie.",
   "AutoFit.CautionMoved": "Die brandwaardes het ver geskuif ({0}). Die passing het dalk een waarde teen 'n ander verruil net om die snelhede te laat pas.",
-  "AutoFit.CautionPressure": "By {0} {1} het die voorspelde snelheid gestyg ({2} → {3} {4}) terwyl die voorspelde piekdruk gedaal het ({5} → {6} {7}). 'n Lading wat vinniger is as voorspel, is teen 'n hoër druk, nie 'n laer een nie."
+  "AutoFit.CautionPressure": "By {0} {1} het die voorspelde snelheid gestyg ({2} → {3} {4}) terwyl die voorspelde piekdruk gedaal het ({5} → {6} {7}). 'n Lading wat vinniger is as voorspel, is teen 'n hoër druk, nie 'n laer een nie.",
+  "Chart.PmaxZone": "Pmax {0} tot {1}"
 }

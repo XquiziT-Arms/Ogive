@@ -18,6 +18,7 @@ public sealed partial class CurveChart
         lines.AddRange(m.Overlays.Select(o => new ChartLine(o.Name, Zip(o.X, o.Y))));
         var extra = new List<string>();
         if (m.Limit is { } limit && double.IsFinite(limit)) extra.Add(CW.Pair(m.LimitLabel, CW.Value(limit, m.YDecimals, m.YUnit)));
+        if (m.Zone is { } zone) extra.Add(zone.Words(m.YDecimals, m.YUnit));
         extra.AddRange(m.Marks.Where(k => k.Label.Length > 0).Select(k => CW.Pair(k.Label, CW.Value(k.X, m.XDecimals, m.XUnit))));
         return CW.Lines(lines, new("", m.XUnit, m.XDecimals), new("", m.YUnit, m.YDecimals), extra);
     }
@@ -42,6 +43,7 @@ public sealed partial class LadderChart
         var words = new List<string> { CW.LineWords(v, pts.Select(p => (p.Charge, p.Velocity)).ToList(), charge, vel) };
         if (m.ShowPressure) words.Add(CW.LineWords(pr, pts.Select(p => (p.Charge, p.Pressure)).ToList(), charge, pres));
         if (m.PressureLimit is { } lim && double.IsFinite(lim)) words.Add(CW.Pair(Loc.T("Canvas.Limit"), CW.Value(lim, 0, m.PressureUnit)));
+        if (m.ShowPressure && m.Zone is { } zone) words.Add(zone.Words(0, m.PressureUnit));
         if (m.Measured.Count > 0)
             words.Add(CW.LineWords(m.MeasuredName, m.Measured.Select(p => (p.Charge, p.Velocity)).ToList(), charge, new(v, m.VelocityUnit, 1)));
         var cols = new List<string> { m.AxisName, v };

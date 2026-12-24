@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Dodaj prochy, ustaw co najmniej jeden cel i uruchom: każdy proch jest próbowany z naważką, która spełnia cele.",
+  "Synth.HowTo": "Dodaj prochy, ustaw co najmniej jeden cel z min i max i uruchom: każdy proch jest próbowany z naważką, która spełnia cele.",
   "Synth.OutOfTolerance": "poza celem",
   "Group.Detail": "Klikaj lub wpisuj strzały na tarczy: ES, średni promień, MOA",
   "Group.ClearPoa": "Wyczyść POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Arkusz bez nazwy",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "powyżej limitu",
-  "Synth.NoTarget": "Ustaw co najmniej jeden cel: ciśnienie, prędkość, BT lub BLT.",
+  "Synth.NoTarget": "Ustaw co najmniej jeden cel: ciśnienie, prędkość, BT lub BLT, z min i max.",
   "Synth.RangeBelow": "tylko poniżej",
   "Group.HintPoa": "Kliknij punkt celowania grupy.",
   "Synth.TabResults": "Wyniki syntezy",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Przy najwyższym zaznaczonym naważeniu ({0} {1}) przewidywana prędkość zmienia się {2} → {3} {4}, a przewidywane ciśnienie szczytowe {5} → {6} {7}.",
   "AutoFit.Caution": "Uwaga: prędkości zgadzają się teraz lepiej (największa różnica {0} {1}, przed dopasowaniem {2} {1}), ale ciśnieniom tego dopasowania nie można ufać. Jeśli go użyjesz, nie polegaj na jego ciśnieniach, gdy dochodzisz do naważenia.",
   "AutoFit.CautionMoved": "Wartości spalania przesunęły się daleko ({0}). Dopasowanie mogło wymienić jedną wartość na inną tylko po to, by zgadzały się prędkości.",
-  "AutoFit.CautionPressure": "Przy {0} {1} przewidywana prędkość wzrosła ({2} → {3} {4}), a przewidywane ciśnienie szczytowe spadło ({5} → {6} {7}). Naważenie szybsze, niż przewidziano, ma wyższe ciśnienie, nie niższe."
+  "AutoFit.CautionPressure": "Przy {0} {1} przewidywana prędkość wzrosła ({2} → {3} {4}), a przewidywane ciśnienie szczytowe spadło ({5} → {6} {7}). Naważenie szybsze, niż przewidziano, ma wyższe ciśnienie, nie niższe.",
+  "Chart.PmaxZone": "Pmax od {0} do {1}"
 }

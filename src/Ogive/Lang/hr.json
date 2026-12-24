@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Dodajte barute, postavite barem jedan cilj i pokrenite: svaki se barut isprobava s punjenjem koje zadovoljava ciljeve.",
+  "Synth.HowTo": "Dodajte barute, postavite barem jedan cilj s njegovim min i max i pokrenite: svaki se barut isprobava s punjenjem koje zadovoljava ciljeve.",
   "Synth.OutOfTolerance": "izvan cilja",
   "Group.Detail": "Kliknite ili upišite hice na metu: ES, srednji radijus, MOA",
   "Group.ClearPoa": "Obriši POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "List bez naslova",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "iznad granice",
-  "Synth.NoTarget": "Postavite barem jedan cilj: tlak, brzinu, BT ili BLT.",
+  "Synth.NoTarget": "Postavite barem jedan cilj: tlak, brzinu, BT ili BLT, i s min i s max.",
   "Synth.RangeBelow": "samo ispod",
   "Group.HintPoa": "Kliknite točku nišanjenja grupe.",
   "Synth.TabResults": "Rezultati sinteze",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Pri najvećem označenom punjenju ({0} {1}) predviđena brzina ide {2} → {3} {4}, a predviđeni vršni tlak {5} → {6} {7}.",
   "AutoFit.Caution": "Oprez: brzine se sada bolje poklapaju (najveća razlika {0} {1}, prije prilagodbe {2} {1}), ali tlakovima ove prilagodbe ne može se vjerovati. Ako je koristite, ne oslanjajte se na njezine tlakove kad razrađujete punjenje.",
   "AutoFit.CautionMoved": "Vrijednosti izgaranja pomaknule su se daleko ({0}). Prilagodba je možda zamijenila jednu vrijednost drugom samo da bi se brzine poklopile.",
-  "AutoFit.CautionPressure": "Pri {0} {1} predviđena brzina je porasla ({2} → {3} {4}), a predviđeni vršni tlak je pao ({5} → {6} {7}). Punjenje brže od predviđenog ima viši tlak, ne niži."
+  "AutoFit.CautionPressure": "Pri {0} {1} predviđena brzina je porasla ({2} → {3} {4}), a predviđeni vršni tlak je pao ({5} → {6} {7}). Punjenje brže od predviđenog ima viši tlak, ne niži.",
+  "Chart.PmaxZone": "Pmax od {0} do {1}"
 }

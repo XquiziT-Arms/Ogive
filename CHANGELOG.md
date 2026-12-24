@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 13.26.0 (beta)
+
+- Pressure charts shade Gordon's zone, Pmax −15 % to −25 %: every pressure chart with a max pressure (Canvas, sensitivity,
+  powder search, Lessons, the ladder's pressure panel and the printed card) shades 75–85 % of the limit. The curve and
+  the limit line are drawn over it; screen readers and the chart tables read the zone too.
+- Powder search says what a target needs: a pressure, velocity, BT or BLT target counts only with both a min and a max,
+  as in Gordon's Reloading Tool.
+- Built on GMP 1.1.25: About shows GMP engine 1.1.25. A projectile without its own initial pressure sets 250 bar (80 bar
+  for CIP types 4 and 7), as in Gordon's Reloading Tool; 18 powders fitted for Kolbe's model have a vivacity 0.01 lower
+  or higher (model speeds move by 0.7 fps at most). Gordon's model is unchanged.
+
 ## 13.25.1 (beta)
 
 - Built on GMP 1.1.21: Kolbe's model runs about 5 times faster; results change by less than 0.003 % in speed and

@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Ajoutez des poudres, définissez au moins un objectif et lancez : chaque poudre est essayée à la charge qui atteint les objectifs.",
+  "Synth.HowTo": "Ajoutez des poudres, définissez au moins un objectif avec son min et son max, et lancez : chaque poudre est essayée à la charge qui atteint les objectifs.",
   "Synth.OutOfTolerance": "hors d'un objectif",
   "Group.Detail": "Cliquez ou saisissez des coups sur une cible : ES, rayon moyen, MOA",
   "Group.ClearPoa": "Effacer POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Feuille sans titre",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "au-dessus de la limite",
-  "Synth.NoTarget": "Définissez au moins une cible : pression, vitesse, BT ou BLT.",
+  "Synth.NoTarget": "Définissez au moins une cible : pression, vitesse, BT ou BLT, avec un min et un max.",
   "Synth.RangeBelow": "en dessous",
   "Group.HintPoa": "Cliquez sur le point de visée du groupement.",
   "Synth.TabResults": "Résultats de la synthèse",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "À la plus forte charge cochée ({0} {1}), la vitesse prédite passe de {2} → {3} {4} et la pression maximale prédite de {5} → {6} {7}.",
   "AutoFit.Caution": "Attention : les vitesses concordent mieux maintenant (plus grand écart {0} {1}, avant l'ajustement {2} {1}), mais les pressions de cet ajustement ne sont pas fiables. Si vous l'utilisez, ne vous fiez pas à ses pressions pour monter une charge.",
   "AutoFit.CautionMoved": "Les valeurs de combustion ont beaucoup bougé ({0}). L'ajustement a peut-être échangé une valeur contre une autre uniquement pour faire concorder les vitesses.",
-  "AutoFit.CautionPressure": "À {0} {1}, la vitesse prédite a augmenté ({2} → {3} {4}) alors que la pression maximale prédite a baissé ({5} → {6} {7}). Une charge plus rapide que prévu est à une pression plus haute, pas plus basse."
+  "AutoFit.CautionPressure": "À {0} {1}, la vitesse prédite a augmenté ({2} → {3} {4}) alors que la pression maximale prédite a baissé ({5} → {6} {7}). Une charge plus rapide que prévu est à une pression plus haute, pas plus basse.",
+  "Chart.PmaxZone": "Pmax {0} à {1}"
 }

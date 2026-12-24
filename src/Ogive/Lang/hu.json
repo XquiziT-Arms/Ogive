@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Adjon hozzá lőporokat, állítson be legalább egy célt, és indítsa el: minden lőport azzal a lőporadaggal próbál ki, amely teljesíti a célokat.",
+  "Synth.HowTo": "Adjon hozzá lőporokat, állítson be legalább egy célt min és max értékkel, és indítsa el: minden lőport azzal a lőporadaggal próbál ki, amely teljesíti a célokat.",
   "Synth.OutOfTolerance": "célon kívül",
   "Group.Detail": "Kattintson a lövésekre, vagy írja be őket a céltáblán: ES, átlagsugár, MOA",
   "Group.ClearPoa": "POA törlése",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Névtelen lap",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "a határ felett",
-  "Synth.NoTarget": "Adjon meg legalább egy célt: nyomás, sebesség, BT vagy BLT.",
+  "Synth.NoTarget": "Adjon meg legalább egy célt: nyomás, sebesség, BT vagy BLT, min és max értékkel is.",
   "Synth.RangeBelow": "csak alatta",
   "Group.HintPoa": "Kattintson a csoport célpontjára.",
   "Synth.TabResults": "Szintézis eredményei",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "A legnagyobb bejelölt töltetnél ({0} {1}) a becsült sebesség {2} → {3} {4}, a becsült csúcsnyomás {5} → {6} {7}.",
   "AutoFit.Caution": "Vigyázat: a sebességek most jobban egyeznek (legnagyobb eltérés {0} {1}, illesztés előtt {2} {1}), de ennek az illesztésnek a nyomásaiban nem lehet megbízni. Ha használja, ne támaszkodjon a nyomásaira, amikor feldolgozik egy töltetet.",
   "AutoFit.CautionMoved": "Az égési értékek messzire mozdultak ({0}). Lehet, hogy az illesztés csak azért cserélt el egy értéket egy másikra, hogy a sebességek egyezzenek.",
-  "AutoFit.CautionPressure": "{0} {1} töltetnél a becsült sebesség nőtt ({2} → {3} {4}), a becsült csúcsnyomás viszont csökkent ({5} → {6} {7}). A becsültnél gyorsabb töltet nyomása magasabb, nem alacsonyabb."
+  "AutoFit.CautionPressure": "{0} {1} töltetnél a becsült sebesség nőtt ({2} → {3} {4}), a becsült csúcsnyomás viszont csökkent ({5} → {6} {7}). A becsültnél gyorsabb töltet nyomása magasabb, nem alacsonyabb.",
+  "Chart.PmaxZone": "Pmax {0} és {1} között"
 }

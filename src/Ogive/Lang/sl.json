@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Najmanj",
-  "Synth.HowTo": "Dodajte smodnike, nastavite vsaj en cilj in začnite: vsak smodnik se preizkusi s polnitvijo, ki doseže cilje.",
+  "Synth.HowTo": "Dodajte smodnike, nastavite vsaj en cilj z min in max in začnite: vsak smodnik se preizkusi s polnitvijo, ki doseže cilje.",
   "Synth.OutOfTolerance": "zunaj cilja",
   "Group.Detail": "Kliknite ali vnesite strele na tarčo: ES, srednji polmer, MOA",
   "Group.ClearPoa": "Počisti POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "List brez naslova",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "nad mejo",
-  "Synth.NoTarget": "Nastavite vsaj en cilj: tlak, hitrost, BT ali BLT.",
+  "Synth.NoTarget": "Nastavite vsaj en cilj: tlak, hitrost, BT ali BLT, z min in max.",
   "Synth.RangeBelow": "samo pod",
   "Group.HintPoa": "Kliknite namerjalno točko skupine.",
   "Synth.TabResults": "Rezultati sinteze",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Pri najvišjem označenem polnjenju ({0} {1}) gre napovedana hitrost {2} → {3} {4}, napovedani vršni tlak pa {5} → {6} {7}.",
   "AutoFit.Caution": "Previdno: hitrosti se zdaj bolje ujemajo (največja razlika {0} {1}, pred prileganjem {2} {1}), a tlakom tega prileganja ni mogoče zaupati. Če ga uporabite, se pri razvijanju polnjenja ne zanašajte na njegove tlake.",
   "AutoFit.CautionMoved": "Vrednosti gorenja so se močno premaknile ({0}). Prileganje je morda zamenjalo eno vrednost za drugo samo zato, da se hitrosti ujemajo.",
-  "AutoFit.CautionPressure": "Pri {0} {1} se je napovedana hitrost zvišala ({2} → {3} {4}), napovedani vršni tlak pa znižal ({5} → {6} {7}). Polnjenje, ki je hitrejše od napovedi, ima višji tlak, ne nižjega."
+  "AutoFit.CautionPressure": "Pri {0} {1} se je napovedana hitrost zvišala ({2} → {3} {4}), napovedani vršni tlak pa znižal ({5} → {6} {7}). Polnjenje, ki je hitrejše od napovedi, ima višji tlak, ne nižjega.",
+  "Chart.PmaxZone": "Pmax od {0} do {1}"
 }

@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minim",
-  "Synth.HowTo": "Adăugați pulberi, setați cel puțin o țintă și porniți: fiecare pulbere este încercată cu încărcătura care atinge țintele.",
+  "Synth.HowTo": "Adăugați pulberi, setați cel puțin o țintă cu min și max și porniți: fiecare pulbere este încercată cu încărcătura care atinge țintele.",
   "Synth.OutOfTolerance": "în afara unei ținte",
   "Group.Detail": "Faceți clic sau introduceți focuri pe o țintă: ES, rază medie, MOA",
   "Group.ClearPoa": "Ștergere POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Fișă fără titlu",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "peste limită",
-  "Synth.NoTarget": "Setați cel puțin o țintă: presiune, viteză, BT sau BLT.",
+  "Synth.NoTarget": "Setați cel puțin o țintă: presiune, viteză, BT sau BLT, cu min și max.",
   "Synth.RangeBelow": "doar sub",
   "Group.HintPoa": "Faceți clic pe punctul de ochire al grupului.",
   "Synth.TabResults": "Rezultatele sintezei",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "La cea mai mare încărcătură bifată ({0} {1}) viteza prezisă trece {2} → {3} {4}, iar presiunea de vârf prezisă {5} → {6} {7}.",
   "AutoFit.Caution": "Atenție: vitezele se potrivesc acum mai bine (cea mai mare diferență {0} {1}, înainte de ajustare {2} {1}), dar presiunilor acestei ajustări nu li se poate da crezare. Dacă o folosiți, nu vă bazați pe presiunile ei când urcați o încărcătură.",
   "AutoFit.CautionMoved": "Valorile de ardere s-au mutat mult ({0}). Ajustarea poate să fi schimbat o valoare pe alta doar ca să se potrivească vitezele.",
-  "AutoFit.CautionPressure": "La {0} {1} viteza prezisă a crescut ({2} → {3} {4}), în timp ce presiunea de vârf prezisă a scăzut ({5} → {6} {7}). O încărcătură mai rapidă decât s-a prezis are o presiune mai mare, nu mai mică."
+  "AutoFit.CautionPressure": "La {0} {1} viteza prezisă a crescut ({2} → {3} {4}), în timp ce presiunea de vârf prezisă a scăzut ({5} → {6} {7}). O încărcătură mai rapidă decât s-a prezis are o presiune mai mare, nu mai mică.",
+  "Chart.PmaxZone": "Pmax de la {0} la {1}"
 }

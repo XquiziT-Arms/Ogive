@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "최소",
-  "Synth.HowTo": "화약을 추가하고 목표를 하나 이상 설정한 뒤 시작하십시오: 각 화약은 목표를 충족하는 장약으로 시험됩니다.",
+  "Synth.HowTo": "화약을 추가하고 목표를 하나 이상 min과 max를 모두 넣어 설정한 뒤 시작하십시오: 각 화약은 목표를 충족하는 장약으로 시험됩니다.",
   "Synth.OutOfTolerance": "목표 벗어남",
   "Group.Detail": "표적을 클릭하거나 입력하여 발사 기록: ES, 평균 반경, MOA",
   "Group.ClearPoa": "POA 지우기",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "제목 없는 시트",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "한계 초과",
-  "Synth.NoTarget": "압력, 속도, BT 또는 BLT 중 하나 이상의 목표를 설정하십시오.",
+  "Synth.NoTarget": "압력, 속도, BT 또는 BLT 중 하나 이상의 목표를 min과 max 모두 넣어 설정하십시오.",
   "Synth.RangeBelow": "아래쪽만",
   "Group.HintPoa": "그룹의 조준점을 클릭하십시오.",
   "Synth.TabResults": "합성 결과",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "체크한 가장 높은 장약량({0} {1})에서 예측 속도는 {2} → {3} {4}, 예측 최고 압력은 {5} → {6} {7}입니다.",
   "AutoFit.Caution": "주의: 속도는 이제 더 잘 맞지만(최대 차이 {0} {1}, 피팅 전 {2} {1}) 이 피팅의 압력은 믿을 수 없습니다. 사용하더라도 장약을 올려 갈 때 그 압력에 기대지 마십시오.",
   "AutoFit.CautionMoved": "연소 값이 크게 움직였습니다({0}). 속도만 맞추려고 한 값을 다른 값과 맞바꿨을 수 있습니다.",
-  "AutoFit.CautionPressure": "{0} {1}에서 예측 속도는 올라갔는데({2} → {3} {4}) 예측 최고 압력은 내려갔습니다({5} → {6} {7}). 예측보다 빠른 장약은 압력이 낮은 것이 아니라 높습니다."
+  "AutoFit.CautionPressure": "{0} {1}에서 예측 속도는 올라갔는데({2} → {3} {4}) 예측 최고 압력은 내려갔습니다({5} → {6} {7}). 예측보다 빠른 장약은 압력이 낮은 것이 아니라 높습니다.",
+  "Chart.PmaxZone": "Pmax {0}~{1}"
 }

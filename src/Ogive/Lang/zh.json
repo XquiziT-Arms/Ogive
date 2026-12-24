@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "最小值",
-  "Synth.HowTo": "添加火药，至少设置一个目标并开始：每种火药都会以满足目标的装药量试算。",
+  "Synth.HowTo": "添加火药，至少设置一个目标并填写其 min 和 max，然后开始：每种火药都会以满足目标的装药量试算。",
   "Synth.OutOfTolerance": "超出目标",
   "Group.Detail": "在靶上单击或输入射击：ES、平均半径、MOA",
   "Group.ClearPoa": "清除 POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "无标题表格",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "超过上限",
-  "Synth.NoTarget": "请至少设置一个目标：压力、速度、BT 或 BLT。",
+  "Synth.NoTarget": "请至少设置一个目标：压力、速度、BT 或 BLT，并同时填写 min 和 max。",
   "Synth.RangeBelow": "仅低于",
   "Group.HintPoa": "单击该组的瞄准点。",
   "Synth.TabResults": "合成结果",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "在勾选的最高装药量（{0} {1}）下，预测速度为 {2} → {3} {4}，预测峰值压力为 {5} → {6} {7}。",
   "AutoFit.Caution": "注意：速度现在吻合得更好（最大差值 {0} {1}，拟合前 {2} {1}），但这次拟合的压力不可信。如果使用它，逐步加药时不要依赖它的压力。",
   "AutoFit.CautionMoved": "燃烧参数移动了很多（{0}）。拟合可能只是为了让速度吻合，而用一个参数换掉了另一个参数。",
-  "AutoFit.CautionPressure": "在 {0} {1} 时，预测速度上升（{2} → {3} {4}），而预测峰值压力却下降（{5} → {6} {7}）。比预测更快的装药压力更高，而不是更低。"
+  "AutoFit.CautionPressure": "在 {0} {1} 时，预测速度上升（{2} → {3} {4}），而预测峰值压力却下降（{5} → {6} {7}）。比预测更快的装药压力更高，而不是更低。",
+  "Chart.PmaxZone": "Pmax {0} 至 {1}"
 }

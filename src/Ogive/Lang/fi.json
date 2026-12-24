@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Vähimmäisarvo",
-  "Synth.HowTo": "Lisää ruuteja, aseta vähintään yksi tavoite ja aloita: jokaista ruutia kokeillaan panoksella, joka täyttää tavoitteet.",
+  "Synth.HowTo": "Lisää ruuteja, aseta vähintään yksi tavoite sekä sen min että max ja aloita: jokaista ruutia kokeillaan panoksella, joka täyttää tavoitteet.",
   "Synth.OutOfTolerance": "tavoitteen ulkopuolella",
   "Group.Detail": "Napsauta tai kirjoita laukaukset maalitaululle: ES, keskimääräinen säde, MOA",
   "Group.ClearPoa": "Tyhjennä POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Nimetön arkki",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "rajan yli",
-  "Synth.NoTarget": "Aseta vähintään yksi tavoite: paine, nopeus, BT tai BLT.",
+  "Synth.NoTarget": "Aseta vähintään yksi tavoite: paine, nopeus, BT tai BLT, sekä min että max.",
   "Synth.RangeBelow": "vain alapuolella",
   "Group.HintPoa": "Napsauta ryhmän tähtäyspistettä.",
   "Synth.TabResults": "Synteesin tulokset",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Suurimmalla valitulla panoksella ({0} {1}) ennustettu nopeus muuttuu {2} → {3} {4} ja ennustettu huippupaine {5} → {6} {7}.",
   "AutoFit.Caution": "Varo: nopeudet osuvat nyt paremmin (suurin ero {0} {1}, ennen sovitusta {2} {1}), mutta tämän sovituksen paineisiin ei voi luottaa. Jos käytät sitä, älä nojaa sen paineisiin, kun kehität latausta ylöspäin.",
   "AutoFit.CautionMoved": "Palamisarvot siirtyivät paljon ({0}). Sovitus on voinut vaihtaa yhtä arvoa toiseen vain saadakseen nopeudet osumaan.",
-  "AutoFit.CautionPressure": "Panoksella {0} {1} ennustettu nopeus nousi ({2} → {3} {4}), mutta ennustettu huippupaine laski ({5} → {6} {7}). Lataus, joka on ennustettua nopeampi, on korkeammassa paineessa, ei matalammassa."
+  "AutoFit.CautionPressure": "Panoksella {0} {1} ennustettu nopeus nousi ({2} → {3} {4}), mutta ennustettu huippupaine laski ({5} → {6} {7}). Lataus, joka on ennustettua nopeampi, on korkeammassa paineessa, ei matalammassa.",
+  "Chart.PmaxZone": "Pmax {0} … {1}"
 }

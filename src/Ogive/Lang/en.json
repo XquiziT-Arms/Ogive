@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Add powders, set at least one target and start: each powder is tried at the charge that meets the targets.",
+  "Synth.HowTo": "Add powders, set at least one target with its min and max, and start: each powder is tried at the charge that meets the targets.",
   "Synth.OutOfTolerance": "outside a target",
   "Group.Detail": "Click or type shots on a target: ES, mean radius, MOA",
   "Group.ClearPoa": "Clear POA",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Untitled sheet",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "over the limit",
-  "Synth.NoTarget": "Set at least one target: pressure, velocity, BT or BLT.",
+  "Synth.NoTarget": "Set at least one target: pressure, velocity, BT or BLT, with both a min and a max.",
   "Synth.RangeBelow": "below only",
   "Group.HintPoa": "Click the point of aim of the group.",
   "Synth.TabResults": "Synthesis results",
@@ -7315,5 +7315,6 @@
   "AutoFit.TopPressure": "At the highest ticked charge ({0} {1}) the predicted speed goes {2} → {3} {4} and the predicted peak pressure {5} → {6} {7}.",
   "AutoFit.Caution": "Careful: the speeds now match better (largest gap {0} {1}, before the fit {2} {1}), but this fit's pressures can't be trusted. If you use it, don't lean on its pressures when you work up a load.",
   "AutoFit.CautionMoved": "The burn values moved a long way ({0}). The fit may have traded one value against another just to match the speeds.",
-  "AutoFit.CautionPressure": "At {0} {1} the predicted speed went up ({2} → {3} {4}) while the predicted peak pressure went down ({5} → {6} {7}). A load that runs faster than predicted is at a higher pressure, not a lower one."
+  "AutoFit.CautionPressure": "At {0} {1} the predicted speed went up ({2} → {3} {4}) while the predicted peak pressure went down ({5} → {6} {7}). A load that runs faster than predicted is at a higher pressure, not a lower one.",
+  "Chart.PmaxZone": "Pmax {0} to {1}"
 }

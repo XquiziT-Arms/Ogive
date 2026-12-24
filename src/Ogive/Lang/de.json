@@ -804,7 +804,7 @@
   "Group.ModePoa": "POA",
   "CardExtra.EsLine": "ES {0}",
   "Group.Minimum": "Minimum",
-  "Synth.HowTo": "Pulver hinzufügen, mindestens ein Ziel festlegen und starten: Jedes Pulver wird mit der Ladung getestet, die die Ziele erfüllt.",
+  "Synth.HowTo": "Pulver hinzufügen, mindestens ein Ziel mit min und max festlegen und starten: Jedes Pulver wird mit der Ladung getestet, die die Ziele erfüllt.",
   "Synth.OutOfTolerance": "außerhalb eines Ziels",
   "Group.Detail": "Schüsse auf einer Scheibe anklicken oder eingeben: ES, mittlerer Radius, MOA",
   "Group.ClearPoa": "POA löschen",
@@ -827,7 +827,7 @@
   "Group.UntitledSheet": "Unbenanntes Blatt",
   "Synth.CellBt": "BT",
   "Synth.OverLimit": "über dem Limit",
-  "Synth.NoTarget": "Mindestens ein Ziel setzen: Druck, Geschwindigkeit, BT oder BLT.",
+  "Synth.NoTarget": "Mindestens ein Ziel setzen: Druck, Geschwindigkeit, BT oder BLT, jeweils mit min und max.",
   "Synth.RangeBelow": "nur darunter",
   "Group.HintPoa": "Den Zielpunkt der Gruppe anklicken.",
   "Synth.TabResults": "Syntheseergebnisse",
@@ -7313,5 +7313,6 @@
   "AutoFit.TopPressure": "Bei der höchsten angehakten Ladung ({0} {1}) geht die vorhergesagte Geschwindigkeit {2} → {3} {4} und der vorhergesagte Spitzendruck {5} → {6} {7}.",
   "AutoFit.Caution": "Vorsicht: Die Geschwindigkeiten passen jetzt besser (größte Abweichung {0} {1}, vor der Anpassung {2} {1}), aber den Drücken dieser Anpassung ist nicht zu trauen. Wenn Sie sie verwenden, verlassen Sie sich beim Herantasten an eine Ladung nicht auf ihre Drücke.",
   "AutoFit.CautionMoved": "Die Abbrandwerte haben sich weit bewegt ({0}). Die Anpassung hat womöglich einen Wert gegen einen anderen getauscht, nur damit die Geschwindigkeiten passen.",
-  "AutoFit.CautionPressure": "Bei {0} {1} stieg die vorhergesagte Geschwindigkeit ({2} → {3} {4}), während der vorhergesagte Spitzendruck fiel ({5} → {6} {7}). Eine Ladung, die schneller ist als vorhergesagt, hat einen höheren Druck, keinen niedrigeren."
+  "AutoFit.CautionPressure": "Bei {0} {1} stieg die vorhergesagte Geschwindigkeit ({2} → {3} {4}), während der vorhergesagte Spitzendruck fiel ({5} → {6} {7}). Eine Ladung, die schneller ist als vorhergesagt, hat einen höheren Druck, keinen niedrigeren.",
+  "Chart.PmaxZone": "Pmax {0} bis {1}"
 }
