@@ -226,7 +226,41 @@ public sealed partial class CurveChart : DrawnChart
 
     // ── drawing ──────────────────────────────────────────────────────────────────────────────────────────────
 
-    Rect Plot => new(46, 10, Math.Max(10, Bounds.Width - 46 - RightPad), Math.Max(10, Bounds.Height - 10 - 26));
+    Rect Plot => new(LeftPad, 10, Math.Max(10, Bounds.Width - LeftPad - RightPad), Math.Max(10, Bounds.Height - 10 - 26));
+
+    /// <summary>The Y axis's ticks and their labels for a shape (none for an empty one).</summary>
+    List<(double V, string S, FormattedText T)> YLabels(Shape s, IBrush brush)
+    {
+        var labels = new List<(double, string, FormattedText)>();
+        if (s.IsEmpty || !Draw.AtLeast(s.YMax, double.Epsilon)) return labels;
+        double step = Draw.NiceStep(s.YMax, 4);
+        foreach (double v in Draw.Ticks(0, s.YMax, step, step * 0.01, 32))
+        {
+            string text = Draw.Tick(v, step);
+            labels.Add((v, text, Draw.Text(text, FontFamily, 10.5, brush)));
+        }
+        return labels;
+    }
+
+    /// <summary>Room on the left for the widest Y label, 8 px from the plot: the usual 46, more once a label is wider
+    /// (a pressure axis up to "100,000" psi lost its first digit at a fixed 46).</summary>
+    double LeftPad
+    {
+        get
+        {
+            var labels = YLabels(_now, Brushes.Transparent);
+            return labels.Count == 0 ? 46 : Math.Max(46, Math.Ceiling(labels.Max(l => l.T.Width)) + 8 + 2);
+        }
+    }
+
+    internal double PlotLeft => Plot.Left;
+
+    /// <summary>Where each Y label starts, left to right in the control (tests: none may start left of 0).</summary>
+    internal IReadOnlyList<(string Text, double Left)> YLabelLefts()
+    {
+        double left = Plot.Left;
+        return YLabels(_now, Brushes.Transparent).Select(l => (l.S, left - 8 - l.T.Width)).ToList();
+    }
 
     /// <summary>The words beside the dashed lines, lowest first; empty without a limit.</summary>
     List<string> LineLabels() => Model.Bands is null ? [] :
@@ -308,12 +342,10 @@ public sealed partial class CurveChart : DrawnChart
         double Py(double y) => plot.Bottom - y / s.YMax * plot.Height;
 
         // grid and axis labels
-        double yStep = Draw.NiceStep(s.YMax, 4);
-        foreach (double v in Draw.Ticks(0, s.YMax, yStep, yStep * 0.01, 32))
+        foreach (var (v, _, t) in YLabels(s, faint))
         {
             double gy = Math.Round(Py(v)) + 0.5;
             ctx.DrawLine(gridPen, new(plot.Left, gy), new(plot.Right, gy));
-            var t = Draw.Text(Draw.Tick(v, yStep), FontFamily, 10.5, faint);
             ctx.DrawText(t, new(plot.Left - 8 - t.Width, gy - t.Height / 2));
         }
         double xStep = Draw.NiceStep(s.XMax, Math.Max(3, (int)(plot.Width / 90)));

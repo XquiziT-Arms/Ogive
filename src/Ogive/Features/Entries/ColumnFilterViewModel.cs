@@ -89,8 +89,11 @@ public sealed class ColumnFilterViewModel(string column, Action changed, string?
             return on.Count == 1 ? on[0].Name : $"{on.Count.ToString(Loc.Culture)} / {Choices.Count.ToString(Loc.Culture)}";
         }
     }
-    /// <summary>What a screen reader hears, and the hover tip: the column and what is listed.</summary>
+    /// <summary>What a screen reader hears: the column and what is listed.</summary>
     public string Spoken => $"{Header}: {Summary}";
+    /// <summary>The hover tip, the column's whole heading on its own line (the button trims it: Russian
+    /// "Происхождение" ran 38 past a third of the column) and what is listed under it.</summary>
+    public string Tip => $"{Header}\n{Summary}";
 
     public bool Accepts(UserEntry entry) => _off.Count == 0 || IsOn(KeyOf(entry));
     internal bool IsOn(string key) => !_off.Contains(key);
@@ -138,5 +141,6 @@ public sealed class ColumnFilterViewModel(string column, Action changed, string?
         OnPropertyChanged(nameof(IsActive));
         OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(Spoken));
+        OnPropertyChanged(nameof(Tip));
     }
 }

@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 13.30.1 (beta)
+
+- Chart axis numbers of 100,000 and more (pressure in psi or kPa) are no longer cut off at the chart's left edge.
+- Your entries fits a 960×540 window in every language: the two "listed" buttons keep to one line and show their whole
+  text as a tooltip, and the filter buttons shorten a long heading and give it whole in their tooltip.
+- A load tab's tooltip starts with the load's whole name, then the file.
+- Bullet drag: the speed column takes the room its heading needs, and a twist row's speed wraps instead of running under
+  the twist.
+
 ## 13.30.0 (beta)
 
 - A charge too small or too high for the case gives no result, as in Gordon's Reloading Tool, and says why. Gordon's

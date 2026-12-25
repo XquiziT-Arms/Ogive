@@ -60,7 +60,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="n:ColumnFilterViewModel">
                 <Button Classes="o filter" Classes.on="{Binding IsActive}" Height="NaN" MinHeight="38" MinWidth="0" Padding="8,3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                        ToolTip.Tip="{Binding Spoken}" AutomationProperties.Name="{Binding Spoken}">
+                        ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Spoken}">
                   <StackPanel>
                     <TextBlock Classes="micro" Text="{Binding Header}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="small" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
@@ -105,7 +105,8 @@
                          TextWrapping="Wrap" Margin="6,10,6,0" />
             </Panel>
           </ScrollViewer>
-          <!-- how many are listed, and for cartridges what can be done to all of them -->
+          <!-- how many are listed, and for cartridges what can be done to all of them (one line each, the whole text in the
+               tip: wrapped in German, Finnish and Russian they pushed the database line out of the smallest window) -->
           <StackPanel x:Name="ListedRow" Grid.Row="4" IsVisible="{Binding HasFilters}" Spacing="6" Margin="2,10,0,0">
             <!-- 13.18: one tick for every filter, on the count's line (the sheet is short at 250%);
                  the filters are kept for the run anyway, ticked also for the next start -->
@@ -119,12 +120,14 @@
               </CheckBox>
             </Grid>
             <Button Classes="o" Height="NaN" MinHeight="30" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding LinkListedCommand}"
-                    IsVisible="{Binding IsCartridges}" IsEnabled="{Binding HasRows}" AutomationProperties.Name="{l:T Entries.Filter.Link}">
-              <TextBlock Text="{l:T Entries.Filter.Link}" TextWrapping="Wrap" />
+                    IsVisible="{Binding IsCartridges}" IsEnabled="{Binding HasRows}" AutomationProperties.Name="{l:T Entries.Filter.Link}"
+                    ToolTip.Tip="{l:T Entries.Filter.Link}">
+              <TextBlock Text="{l:T Entries.Filter.Link}" TextTrimming="CharacterEllipsis" />
             </Button>
             <Button Classes="o" Height="NaN" MinHeight="30" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding RemoveSuffixListedCommand}"
-                    IsVisible="{Binding IsCartridges}" IsEnabled="{Binding HasRows}" AutomationProperties.Name="{l:T Entries.Filter.Suffix}">
-              <TextBlock Text="{l:T Entries.Filter.Suffix}" TextWrapping="Wrap" />
+                    IsVisible="{Binding IsCartridges}" IsEnabled="{Binding HasRows}" AutomationProperties.Name="{l:T Entries.Filter.Suffix}"
+                    ToolTip.Tip="{l:T Entries.Filter.Suffix}">
+              <TextBlock Text="{l:T Entries.Filter.Suffix}" TextTrimming="CharacterEllipsis" />
             </Button>
           </StackPanel>
           <!-- where the entries come from -->

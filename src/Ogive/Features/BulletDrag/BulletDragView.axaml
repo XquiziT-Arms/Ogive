@@ -61,9 +61,14 @@
           <TextBlock Classes="small faint" Text="{Binding ChartLegend}" TextWrapping="Wrap" />
         </StackPanel>
         <Grid ColumnDefinitions="*,24,260" IsVisible="{Binding HasTable}">
-          <StackPanel Spacing="6">
+          <!-- The speed column takes its widest text, heading and rows alike ("Geschwindigkeit (ft/s)" ran past 90) -->
+          <StackPanel Spacing="6" Grid.IsSharedSizeScope="True">
             <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{l:T BulletDrag.TableHeading}" />
-            <Grid ColumnDefinitions="70,90,80,80,80" Margin="10,0">
+            <Grid x:Name="DragHead" Margin="10,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="70" /><ColumnDefinition Width="Auto" MinWidth="90" SharedSizeGroup="DragSpeed" />
+                <ColumnDefinition Width="80" /><ColumnDefinition Width="80" /><ColumnDefinition Width="80" />
+              </Grid.ColumnDefinitions>
               <TextBlock Classes="small faint" Text="{l:T BulletDrag.ColMach}" />
               <TextBlock Grid.Column="1" Classes="small faint" Text="{Binding SpeedHeading}" HorizontalAlignment="Right" />
               <TextBlock Grid.Column="2" Classes="small faint" Text="Cd" HorizontalAlignment="Right" />
@@ -73,7 +78,11 @@
             <ItemsControl ItemsSource="{Binding Rows}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="d:DragRowView">
-                  <Grid ColumnDefinitions="70,90,80,80,80" Margin="10,1">
+                  <Grid Margin="10,1">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="70" /><ColumnDefinition Width="Auto" MinWidth="90" SharedSizeGroup="DragSpeed" />
+                      <ColumnDefinition Width="80" /><ColumnDefinition Width="80" /><ColumnDefinition Width="80" />
+                    </Grid.ColumnDefinitions>
                     <TextBlock Classes="small" Text="{Binding Mach}" />
                     <TextBlock Grid.Column="1" Classes="small" Text="{Binding Speed}" HorizontalAlignment="Right" />
                     <TextBlock Grid.Column="2" Classes="small" Text="{Binding Cd}" HorizontalAlignment="Right" />
@@ -90,7 +99,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="d:TwistRowView">
                   <Grid ColumnDefinitions="*,Auto" Margin="0,1">
-                    <TextBlock Classes="small" Text="{Binding Velocity}" />
+                    <TextBlock Classes="small" Text="{Binding Velocity}" TextWrapping="Wrap" Margin="0,0,8,0" />
                     <TextBlock Grid.Column="1" Classes="small" Text="{Binding Twist}" />
                   </Grid>
                 </DataTemplate>

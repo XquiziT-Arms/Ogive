@@ -73,8 +73,8 @@ public sealed partial class TabViewModel(LoadSession session, Action<TabViewMode
     {
         Title = session.Title;
         Changed = session.Changed;
-        Tip = session.Path ?? Loc.T("Shell.NotSavedYet");
-        if (session.WhatIfOf != null) Tip = Title + "\n" + Tip;   // A scratch copy's longer title, whole
+        // the whole name first (the tab shows 190 px of it), then the file
+        Tip = Title + "\n" + (session.Path ?? Loc.T("Shell.NotSavedYet"));
         SpokenName = (Changed ? Loc.F("Shell.UnsavedChanges", Title) : Title)
             + (ModelTag.Length > 0 ? ", " + Loc.T("W79Model.KolbesModel") : "");
     }
