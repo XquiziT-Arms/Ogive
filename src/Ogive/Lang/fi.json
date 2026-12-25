@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Säilytä nämä mitat",
   "BulletDrag.SaveTip": "Säilyttää kärjen, meplatin ja kärjen muodon tämän luodin kanssa Ogiven luotitiedostossa seuraavaa kertaa varten",
   "BulletDrag.Saved": "Luodin “{0}” muoto säilytetty seuraavaa kertaa varten.",
-  "BulletDrag.NotSaved": "Luodin muotoa ei voitu säilyttää."
+  "BulletDrag.NotSaved": "Luodin muotoa ei voitu säilyttää.",
+  "Downrange.DragShape": "Muoto",
+  "Downrange.BcShape": "BC:tä ei käytetä: vastus on käyrä, jonka MC DRAG laskee luodin säilytetystä muodosta. Se on arvio: luodin valmistajan tai kronografin BC on yleensä lähempänä todellista lentoa. Alle Mach 0,5:n vastus pidetään sen Mach 0,5:n arvossa.",
+  "Downrange.NoShape": "Luodille ei ole säilytetty muotoa. Avaa Kirjasto ▸ Mallityökalut ▸ Luodin vastus muodon perusteella, kirjoita kärjen pituus ja meplat ja paina Säilytä nämä mitat.",
+  "Downrange.ShapeRefused": "Säilytetty muoto ei sovi tämän latauksen luotiin. Avaa Kirjasto ▸ Mallityökalut ▸ Luodin vastus muodon perusteella, tarkista kärki, meplat ja veneperä ja paina Säilytä nämä mitat.",
+  "Downrange.CondShotShape": "Nolla {0} · tähtäinkorkeus {1} · vastus luodin muodosta (MC DRAG) · luoti {2}",
+  "BulletDrag.DownrangeHint": "Downrange voi lentää tällä käyrällä BC:n sijaan: paina Säilytä nämä mitat ja valitse sitten Downrangen vastustaulukoksi Muoto."
 }

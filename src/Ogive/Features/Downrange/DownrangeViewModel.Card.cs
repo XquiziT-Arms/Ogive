@@ -38,7 +38,8 @@ public sealed partial class DownrangeViewModel
         string air = st.UseAltitude ? Loc.F("Downrange.CondAltitude", Box(Altitude, st.AltitudeM)) : Loc.F("Downrange.CondPressure", Box(Pressure, st.PressurePa));
         var lines = new List<string>
         {
-            Loc.F("Downrange.CondShot", zero, sight, kind, Format.Number(r.Shot.Bc, 3), mass),
+            r.Shot.Kind == DragKind.Shape ? Loc.F("Downrange.CondShotShape", zero, sight, mass)   // No BC, the shape's curve
+                : Loc.F("Downrange.CondShot", zero, sight, kind, Format.Number(r.Shot.Bc, 3), mass),
             Loc.F("Downrange.CondAir", Box(Temperature, st.TemperatureC), air, Format.Number(st.HumidityPct, 0),
                 Box(Wind, st.WindSpeedMs), Format.Number(st.WindDirectionDeg, 0)),
         };

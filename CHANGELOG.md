@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 13.29.0 (beta)
+
+- Downrange has a fourth drag choice, Shape: it flies the bullet's own MC DRAG curve from the sizes kept on the Bullet
+  drag from shape sheet, instead of a G1 or G7 BC. The BC box is greyed out while Shape is chosen; the card and PDF say
+  the drag came from the bullet's shape, and the shape-fit warnings carry over. If no sizes are kept for the bullet,
+  Downrange says where to keep them. It is an estimate: a maker's or measured BC usually comes closer to the real flight.
+- Auto, G1 and G7 results are unchanged.
+- Built on GMP 1.1.30. The ballistics engine has not changed since 1.1.25.
+
 ## 13.28.0 (beta)
 
 - Bullet drag from shape (Library ▸ Model, or the command palette): the drag curve and BC of the open load's bullet,

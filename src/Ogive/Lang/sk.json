@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Ponechať tieto rozmery",
   "BulletDrag.SaveTip": "Uloží hrot, meplat a tvar hlavy k tejto strele do súboru striel aplikácie Ogive na nabudúce",
   "BulletDrag.Saved": "Tvar „{0}“ bol uložený na nabudúce.",
-  "BulletDrag.NotSaved": "Tvar strely sa nepodarilo uložiť."
+  "BulletDrag.NotSaved": "Tvar strely sa nepodarilo uložiť.",
+  "Downrange.DragShape": "Tvar",
+  "Downrange.BcShape": "BC sa nepoužije: odpor je krivka, ktorú MC DRAG vypočíta z ponechaného tvaru strely. Je to odhad: BC od výrobcu strely alebo z chronografu býva bližší skutočnému letu. Pod Mach 0,5 sa odpor drží na hodnote pre Mach 0,5.",
+  "Downrange.NoShape": "Strela nemá ponechaný tvar. Otvorte Knižnica ▸ Nástroje modelu ▸ Odpor strely podľa tvaru, zadajte dĺžku hrotu a meplat a stlačte Ponechať tieto rozmery.",
+  "Downrange.ShapeRefused": "Ponechaný tvar nezodpovedá strele tejto nálože. Otvorte Knižnica ▸ Nástroje modelu ▸ Odpor strely podľa tvaru, skontrolujte hrot, meplat a boattail a stlačte Ponechať tieto rozmery.",
+  "Downrange.CondShotShape": "Nástrel {0} · výška mieridiel {1} · odpor podľa tvaru strely (MC DRAG) · strela {2}",
+  "BulletDrag.DownrangeHint": "Downrange môže namiesto BC použiť túto krivku: stlačte Ponechať tieto rozmery a potom v Downrange zvoľte ako odporovú tabuľku Tvar."
 }

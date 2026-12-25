@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Guardar estas medidas",
   "BulletDrag.SaveTip": "Guarda o nariz, o meplat e a forma da cabeça com este projétil no ficheiro de projéteis do Ogive, para a próxima vez",
   "BulletDrag.Saved": "Forma de “{0}” guardada para a próxima vez.",
-  "BulletDrag.NotSaved": "Não foi possível guardar a forma do projétil."
+  "BulletDrag.NotSaved": "Não foi possível guardar a forma do projétil.",
+  "Downrange.DragShape": "Forma",
+  "Downrange.BcShape": "O BC não é usado: o arrasto é a curva que o MC DRAG calcula a partir da forma guardada do projétil. É uma estimativa: um BC do fabricante do projétil ou de um cronógrafo fica normalmente mais perto do voo real. Abaixo de Mach 0,5 o arrasto fica no seu valor a Mach 0,5.",
+  "Downrange.NoShape": "O projétil não tem uma forma guardada. Abra Biblioteca ▸ Ferramentas do modelo ▸ Arrasto do projétil pela forma, escreva o comprimento do nariz e o meplat, e carregue em Guardar estas medidas.",
+  "Downrange.ShapeRefused": "A forma guardada não serve para o projétil desta carga. Abra Biblioteca ▸ Ferramentas do modelo ▸ Arrasto do projétil pela forma, verifique o nariz, o meplat e a base cónica, e carregue em Guardar estas medidas.",
+  "Downrange.CondShotShape": "Zero {0} · altura da mira {1} · arrasto pela forma do projétil (MC DRAG) · projétil {2}",
+  "BulletDrag.DownrangeHint": "O Downrange pode voar esta curva em vez de um BC: carregue em Guardar estas medidas e depois escolha Forma como tabela de arrasto no Downrange."
 }

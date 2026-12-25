@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Conserva queste misure",
   "BulletDrag.SaveTip": "Conserva naso, meplat e forma della testa con questo proiettile nel file dei proiettili di Ogive, per la prossima volta",
   "BulletDrag.Saved": "Forma di \"{0}\" conservata per la prossima volta.",
-  "BulletDrag.NotSaved": "Non è stato possibile conservare la forma del proiettile."
+  "BulletDrag.NotSaved": "Non è stato possibile conservare la forma del proiettile.",
+  "Downrange.DragShape": "Forma",
+  "Downrange.BcShape": "Il BC non è usato: la resistenza è la curva che MC DRAG calcola dalla forma conservata del proiettile. È una stima: un BC del produttore del proiettile o misurato con un cronografo è di solito più vicino al volo reale. Sotto Mach 0,5 la resistenza resta al suo valore a Mach 0,5.",
+  "Downrange.NoShape": "Il proiettile non ha una forma conservata. Apri Libreria ▸ Strumenti del modello ▸ Resistenza del proiettile dalla forma, digita la lunghezza del naso e il meplat e premi Conserva queste misure.",
+  "Downrange.ShapeRefused": "La forma conservata non si adatta al proiettile di questo carico. Apri Libreria ▸ Strumenti del modello ▸ Resistenza del proiettile dalla forma, controlla naso, meplat e coda conica e premi Conserva queste misure.",
+  "Downrange.CondShotShape": "Azzeramento {0} · altezza della mira {1} · resistenza dalla forma del proiettile (MC DRAG) · proiettile {2}",
+  "BulletDrag.DownrangeHint": "Downrange può far volare questa curva invece di un BC: premi Conserva queste misure, poi scegli Forma come tabella di resistenza in Downrange."
 }

@@ -117,7 +117,7 @@ public sealed record DownrangeLine(string Range, string Drop, string ElevMil, st
 /// never changed. Every number is a model estimate: no hold advice and no load advice.</summary>
 public sealed partial class DownrangeViewModel : ObservableObject
 {
-    public const string Auto = "", G1 = DownrangeStore.G1, G7 = DownrangeStore.G7;
+    public const string Auto = "", G1 = DownrangeStore.G1, G7 = DownrangeStore.G7, Shape = DownrangeStore.Shape;
 
     static readonly UnitDef Metre = new(Quantity.Length, "m", 1, 0);
     static readonly UnitDef Yard = new(Quantity.Length, "yd", Grt.Engine.Units.Yard, 0);
@@ -154,7 +154,7 @@ public sealed partial class DownrangeViewModel : ObservableObject
         Bc = new("Bc", () => null, v => v > 0 && v <= DownrangeStore.MaxBc, _ => 3, r => r.Bc, (r, v) => r.Bc = v, optional: true);
         Boxes = [Sight, Zero, Start, Step, Max, Temperature, Pressure, Altitude, Humidity, Wind, Direction, Bc];
         foreach (var b in Boxes) b.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DownrangeBox.Text)) OnPropertyChanged(nameof(HasDraft)); };
-        DragChoices = [new(Auto), new(G1), new(G7)];
+        DragChoices = [new(Auto), new(G1), new(G7), new(Shape)];
         SpreadInit();
     }
 
@@ -192,6 +192,8 @@ public sealed partial class DownrangeViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasDayNote))] string _dayNote = "";
     [ObservableProperty] bool _canTakeDay;
     [ObservableProperty] string _bcNote = "";
+    /// <summary>The BC box is read (not with the shape curve chosen: it has no BC).</summary>
+    [ObservableProperty] bool _bcUsed = true;
     [ObservableProperty] string _velocityText = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasVelocityNote))] string _velocityNote = "";
     [ObservableProperty] bool _hasResult;
@@ -276,6 +278,7 @@ public sealed partial class DownrangeViewModel : ObservableObject
         DragChoices[0].Title = Loc.T("Downrange.DragAuto");
         DragChoices[1].Title = "G1";
         DragChoices[2].Title = "G7";
+        DragChoices[3].Title = Loc.T("Downrange.DragShape");
         SetHeaders();
         OnPropertyChanged(nameof(ModelNote));
         RelabelSpread();
@@ -522,6 +525,7 @@ public sealed partial class DownrangeViewModel : ObservableObject
     /// and the typed BC, else the load's for the table.</summary>
     internal static (DragKind Kind, double Bc) DragOf(LoadDownrange r, LoadBc load)
     {
+        if (r.Drag == Shape) return (DragKind.Shape, 0);   // No BC, the bullet's own curve
         var kind = r.Drag == G1 ? DragKind.G1 : r.Drag == G7 ? DragKind.G7 : load.Auto;
         return (kind, r.Bc > 0 ? r.Bc : load.Of(kind));
     }
@@ -529,14 +533,15 @@ public sealed partial class DownrangeViewModel : ObservableObject
     void Fly(LoadSession? s, LoadDownrange r, BallisticCalcState state)
     {
         Result = null;
-        if (s == null) { ClearResult(""); BcNote = ""; VelocityText = VelocityNote = ""; Velocity = null; JumpNote = ""; return; }
+        if (s == null) { ClearResult(""); BcNote = ""; BcUsed = true; VelocityText = VelocityNote = ""; Velocity = null; JumpNote = ""; return; }
         var snapshot = s.Doc.Snapshot();
         var bcs = LoadBc.Of(snapshot);
         var (kind, bc) = DragOf(r, bcs);
         string none = Loc.T("Downrange.NoBcValue");
         string g1 = bcs.G1 > 0 ? Format.Number(bcs.G1, 3) : none, g7 = bcs.G7 > 0 ? Format.Number(bcs.G7, 3) : none;
-        BcNote = Loc.F("Downrange.BcOwn", g1, g7);
-        Bc.Placeholder = bcs.Of(kind) > 0 ? Format.Editable(Format.Number(bcs.Of(kind), 3)) : "";
+        BcUsed = kind != DragKind.Shape;
+        BcNote = BcUsed ? Loc.F("Downrange.BcOwn", g1, g7) : Loc.T("Downrange.BcShape");
+        Bc.Placeholder = BcUsed && bcs.Of(kind) > 0 ? Format.Editable(Format.Number(bcs.Of(kind), 3)) : "";
         // the muzzle velocity: GMP's engine on the load (run once per load and temperature)
         double? dayT = DayTemp;
         string key = KeyOf(s) + "\n" + (dayT?.ToString("R", System.Globalization.CultureInfo.InvariantCulture) ?? "");
@@ -556,10 +561,21 @@ public sealed partial class DownrangeViewModel : ObservableObject
         var spin = state.AeroJump ? Core.Downrange.Spin(snapshot, _units) : null;
         ShowJump(state, spin);
         if (mv.Mv.Velocity is not { } v) { ClearResult(Loc.T("Downrange.NoVelocity")); return; }
-        if (!(bc > 0)) { ClearResult(Loc.F("Downrange.NoBc", kind.ToString())); return; }
+        ShapeDrag? shape = null;
+        if (kind == DragKind.Shape)
+        {
+            // The curve from the shape kept for the load's bullet (Library ▸ Model tools ▸ Bullet drag from
+            // shape), built as that sheet builds it, flown for the shot's own mass
+            if (!(mass > 0)) { ClearResult(Loc.T("Downrange.NoMass")); return; }
+            var (curve, problem) = ShapeOf(s.Doc, mass);
+            if (curve == null) { ClearResult(problem); return; }
+            shape = curve;
+            BcNote += ShapeCautions(s.Doc, curve);
+        }
+        else if (!(bc > 0)) { ClearResult(Loc.F("Downrange.NoBc", kind.ToString())); return; }
         if (!(mass > 0)) { ClearResult(Loc.T("Downrange.NoMass")); return; }
         if (Core.Downrange.Ranges(state) is not { } ranges) { ClearResult(Loc.F("Downrange.BadRows", Format.Number(Core.Downrange.MaxRows, 0))); return; }
-        var shot = new DownrangeShot(state, kind, bc, v, mass, spin);
+        var shot = new DownrangeShot(state, kind, bc, v, mass, spin, shape);
         var result = Core.Downrange.Solve(shot, ranges);
         if (result == null) { ClearResult(Loc.T("Downrange.NoSolution")); return; }
         Result = result;
@@ -567,6 +583,31 @@ public sealed partial class DownrangeViewModel : ObservableObject
         string flown = $"{key}\n{shot}";
         if (flown != _flownKey) { _flownKey = flown; ClearSpread(); }
         SpreadStateChanged();
+    }
+
+    /// <summary>The shape curve for the load's bullet, from the shape kept for it in bullets.json, flown for
+    /// <paramref name="massKg"/>; else null and what to do about it (no shape kept, or one this bullet can't take).</summary>
+    (ShapeDrag? Curve, string Problem) ShapeOf(LoadDocument doc, double massKg)
+    {
+        if (DragBullet.Of(doc) is not { } bullet || bullet.NoteIn(ReadSide(BulletLots.Kind, BulletLots.Name)) is not { NoseM: not null } note)
+            return (null, Loc.T("Downrange.NoShape"));
+        if (bullet.Kept(note) is not { } input || ShapeDrag.From(input, massKg) is not { } curve)
+            return (null, Loc.T("Downrange.ShapeRefused"));
+        return (curve, "");
+    }
+
+    /// <summary>The bullet drag sheet's cautions for the shape flown (outside the method's fit, a guessed length),
+    /// each after a space; "" when none.</summary>
+    static string ShapeCautions(LoadDocument doc, ShapeDrag curve)
+    {
+        var parts = new List<string>();
+        if (curve.Input is { } i)
+        {
+            if (McDrag.NoseOutsideFit(i)) parts.Add(Loc.T("BulletDrag.NoseOutside"));
+            if (McDrag.TailOutsideFit(i)) parts.Add(Loc.T("BulletDrag.TailOutside"));
+        }
+        if (DragBullet.Of(doc) is { LengthEstimated: true }) parts.Add(Loc.T("BulletDrag.LengthGuessed"));
+        return string.Concat(parts.Select(p => " " + p));
     }
 
     void ShowVelocity(DownrangeMv m)

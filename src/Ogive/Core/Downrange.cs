@@ -4,8 +4,9 @@ using Ext = Grt.Engine.Exterior;
 
 namespace Ogive.Core;
 
-/// <summary>Which of GMP's standard drag tables a BC is for.</summary>
-public enum DragKind { G1, G7 }
+/// <summary>Which of GMP's standard drag tables a BC is for, or <see cref="Shape"/>: no BC, the bullet's own drag
+/// curve worked out from its shape (<see cref="ShapeDrag"/>).</summary>
+public enum DragKind { G1, G7, Shape }
 
 /// <summary>The bullet's ballistic coefficients as the load has them: GMP's projectile g1bc and g7bc (lb/in²), read as GMP's
 /// ballistic calculator reads them (LoadDocument.GetNumber). 0 when not set.</summary>
@@ -26,9 +27,10 @@ public sealed record LoadBc(double G1, double G7)
 
 /// <summary>One shot to fly: the conditions (GMP's own <see cref="BallisticCalcState"/>: sight height, zero, rows, air,
 /// wind, and the aerodynamic jump and twist hand), the drag table and BC, the muzzle velocity (m/s), the bullet's mass
-/// (kg) and the bullet and twist GMP's aerodynamic jump needs (null: the load has none, or the jump is off).</summary>
+/// (kg) and the bullet and twist GMP's aerodynamic jump needs (null: the load has none, or the jump is off).
+/// With <see cref="DragKind.Shape"/> the shot flies <paramref name="Shape"/> and its BC is not used.</summary>
 public sealed record DownrangeShot(BallisticCalcState Conditions, DragKind Kind, double Bc, double MuzzleVelocity, double MassKg,
-    DownrangeSpin? Spin = null);
+    DownrangeSpin? Spin = null, ShapeDrag? Shape = null);
 
 /// <summary>What GMP's ballistic calculator gives its exterior solver for the bullet's spin, from the
 /// load as its boxes default to it: the bullet's diameter (GMP's dbul), the barrel's twist (one turn in twistlen) and the
@@ -101,6 +103,14 @@ public static class Downrange
 
     public static Ext.IDragModel Drag(DragKind kind, double bc) => kind == DragKind.G7 ? Ext.StandardDrag.G7(bc) : Ext.StandardDrag.G1(bc);
 
+    /// <summary>The drag the shot flies: its shape curve for <see cref="DragKind.Shape"/>, else GMP's G1 or G7
+    /// table with its BC.</summary>
+    public static Ext.IDragModel Drag(DownrangeShot shot) =>
+        shot.Kind == DragKind.Shape ? shot.Shape ?? throw new ArgumentException("a shape shot needs its shape curve", nameof(shot)) : Drag(shot.Kind, shot.Bc);
+
+    /// <summary>Whether the shot has a drag to fly: a shape curve for <see cref="DragKind.Shape"/>, else a BC above 0.</summary>
+    public static bool HasDrag(DownrangeShot shot) => shot.Kind == DragKind.Shape ? shot.Shape != null : shot.Bc > 0;
+
     /// <summary>GMP's ShotInputs for the shot, as its calculator fills them, with spin drift, Coriolis and incline off. With
     /// the aerodynamic jump on the bullet, twist and hand go in as GMP's calculator puts them in
     /// (BulletDiameterM, BulletLengthM, TwistRateMPerTurn, TwistRightHand, EnableAeroJump); off, nothing changes from
@@ -110,7 +120,7 @@ public static class Downrange
         var s = shot.Conditions;
         var inputs = new Ext.ShotInputs
         {
-            DragModel = Drag(shot.Kind, shot.Bc),
+            DragModel = Drag(shot),
             MuzzleVelocity = shot.MuzzleVelocity,
             SightHeight = s.SightHeightM,
             ZeroRange = s.ZeroRangeM,
@@ -194,7 +204,7 @@ public static class Downrange
     {
         try
         {
-            if (!(shot.Bc > 0) || !(shot.MuzzleVelocity > 0) || !(shot.MassKg > 0)) return null;
+            if (!HasDrag(shot) || !(shot.MuzzleVelocity > 0) || !(shot.MassKg > 0)) return null;
             var inputs = Inputs(shot, ranges);
             var solution = new Ext.Solver().Solve(inputs);
             var integ = Integrator(shot);
@@ -214,7 +224,7 @@ public static class Downrange
     /// <summary>GMP's integrator for the shot, built as its Solver builds it for level fire: GMP's drag table, air and wind,
     /// level gravity, no Coriolis, and GMP's ShotInputs' default drag scale and time step.</summary>
     public static Ext.PointMassIntegrator Integrator(DownrangeShot shot) =>
-        new(Drag(shot.Kind, shot.Bc), Air(shot.Conditions), Wind(shot.Conditions), null, new Ext.Vec3(0.0, -9.80665, 0.0),
+        new(Drag(shot), Air(shot.Conditions), Wind(shot.Conditions), null, new Ext.Vec3(0.0, -9.80665, 0.0),
             GmpDefaults.DragScale, GmpDefaults.TimeStep);
 
     /// <summary>Flies <paramref name="mv"/> at the fixed bore angle <paramref name="thetaRad"/> with GMP's integrator and

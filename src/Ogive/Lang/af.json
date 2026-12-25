@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Hou hierdie groottes",
   "BulletDrag.SaveTip": "Hou die neus, meplat en kopvorm saam met hierdie projektiel in Ogive se projektiellêer, vir volgende keer",
   "BulletDrag.Saved": "Die vorm van “{0}” is vir volgende keer gehou.",
-  "BulletDrag.NotSaved": "Die projektiel se vorm kon nie gehou word nie."
+  "BulletDrag.NotSaved": "Die projektiel se vorm kon nie gehou word nie.",
+  "Downrange.DragShape": "Vorm",
+  "Downrange.BcShape": "Die BC word nie gebruik nie: die weerstand is die kurwe wat MC DRAG uit die koeël se gehoue vorm bereken. 'n Skatting: 'n BC van die projektiel se vervaardiger of oor 'n chronograaf kom gewoonlik nader aan die werklike vlug. Onder Mach 0,5 word die weerstand op sy waarde by Mach 0,5 gehou.",
+  "Downrange.NoShape": "Die koeël het geen gehoue vorm nie. Open Biblioteek ▸ Modelgereedskap ▸ Projektielweerstand uit die vorm, tik die neuslengte en meplat, en druk Hou hierdie groottes.",
+  "Downrange.ShapeRefused": "Die koeël se gehoue vorm pas nie by hierdie lading se koeël nie. Open Biblioteek ▸ Modelgereedskap ▸ Projektielweerstand uit die vorm, kontroleer die neus, meplat en boat tail, en druk Hou hierdie groottes.",
+  "Downrange.CondShotShape": "Inskiet {0} · sighoogte {1} · weerstand uit die koeël se vorm (MC DRAG) · koeël {2}",
+  "BulletDrag.DownrangeHint": "Downrange kan hierdie kurwe in plaas van 'n BC vlieg: druk Hou hierdie groottes en kies dan Vorm as Downrange se weerstandstabel."
 }

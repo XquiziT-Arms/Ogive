@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Zachowaj te wymiary",
   "BulletDrag.SaveTip": "Zachowuje nos, meplat i kształt głowicy z tym pociskiem w pliku pocisków Ogive, na następny raz",
   "BulletDrag.Saved": "Zachowano kształt „{0}” na następny raz.",
-  "BulletDrag.NotSaved": "Nie udało się zachować kształtu pocisku."
+  "BulletDrag.NotSaved": "Nie udało się zachować kształtu pocisku.",
+  "Downrange.DragShape": "Kształt",
+  "Downrange.BcShape": "BC nie jest używane: opór to krzywa, którą MC DRAG wylicza z zachowanego kształtu pocisku. To szacunek: BC od producenta pocisku lub z chronografu jest zwykle bliższe rzeczywistemu lotowi. Poniżej Mach 0,5 opór pozostaje na wartości dla Mach 0,5.",
+  "Downrange.NoShape": "Pocisk nie ma zachowanego kształtu. Otwórz Biblioteka ▸ Narzędzia modelu ▸ Opór pocisku na podstawie kształtu, wpisz długość nosa i meplat, a potem naciśnij Zachowaj te wymiary.",
+  "Downrange.ShapeRefused": "Zachowany kształt nie pasuje do pocisku tej elaboracji. Otwórz Biblioteka ▸ Narzędzia modelu ▸ Opór pocisku na podstawie kształtu, sprawdź nos, meplat i boattail, a potem naciśnij Zachowaj te wymiary.",
+  "Downrange.CondShotShape": "Zerowanie {0} · wysokość osi celownika {1} · opór z kształtu pocisku (MC DRAG) · pocisk {2}",
+  "BulletDrag.DownrangeHint": "Downrange może liczyć lot z tej krzywej zamiast z BC: naciśnij Zachowaj te wymiary, a potem w Downrange wybierz tablicę oporu Kształt."
 }

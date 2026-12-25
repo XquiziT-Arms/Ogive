@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Ohrani te mere",
   "BulletDrag.SaveTip": "Shrani konico, meplat in obliko glave s tem izstrelkom v datoteko izstrelkov Ogive za naslednjič",
   "BulletDrag.Saved": "Oblika „{0}“ je shranjena za naslednjič.",
-  "BulletDrag.NotSaved": "Oblike izstrelka ni bilo mogoče shraniti."
+  "BulletDrag.NotSaved": "Oblike izstrelka ni bilo mogoče shraniti.",
+  "Downrange.DragShape": "Oblika",
+  "Downrange.BcShape": "BC se ne uporablja: upor je krivulja, ki jo MC DRAG izračuna iz ohranjene oblike izstrelka. Gre za oceno: BC proizvajalca izstrelka ali s kronografa je običajno bližje dejanskemu letu. Pod Mach 0,5 upor ostane na vrednosti pri Mach 0,5.",
+  "Downrange.NoShape": "Izstrelek nima ohranjene oblike. Odprite Knjižnica ▸ Orodja modela ▸ Upor izstrelka iz oblike, vnesite dolžino konice in meplat ter pritisnite Ohrani te mere.",
+  "Downrange.ShapeRefused": "Ohranjena oblika se ne ujema z izstrelkom te polnitve. Odprite Knjižnica ▸ Orodja modela ▸ Upor izstrelka iz oblike, preverite konico, meplat in boattail ter pritisnite Ohrani te mere.",
+  "Downrange.CondShotShape": "Ničelna razdalja {0} · višina merilnika {1} · upor iz oblike izstrelka (MC DRAG) · izstrelek {2}",
+  "BulletDrag.DownrangeHint": "Downrange lahko namesto BC uporabi to krivuljo: pritisnite Ohrani te mere, nato v Downrangeu izberite Oblika kot tabelo upora."
 }

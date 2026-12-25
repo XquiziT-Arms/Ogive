@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Păstrează aceste cote",
   "BulletDrag.SaveTip": "Păstrează vârful, meplatul și forma capului cu acest proiectil în fișierul de proiectile al Ogive, pentru data viitoare",
   "BulletDrag.Saved": "Forma „{0}” a fost păstrată pentru data viitoare.",
-  "BulletDrag.NotSaved": "Forma proiectilului nu a putut fi păstrată."
+  "BulletDrag.NotSaved": "Forma proiectilului nu a putut fi păstrată.",
+  "Downrange.DragShape": "Formă",
+  "Downrange.BcShape": "BC-ul nu este folosit: rezistența este curba pe care MC DRAG o calculează din forma păstrată a proiectilului. Este o estimare: un BC de la producătorul proiectilului sau de la un cronograf este de obicei mai aproape de zborul real. Sub Mach 0,5 rezistența rămâne la valoarea ei de la Mach 0,5.",
+  "Downrange.NoShape": "Proiectilul nu are o formă păstrată. Deschideți Bibliotecă ▸ Instrumente de model ▸ Rezistența proiectilului după formă, introduceți lungimea vârfului și meplatul, apoi apăsați Păstrează aceste cote.",
+  "Downrange.ShapeRefused": "Forma păstrată nu se potrivește proiectilului acestei încărcături. Deschideți Bibliotecă ▸ Instrumente de model ▸ Rezistența proiectilului după formă, verificați vârful, meplatul și fundul conic, apoi apăsați Păstrează aceste cote.",
+  "Downrange.CondShotShape": "Reglaj {0} · înălțimea lunetei {1} · rezistență după forma proiectilului (MC DRAG) · proiectil {2}",
+  "BulletDrag.DownrangeHint": "Downrange poate zbura această curbă în locul unui BC: apăsați Păstrează aceste cote, apoi alegeți Formă ca tabel de rezistență în Downrange."
 }

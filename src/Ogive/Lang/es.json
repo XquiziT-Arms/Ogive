@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Conservar estas medidas",
   "BulletDrag.SaveTip": "Guarda la punta, el meplat y la forma de la cabeza con este proyectil en el archivo de proyectiles de Ogive, para la próxima vez",
   "BulletDrag.Saved": "Se conservó la forma de “{0}” para la próxima vez.",
-  "BulletDrag.NotSaved": "No se pudo conservar la forma del proyectil."
+  "BulletDrag.NotSaved": "No se pudo conservar la forma del proyectil.",
+  "Downrange.DragShape": "Forma",
+  "Downrange.BcShape": "El BC no se usa: el arrastre es la curva que MC DRAG calcula a partir de la forma conservada del proyectil. Es una estimación: un BC del fabricante del proyectil o de un cronógrafo suele acercarse más al vuelo real. Por debajo de Mach 0,5 el arrastre se mantiene en su valor a Mach 0,5.",
+  "Downrange.NoShape": "El proyectil no tiene una forma conservada. Abra Biblioteca ▸ Herramientas del modelo ▸ Arrastre del proyectil según su forma, escriba la longitud de la punta y el meplat, y pulse Conservar estas medidas.",
+  "Downrange.ShapeRefused": "La forma conservada no encaja con el proyectil de esta carga. Abra Biblioteca ▸ Herramientas del modelo ▸ Arrastre del proyectil según su forma, revise la punta, el meplat y la cola de bote, y pulse Conservar estas medidas.",
+  "Downrange.CondShotShape": "Cero {0} · altura de la mira {1} · arrastre según la forma del proyectil (MC DRAG) · proyectil {2}",
+  "BulletDrag.DownrangeHint": "Downrange puede volar esta curva en lugar de un BC: pulse Conservar estas medidas y luego elija Forma como tabla de arrastre en Downrange."
 }

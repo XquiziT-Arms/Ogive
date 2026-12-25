@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Uchovat tyto rozměry",
   "BulletDrag.SaveTip": "Uloží špičku, meplat a tvar hlavy k této střele do souboru střel aplikace Ogive pro příště",
   "BulletDrag.Saved": "Tvar „{0}“ uložen pro příště.",
-  "BulletDrag.NotSaved": "Tvar střely se nepodařilo uložit."
+  "BulletDrag.NotSaved": "Tvar střely se nepodařilo uložit.",
+  "Downrange.DragShape": "Tvar",
+  "Downrange.BcShape": "BC se nepoužije: odpor je křivka, kterou MC DRAG spočítá z uchovaného tvaru střely. Je to odhad: BC od výrobce střely nebo z chronografu bývá blíž skutečnému letu. Pod Mach 0,5 se odpor drží na hodnotě pro Mach 0,5.",
+  "Downrange.NoShape": "Střela nemá uchovaný tvar. Otevřete Knihovna ▸ Nástroje modelu ▸ Odpor střely podle tvaru, zadejte délku špičky a meplat a stiskněte Uchovat tyto rozměry.",
+  "Downrange.ShapeRefused": "Uchovaný tvar střely neodpovídá střele této laborace. Otevřete Knihovna ▸ Nástroje modelu ▸ Odpor střely podle tvaru, zkontrolujte špičku, meplat a boattail a stiskněte Uchovat tyto rozměry.",
+  "Downrange.CondShotShape": "Nástřel {0} · výška mířidel {1} · odpor podle tvaru střely (MC DRAG) · střela {2}",
+  "BulletDrag.DownrangeHint": "Downrange může místo BC použít tuto křivku: stiskněte Uchovat tyto rozměry a pak v Downrange zvolte jako odporovou tabulku Tvar."
 }

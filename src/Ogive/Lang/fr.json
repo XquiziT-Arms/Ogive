@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Conserver ces cotes",
   "BulletDrag.SaveTip": "Conserve le nez, le méplat et la forme de tête avec cette balle dans le fichier des balles d'Ogive, pour la prochaine fois",
   "BulletDrag.Saved": "Forme de « {0} » conservée pour la prochaine fois.",
-  "BulletDrag.NotSaved": "La forme de la balle n'a pas pu être conservée."
+  "BulletDrag.NotSaved": "La forme de la balle n'a pas pu être conservée.",
+  "Downrange.DragShape": "Forme",
+  "Downrange.BcShape": "Le BC n'est pas utilisé : la traînée est la courbe que MC DRAG calcule d'après la forme conservée de la balle. C'est une estimation : un BC du fabricant de la balle ou mesuré au chronographe est généralement plus proche du vol réel. Sous Mach 0,5, la traînée reste à sa valeur à Mach 0,5.",
+  "Downrange.NoShape": "La balle n'a pas de forme conservée. Ouvrez Bibliothèque ▸ Outils de modèle ▸ Traînée de la balle d'après sa forme, saisissez la longueur du nez et le méplat, puis cliquez sur Conserver ces cotes.",
+  "Downrange.ShapeRefused": "La forme conservée ne convient pas à la balle de cette charge. Ouvrez Bibliothèque ▸ Outils de modèle ▸ Traînée de la balle d'après sa forme, vérifiez le nez, le méplat et le boattail, puis cliquez sur Conserver ces cotes.",
+  "Downrange.CondShotShape": "Réglage {0} · hauteur de visée {1} · traînée d'après la forme de la balle (MC DRAG) · balle {2}",
+  "BulletDrag.DownrangeHint": "Downrange peut faire voler cette courbe au lieu d'un BC : cliquez sur Conserver ces cotes, puis choisissez Forme comme table de traînée dans Downrange."
 }

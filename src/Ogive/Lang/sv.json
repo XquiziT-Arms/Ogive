@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Behåll dessa mått",
   "BulletDrag.SaveTip": "Sparar nos, meplat och huvudform med den här kulan i Ogives kulfil till nästa gång",
   "BulletDrag.Saved": "Formen på ”{0}” har sparats till nästa gång.",
-  "BulletDrag.NotSaved": "Kulans form kunde inte sparas."
+  "BulletDrag.NotSaved": "Kulans form kunde inte sparas.",
+  "Downrange.DragShape": "Form",
+  "Downrange.BcShape": "BC används inte: motståndet är kurvan som MC DRAG räknar fram ur kulans sparade form. En uppskattning: ett BC från kultillverkaren eller en kronograf ligger oftast närmare den verkliga flykten. Under Mach 0,5 hålls motståndet på sitt värde vid Mach 0,5.",
+  "Downrange.NoShape": "Kulan har ingen sparad form. Öppna Bibliotek ▸ Modellverktyg ▸ Kulans motstånd utifrån formen, skriv nosens längd och meplat och tryck på Behåll dessa mått.",
+  "Downrange.ShapeRefused": "Den sparade formen passar inte kulan i den här laddningen. Öppna Bibliotek ▸ Modellverktyg ▸ Kulans motstånd utifrån formen, kontrollera nos, meplat och båtsvans och tryck på Behåll dessa mått.",
+  "Downrange.CondShotShape": "Inskjutning {0} · siktehöjd {1} · motstånd utifrån kulans form (MC DRAG) · kula {2}",
+  "BulletDrag.DownrangeHint": "Downrange kan flyga den här kurvan i stället för ett BC: tryck på Behåll dessa mått och välj sedan Form som motståndstabell i Downrange."
 }

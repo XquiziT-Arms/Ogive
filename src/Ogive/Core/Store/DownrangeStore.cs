@@ -32,8 +32,9 @@ public sealed class LoadDownrange : SideRecord
     public double WindSpeedMs { get; set; }
     /// <summary>Where the wind comes from, clockwise from 12 o'clock (0 = head wind, 90 = from the right): GMP's.</summary>
     public double WindFromDeg { get; set; }
-    /// <summary>The drag table: <see cref="DownrangeStore.G1"/>, <see cref="DownrangeStore.G7"/>, or "" for GMP's own choice
-    /// (G7 when the load has a G7 BC).</summary>
+    /// <summary>The drag table: <see cref="DownrangeStore.G1"/>, <see cref="DownrangeStore.G7"/>, "" for GMP's own choice
+    /// (G7 when the load has a G7 BC), or <see cref="DownrangeStore.Shape"/> for the bullet's own drag curve from
+    /// its kept shape. Anything else reads as "".</summary>
     public string Drag { get; set; } = "";
     /// <summary>A BC the user typed for the table (lb/in²); 0 for the load's own.</summary>
     public double Bc { get; set; }
@@ -53,7 +54,7 @@ public static class DownrangeStore
 {
     public const string Name = "downrange";
     public const int Schema = 1;
-    public const string G1 = "g1", G7 = "g7";
+    public const string G1 = "g1", G7 = "g7", Shape = "shape";
     /// <summary>The highest BC kept (lb/in²): a slip is held without overflowing anything.</summary>
     public const double MaxBc = 10;
 
@@ -122,7 +123,7 @@ public static class DownrangeStore
             (l.SightHeightM, l.ZeroRangeM, l.RangeStartM, l.RangeStepM, l.RangeMaxM) = (s.SightHeightM, s.ZeroRangeM, s.RangeStartM, s.RangeStepM, s.RangeMaxM);
             (l.TemperatureC, l.PressurePa, l.AltitudeM, l.HumidityPct) = (s.TemperatureC, s.PressurePa, s.AltitudeM, s.HumidityPct);
             (l.WindSpeedMs, l.WindFromDeg) = (s.WindSpeedMs, s.WindDirectionDeg);
-            l.Drag = l.Drag is G1 or G7 ? l.Drag : "";
+            l.Drag = l.Drag is G1 or G7 or Shape ? l.Drag : "";
             l.Bc = double.IsFinite(l.Bc) && l.Bc > 0 && l.Bc <= MaxBc ? l.Bc : 0;
             l.Day ??= "";
             l.Scope ??= "";

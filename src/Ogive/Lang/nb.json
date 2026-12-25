@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Behold disse målene",
   "BulletDrag.SaveTip": "Lagrer nese, meplat og hodeform med denne kulen i Ogives kulefil til neste gang",
   "BulletDrag.Saved": "Formen på «{0}» er lagret til neste gang.",
-  "BulletDrag.NotSaved": "Kulens form kunne ikke lagres."
+  "BulletDrag.NotSaved": "Kulens form kunne ikke lagres.",
+  "Downrange.DragShape": "Form",
+  "Downrange.BcShape": "BC brukes ikke: motstanden er kurven MC DRAG regner ut fra kulens lagrede form. Et estimat: en BC fra kuleprodusenten eller en kronograf ligger vanligvis nærmere den virkelige flukten. Under Mach 0,5 holdes motstanden på verdien ved Mach 0,5.",
+  "Downrange.NoShape": "Kulen har ingen lagret form. Åpne Bibliotek ▸ Modellverktøy ▸ Kulens motstand ut fra formen, skriv inn nesens lengde og meplat, og trykk Behold disse målene.",
+  "Downrange.ShapeRefused": "Den lagrede formen passer ikke til kulen i denne ladingen. Åpne Bibliotek ▸ Modellverktøy ▸ Kulens motstand ut fra formen, sjekk nese, meplat og boattail, og trykk Behold disse målene.",
+  "Downrange.CondShotShape": "Innskyting {0} · siktehøyde {1} · motstand ut fra kulens form (MC DRAG) · kule {2}",
+  "BulletDrag.DownrangeHint": "Downrange kan fly denne kurven i stedet for en BC: trykk Behold disse målene, og velg så Form som motstandstabell i Downrange."
 }

@@ -37,6 +37,7 @@ public sealed partial class BulletDragViewModel : ObservableObject
     bool _filling;
     // the load's bullet in base units
     string _bullet = "";
+    DragBullet? _drag;
     double _massKg, _diameterM, _lengthM, _tailM, _baseM;
     bool _lengthEstimated;
     double? _muzzleMs;
@@ -131,19 +132,11 @@ public sealed partial class BulletDragViewModel : ObservableObject
         _bullet = "";
         HasBullet = false;
         var s = _load?.Invoke();
-        if (s != null && TwistCheck.BulletOf(s.Doc) is { } b)
+        _drag = s != null ? DragBullet.Of(s.Doc) : null;
+        if (s != null && _drag is { } b)
         {
-            (_massKg, _diameterM, _lengthM, _lengthEstimated) = b;
-            (_tailM, _baseM) = (0, _diameterM);
-            try
-            {
-                var len = Seating.Read(s.Doc.Snapshot());
-                double baseD = Math.Min(len.TailAM, len.TailBM);
-                if (TailAssist.CardFor(len.TailType, len.TailAM, len.TailBM) == TailCard.Boattail && len.TailM > 0 && baseD > 0 && baseD < _diameterM)
-                    (_tailM, _baseM) = (len.TailM, baseD);
-            }
-            catch (Exception e) when (e is not OutOfMemoryException) { }
-            _bullet = BulletName(s);
+            (_massKg, _diameterM, _lengthM, _lengthEstimated, _tailM, _baseM) = (b.MassKg, b.DiameterM, b.LengthM, b.LengthEstimated, b.TailM, b.BaseM);
+            _bullet = b.Name;
             _muzzleMs = s.Latest is { } sim && RangeRun.Valid(sim) ? sim.Result.MuzzleVelocity : null;
             HasBullet = true;
             if (_book?.Invoke() is { } book && BulletLots.ShapeOf(book.Data, _bullet, _diameterM) is { } kept)
@@ -265,24 +258,15 @@ public sealed partial class BulletDragViewModel : ObservableObject
         Say?.Invoke(SavedText);
     }
 
-    McDragInput Input(double nose, double meplat, double rtr)
-    {
-        double d = _diameterM;
-        var layer = LayerIndex switch { 1 => BoundaryLayer.LaminarLaminar, 2 => BoundaryLayer.TurbulentTurbulent, _ => BoundaryLayer.LaminarTurbulent };
-        return new(d * 1000, _lengthM / d, nose / d, rtr, _tailM / d, _baseM / d, meplat / d, 1, layer);
-    }
-
-    static string BulletName(LoadSession s)
-    {
-        string name = s.Text("projectile", "ProjectileName").Trim();
-        return name.Length > 0 ? name : string.Join(" ", new[] { s.Text("projectile", "mname"), s.Text("projectile", "pname") }.Select(x => x.Trim()).Where(x => x.Length > 0));
-    }
+    // One builder with Downrange's shape curve (DragBullet), so the two can't drift
+    McDragInput Input(double nose, double meplat, double rtr) =>
+        _drag!.Input(nose, meplat, rtr, LayerIndex switch { 1 => BoundaryLayer.LaminarLaminar, 2 => BoundaryLayer.TurbulentTurbulent, _ => BoundaryLayer.LaminarTurbulent });
 
     // the boxes in m; null when not a usable size
     static double? Num(string text) => Format.TryParse(text, out double v) && double.IsFinite(v) ? v : null;
     double? Length(string text) => Num(text) is { } v ? _len.ToBase(v) : null;
-    double? Nose() => Length(NoseText) is { } n && n > 0 && n < _lengthM - _tailM ? n : null;
-    double? Meplat() => MeplatText.Trim().Length == 0 ? 0 : Length(MeplatText) is { } m && m >= 0 && m < _diameterM ? m : null;
+    double? Nose() => Length(NoseText) is { } n && _drag is { } b && b.NoseFits(n) ? n : null;
+    double? Meplat() => MeplatText.Trim().Length == 0 ? 0 : Length(MeplatText) is { } m && _drag is { } b && b.MeplatFits(m) ? m : null;
     double? Rtr() => Num(RtrText) is { } r && r >= 0 && r <= 1 ? r : null;
 
     string Show(double m) => _len.FromBase(m).ToString(_len.Symbol == "in" ? "0.0###" : "0.0##", Loc.Culture);

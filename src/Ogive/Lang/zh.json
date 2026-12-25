@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "保留这些尺寸",
   "BulletDrag.SaveTip": "将头部、弹尖平面和头部形状随此弹头保存到 Ogive 的弹头文件中，供下次使用",
   "BulletDrag.Saved": "已保存“{0}”的外形，供下次使用。",
-  "BulletDrag.NotSaved": "无法保存弹头外形。"
+  "BulletDrag.NotSaved": "无法保存弹头外形。",
+  "Downrange.DragShape": "外形",
+  "Downrange.BcShape": "不使用 BC：阻力是 MC DRAG 根据保留的弹头外形算出的曲线。这是估算值，弹头厂商公布的或用测速仪实测的 BC 通常更接近实际飞行。低于 Mach 0.5 时，阻力保持在 Mach 0.5 的值。",
+  "Downrange.NoShape": "此弹头没有保留的外形。请打开 库 ▸ 模型工具 ▸ 按外形计算弹头阻力，输入头部长度和弹尖平面直径，然后点击“保留这些尺寸”。",
+  "Downrange.ShapeRefused": "保留的外形与此装药的弹头不符。请打开 库 ▸ 模型工具 ▸ 按外形计算弹头阻力，检查头部、弹尖平面和船尾型，然后点击“保留这些尺寸”。",
+  "Downrange.CondShotShape": "归零 {0} · 瞄具高度 {1} · 按弹头外形计算的阻力 (MC DRAG) · 弹头 {2}",
+  "BulletDrag.DownrangeHint": "Downrange 可以用这条曲线代替 BC 来计算弹道：点击“保留这些尺寸”，然后在 Downrange 的阻力表中选择“外形”。"
 }

@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "この寸法を保存",
   "BulletDrag.SaveTip": "先端部、メプラット、頭部形状を、この弾頭とともに Ogive の弾頭ファイルに次回用として保存します",
   "BulletDrag.Saved": "「{0}」の形状を次回のために保存しました。",
-  "BulletDrag.NotSaved": "弾頭の形状を保存できませんでした。"
+  "BulletDrag.NotSaved": "弾頭の形状を保存できませんでした。",
+  "Downrange.DragShape": "形状",
+  "Downrange.BcShape": "BC は使いません。抗力は、保存した弾頭の形状から MC DRAG で求めた曲線です。推定値なので、弾頭メーカーの BC やクロノグラフで測った BC のほうが通常は実際の飛翔に近くなります。Mach 0.5 未満では抗力を Mach 0.5 の値のままにします。",
+  "Downrange.NoShape": "この弾頭には保存した形状がありません。ライブラリ ▸ モデルツール ▸ 形状から求める弾頭の抗力 を開き、先端部の長さとメプラットを入力して「この寸法を保存」を押してください。",
+  "Downrange.ShapeRefused": "保存した形状がこのロードの弾頭に合いません。ライブラリ ▸ モデルツール ▸ 形状から求める弾頭の抗力 を開き、先端部、メプラット、ボートテールを確認して「この寸法を保存」を押してください。",
+  "Downrange.CondShotShape": "ゼロイン {0} · サイトの高さ {1} · 弾頭の形状による抗力 (MC DRAG) · 弾頭 {2}",
+  "BulletDrag.DownrangeHint": "Downrange では BC の代わりにこの曲線で飛ばせます。「この寸法を保存」を押してから、Downrange の抗力表で「形状」を選んでください。"
 }

@@ -100,7 +100,8 @@
               <WrapPanel Orientation="Horizontal">
                 <ContentControl Content="{Binding Zero}" ContentTemplate="{StaticResource BoxTemplate}" />
                 <ContentControl Content="{Binding Sight}" ContentTemplate="{StaticResource BoxTemplate}" />
-                <ContentControl Content="{Binding Bc}" ContentTemplate="{StaticResource BoxTemplate}" />
+                <!-- Not read with the shape curve chosen (BcNote says so) -->
+                <ContentControl Content="{Binding Bc}" ContentTemplate="{StaticResource BoxTemplate}" IsEnabled="{Binding BcUsed}" />
                 <StackPanel Margin="0,0,14,10" Spacing="4">
                   <TextBlock Classes="micro" Text="{l:T Downrange.Drag}" />
                   <c:SegGroup Classes="segments" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T Downrange.Drag}">

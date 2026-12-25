@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Deze maten bewaren",
   "BulletDrag.SaveTip": "Bewaart neus, meplat en kopvorm bij deze kogel in het kogelbestand van Ogive, voor de volgende keer",
   "BulletDrag.Saved": "De vorm van “{0}” is bewaard voor de volgende keer.",
-  "BulletDrag.NotSaved": "De kogelvorm kon niet worden bewaard."
+  "BulletDrag.NotSaved": "De kogelvorm kon niet worden bewaard.",
+  "Downrange.DragShape": "Vorm",
+  "Downrange.BcShape": "De BC wordt niet gebruikt: de weerstand is de curve die MC DRAG uit de bewaarde vorm van de kogel berekent. Een schatting: een BC van de kogelfabrikant of van een chronograaf ligt meestal dichter bij de echte vlucht. Onder Mach 0,5 blijft de weerstand op zijn waarde bij Mach 0,5.",
+  "Downrange.NoShape": "Voor de kogel is geen vorm bewaard. Open Bibliotheek ▸ Modelgereedschap ▸ Kogelweerstand uit de vorm, typ de neuslengte en de meplat en klik op Deze maten bewaren.",
+  "Downrange.ShapeRefused": "De bewaarde vorm past niet bij de kogel van deze lading. Open Bibliotheek ▸ Modelgereedschap ▸ Kogelweerstand uit de vorm, controleer neus, meplat en boat tail en klik op Deze maten bewaren.",
+  "Downrange.CondShotShape": "Inschieten {0} · richtmiddelhoogte {1} · weerstand uit de kogelvorm (MC DRAG) · kogel {2}",
+  "BulletDrag.DownrangeHint": "Downrange kan deze curve vliegen in plaats van een BC: klik op Deze maten bewaren en kies dan Vorm als weerstandstabel in Downrange."
 }

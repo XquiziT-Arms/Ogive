@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Méretek megtartása",
   "BulletDrag.SaveTip": "Az orrot, a meplatot és a fejformát ezzel a lövedékkel együtt elteszi az Ogive lövedékfájljába a következő alkalomra",
   "BulletDrag.Saved": "A(z) \"{0}\" alakja eltéve a következő alkalomra.",
-  "BulletDrag.NotSaved": "A lövedék alakját nem sikerült eltenni."
+  "BulletDrag.NotSaved": "A lövedék alakját nem sikerült eltenni.",
+  "Downrange.DragShape": "Alak",
+  "Downrange.BcShape": "A BC nincs használva: az ellenállás az a görbe, amelyet az MC DRAG a lövedék megtartott alakjából számol. Ez becslés: a lövedék gyártójától vagy kronográfból származó BC általában közelebb áll a valódi repüléshez. Mach 0,5 alatt az ellenállás a Mach 0,5-nél érvényes értéken marad.",
+  "Downrange.NoShape": "A lövedéknek nincs megtartott alakja. Nyissa meg: Könyvtár ▸ Modelleszközök ▸ Lövedék-ellenállás az alakból, írja be az orrhosszt és a meplatot, majd nyomja meg a Méretek megtartása gombot.",
+  "Downrange.ShapeRefused": "A megtartott alak nem illik ennek a töltetnek a lövedékéhez. Nyissa meg: Könyvtár ▸ Modelleszközök ▸ Lövedék-ellenállás az alakból, ellenőrizze az orrot, a meplatot és a csónakfart, majd nyomja meg a Méretek megtartása gombot.",
+  "Downrange.CondShotShape": "Belövés {0} · irányzék magassága {1} · ellenállás a lövedék alakjából (MC DRAG) · lövedék {2}",
+  "BulletDrag.DownrangeHint": "A Downrange BC helyett ezzel a görbével is számolhat: nyomja meg a Méretek megtartása gombot, majd a Downrange-ben válassza az Alak ellenállástáblát."
 }

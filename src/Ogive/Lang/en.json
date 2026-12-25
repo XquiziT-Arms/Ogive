@@ -7370,5 +7370,11 @@
   "BulletDrag.Save": "Keep these sizes",
   "BulletDrag.SaveTip": "Keeps the nose, meplat and head shape with this bullet in Ogive's bullets file, for next time",
   "BulletDrag.Saved": "Kept the shape of \"{0}\" for next time.",
-  "BulletDrag.NotSaved": "The bullet's shape could not be kept."
+  "BulletDrag.NotSaved": "The bullet's shape could not be kept.",
+  "Downrange.DragShape": "Shape",
+  "Downrange.BcShape": "The BC is not used: the drag is the curve worked out from the bullet's kept shape by MC DRAG. An estimate: a BC from the bullet's maker or measured over a chronograph usually comes closer to the real flight. Below Mach 0.5 the drag is held at its Mach 0.5 value.",
+  "Downrange.NoShape": "The bullet has no kept shape. Open Library ▸ Model tools ▸ Bullet drag from shape, type the nose length and meplat, and press Keep these sizes.",
+  "Downrange.ShapeRefused": "The bullet's kept shape doesn't fit this load's bullet. Open Library ▸ Model tools ▸ Bullet drag from shape, check the nose, meplat and boattail, and press Keep these sizes.",
+  "Downrange.CondShotShape": "Zero {0} · sight height {1} · drag from the bullet's shape (MC DRAG) · bullet {2}",
+  "BulletDrag.DownrangeHint": "Downrange can fly this curve instead of a BC: press Keep these sizes, then choose Shape as Downrange's drag table."
 }

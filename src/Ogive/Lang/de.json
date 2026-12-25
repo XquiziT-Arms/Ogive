@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Diese Maße behalten",
   "BulletDrag.SaveTip": "Speichert Spitze, Meplat und Kopfform mit diesem Geschoss in der Geschossdatei von Ogive für das nächste Mal",
   "BulletDrag.Saved": "Die Form von “{0}” für das nächste Mal gespeichert.",
-  "BulletDrag.NotSaved": "Die Geschossform konnte nicht gespeichert werden."
+  "BulletDrag.NotSaved": "Die Geschossform konnte nicht gespeichert werden.",
+  "Downrange.DragShape": "Form",
+  "Downrange.BcShape": "Der BC wird nicht verwendet: Der Widerstand ist die Kurve, die MC DRAG aus der behaltenen Form des Geschosses berechnet. Eine Schätzung: Ein BC des Geschossherstellers oder vom Chronographen kommt dem wirklichen Flug meist näher. Unter Mach 0,5 bleibt der Widerstand auf seinem Wert bei Mach 0,5.",
+  "Downrange.NoShape": "Für das Geschoss ist keine Form behalten. Öffnen Sie Bibliothek ▸ Modellwerkzeuge ▸ Geschosswiderstand aus der Form, geben Sie Spitzenlänge und Meplat ein und klicken Sie auf Diese Maße behalten.",
+  "Downrange.ShapeRefused": "Die behaltene Form passt nicht zum Geschoss dieser Ladung. Öffnen Sie Bibliothek ▸ Modellwerkzeuge ▸ Geschosswiderstand aus der Form, prüfen Sie Spitze, Meplat und Bootsheck und klicken Sie auf Diese Maße behalten.",
+  "Downrange.CondShotShape": "Einschuss {0} · Visierhöhe {1} · Widerstand aus der Geschossform (MC DRAG) · Geschoss {2}",
+  "BulletDrag.DownrangeHint": "Downrange kann diese Kurve statt eines BC fliegen: Klicken Sie auf Diese Maße behalten und wählen Sie dann in Downrange die Widerstandstabelle Form."
 }

@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "Zadrži ove mjere",
   "BulletDrag.SaveTip": "Sprema vrh, meplat i oblik glave uz ovo zrno u Ogiveovu datoteku zrna, za sljedeći put",
   "BulletDrag.Saved": "Oblik zrna „{0}“ spremljen je za sljedeći put.",
-  "BulletDrag.NotSaved": "Oblik zrna nije se mogao spremiti."
+  "BulletDrag.NotSaved": "Oblik zrna nije se mogao spremiti.",
+  "Downrange.DragShape": "Oblik",
+  "Downrange.BcShape": "BC se ne koristi: otpor je krivulja koju MC DRAG izračuna iz zadržanog oblika zrna. To je procjena: BC proizvođača zrna ili s kronografa obično je bliži stvarnom letu. Ispod Mach 0,5 otpor ostaje na vrijednosti pri Mach 0,5.",
+  "Downrange.NoShape": "Zrno nema zadržan oblik. Otvorite Knjižnica ▸ Alati modela ▸ Otpor zrna prema obliku, upišite duljinu vrha i meplat te pritisnite Zadrži ove mjere.",
+  "Downrange.ShapeRefused": "Zadržani oblik ne odgovara zrnu ovog punjenja. Otvorite Knjižnica ▸ Alati modela ▸ Otpor zrna prema obliku, provjerite vrh, meplat i boattail te pritisnite Zadrži ove mjere.",
+  "Downrange.CondShotShape": "Nuliranje {0} · visina nišana {1} · otpor prema obliku zrna (MC DRAG) · zrno {2}",
+  "BulletDrag.DownrangeHint": "Downrange može letjeti ovom krivuljom umjesto BC-a: pritisnite Zadrži ove mjere, a zatim u Downrangeu odaberite Oblik kao tablicu otpora."
 }

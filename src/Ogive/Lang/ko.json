@@ -7368,5 +7368,11 @@
   "BulletDrag.Save": "이 치수 보관",
   "BulletDrag.SaveTip": "앞부분, 메플랫, 머리 형상을 이 탄두와 함께 Ogive의 탄두 파일에 다음을 위해 보관합니다",
   "BulletDrag.Saved": "'{0}'의 형상을 다음을 위해 보관했습니다.",
-  "BulletDrag.NotSaved": "탄두 형상을 보관하지 못했습니다."
+  "BulletDrag.NotSaved": "탄두 형상을 보관하지 못했습니다.",
+  "Downrange.DragShape": "형상",
+  "Downrange.BcShape": "BC는 쓰지 않습니다. 항력은 보관한 탄두 형상으로 MC DRAG가 구한 곡선입니다. 추정값이므로 탄두 제조사나 크로노그래프의 BC가 보통 실제 비행에 더 가깝습니다. Mach 0.5 미만에서는 항력을 Mach 0.5의 값으로 유지합니다.",
+  "Downrange.NoShape": "이 탄두에는 보관한 형상이 없습니다. 라이브러리 ▸ 모델 도구 ▸ 형상으로 구하는 탄두 항력을 열고 앞부분 길이와 메플랫을 입력한 뒤 이 치수 보관을 누르십시오.",
+  "Downrange.ShapeRefused": "보관한 형상이 이 로드의 탄두에 맞지 않습니다. 라이브러리 ▸ 모델 도구 ▸ 형상으로 구하는 탄두 항력을 열고 앞부분, 메플랫, 보트테일을 확인한 뒤 이 치수 보관을 누르십시오.",
+  "Downrange.CondShotShape": "영점 {0} · 조준기 높이 {1} · 탄두 형상에 따른 항력 (MC DRAG) · 탄두 {2}",
+  "BulletDrag.DownrangeHint": "Downrange는 BC 대신 이 곡선으로 비행을 계산할 수 있습니다. 이 치수 보관을 누른 뒤 Downrange의 항력표에서 형상을 선택하십시오."
 }

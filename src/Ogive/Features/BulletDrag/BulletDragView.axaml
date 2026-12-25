@@ -100,7 +100,11 @@
           </StackPanel>
         </Grid>
         <Border Background="{DynamicResource Ogive.Raised}" BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="1" CornerRadius="10" Padding="16,10" IsVisible="{Binding HasBullet}">
-          <TextBlock Classes="small faint" Text="{l:T BulletDrag.EstimateNote}" TextWrapping="Wrap" />
+          <StackPanel Spacing="6">
+            <TextBlock Classes="small faint" Text="{l:T BulletDrag.EstimateNote}" TextWrapping="Wrap" />
+            <!-- Downrange flies this curve once the sizes are kept -->
+            <TextBlock Classes="small faint" Text="{l:T BulletDrag.DownrangeHint}" TextWrapping="Wrap" />
+          </StackPanel>
         </Border>
       </StackPanel>
       </ScrollViewer>
