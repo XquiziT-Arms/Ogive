@@ -1,3 +1,4 @@
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -11,6 +12,8 @@ public sealed partial class MeasureView : UserControl
     public MeasureView()
     {
         InitializeComponent();
+        // the chosen charges, for Merge charges (the chosen charge itself is the table's SelectedIndex)
+        ChargeList.SelectionChanged += (_, _) => Vm?.Pick(ChargeList.Selection.SelectedIndexes.ToList());
         // Ctrl/Cmd+Enter in the paste box adds the shots (Enter alone is a new line)
         Paste.KeyDown += (_, e) =>
         {

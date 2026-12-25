@@ -2261,6 +2261,23 @@ static partial class Program
                 Settle(900);
                 Save(win, $"measured-{tag}");
                 Names(win, "measured");
+                // the shot chart (all charges, then one), and why two charges of different mass can't merge
+                {
+                    var m = shell.Measure;
+                    var list = win.GetVisualDescendants().OfType<ListBox>().FirstOrDefault(l => l.Name == "ChargeList" && l.IsEffectivelyVisible);
+                    if (list != null && m.Charges.Count > 1) { list.Selection.Select(0); list.Selection.Select(1); }
+                    m.ShowShots = true;
+                    Settle(600);
+                    Save(win, $"measured-shots-all-{tag}");
+                    m.OneCharge = true;
+                    Settle(600);
+                    Save(win, $"measured-shots-one-{tag}");
+                    m.OneCharge = false;
+                    m.ShowShots = false;
+                    list?.Selection.Clear();
+                    if (list != null && m.Charges.Count > 0) list.Selection.Select(0);
+                    Settle(300);
+                }
                 // The import sheet, with GMP's own Caldwell sample read and shown before anything is written
                 {
                     string imp = Path.Combine(Path.GetTempPath(), "ogive-shots-import"); Directory.CreateDirectory(imp);

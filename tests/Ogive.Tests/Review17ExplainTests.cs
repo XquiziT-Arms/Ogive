@@ -173,22 +173,24 @@ public sealed class Review17ExplainTests
     [Fact]
     public async Task An_input_GMP_refuses_alone_keeps_a_row_with_no_numbers_and_a_reason_left_out_of_the_sum()
     {
-        // the charge cut to 30 % alone gives GMP's "pressure too low for the start pressure" (no numbers); with the start
-        // pressure cut to a quarter as well the load runs
+        // the charge cut to half alone is "charge too small" in Gordon's model (no numbers: its peak pressure is under an
+        // eighth of the pressure limit); with the pressure limit cut to a quarter as well the load runs. Before the engine
+        // gave a too-small charge no result, this was the charge at 30 % with the start pressure cut to a quarter; the
+        // start pressure no longer rescues a charge that small, so the pair is now charge and pressure limit.
         var settings = new Settings();
         var thenLoad = Xml(seeded: false);
-        var nowLoad = With(With(thenLoad, Fields.Charge, 0.3), Fields.StartPressure, 0.25);
+        var nowLoad = With(With(thenLoad, Fields.Charge, 0.5), Fields.MaxPressure, 0.25);
         var then = Simulation.Run(thenLoad, settings);
         var now = Simulation.Run(nowLoad, settings);
         Assert.True(now.HasNumbers);
-        Assert.False(Simulation.Run(With(thenLoad, Fields.Charge, 0.3), settings).HasNumbers);
-        var alonePs = Simulation.Run(With(thenLoad, Fields.StartPressure, 0.25), settings);
+        Assert.False(Simulation.Run(With(thenLoad, Fields.Charge, 0.5), settings).HasNumbers);
+        var alonePs = Simulation.Run(With(thenLoad, Fields.MaxPressure, 0.25), settings);
         Assert.True(alonePs.HasNumbers);
 
         var why = WhyChanged.Of(new EditPair(thenLoad, then, nowLoad, now, settings, true), Ct);
         Assert.Equal(2, why.Rows.Count);
         var ps = why.Rows[0];
-        Assert.Equal(Fields.StartPressure, ps.Field);
+        Assert.Equal(Fields.MaxPressure, ps.Field);
         Assert.True(ps.HasNumbers);
         Assert.Equal(alonePs.Result.MuzzleVelocity - then.Result.MuzzleVelocity, ps.VelocityMs);
         var charge = why.Rows[1];
@@ -202,7 +204,7 @@ public sealed class Review17ExplainTests
 
         // the sheet keeps the row, with dashes and the reason
         Loc.Use("en");
-        var (q, watch) = Edited(thenLoad, settings, (Fields.Charge, 0.3), (Fields.StartPressure, 0.25));
+        var (q, watch) = Edited(thenLoad, settings, (Fields.Charge, 0.5), (Fields.MaxPressure, 0.25));
         using var _ = q;
         var vm = new LearnViewModel { CurrentLoad = () => q.Session, WhyWork = w => Task.FromResult(w()) };
         vm.Open(UnitSet.Metric);
@@ -214,7 +216,7 @@ public sealed class Review17ExplainTests
         Assert.True(refused.HasNote);
         Assert.Equal(["–", "–", "–", "–"], new[] { refused.Velocity, refused.VelocityShare, refused.Pressure, refused.PressureShare });
         Assert.Contains(refused.Note, refused.Spoken);
-        Assert.False(inputs.Single(l => l.Name == Fields.StartPressure.FullLabel).HasNote);
+        Assert.False(inputs.Single(l => l.Name == Fields.MaxPressure.FullLabel).HasNote);
     }
 
     // ── N3 ───────────────────────────────────────────────────────────────────────────────────────────────────────────

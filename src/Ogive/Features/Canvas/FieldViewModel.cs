@@ -160,8 +160,9 @@ public sealed partial class FieldViewModel(FieldDef def, LoadSession session, Un
 
     // what a screen reader is told (IScrubValue): the number and the range it can be set within, in the unit shown
     public double? Number => def.Choices != null || BlankWhenZero && Raw == 0 && !UsesStandard ? null : Display;
-    public double? Minimum => def.Choices != null ? null : def.Quantity == Quantity.Temperature ? null : _unit is { } u ? u.FromBase(def.Min) : def.Min;
-    public double? Maximum => def.Choices != null || double.IsInfinity(def.Max) ? null : _unit is { } u ? u.FromBase(def.Max) : def.Max;
+    public double? Minimum => def.Choices != null ? null : def.TypedMin is { } lo ? ShownValue(lo) : def.Quantity == Quantity.Temperature ? null : ShownValue(def.Min);
+    public double? Maximum => def.Choices != null ? null : def.TypedMax is { } hi ? ShownValue(hi) : double.IsInfinity(def.Max) ? null : ShownValue(def.Max);
+    double ShownValue(double baseValue) => _unit is { } u ? u.FromBase(baseValue) : baseValue;
     public double? SmallChange => def.Choices != null ? null : Step;
 
     public void Nudge(double steps)
@@ -180,6 +181,19 @@ public sealed partial class FieldViewModel(FieldDef def, LoadSession session, Un
         // land on the step's own grid, so a drag reads 41.5, 41.6 … whatever the start was
         double grid = Math.Abs(steps) < 1 ? step * Math.Abs(steps) : step;
         next = Math.Round(next / grid) * grid;
+        // a step or a drag stays inside GMP's input limits, or (a value from a file already outside) goes no further out
+        if (_unit is { } u0)
+        {
+            double now = Raw, to = u0.ToBase(next);
+            if (def.TypedMin is { } lo && to < lo && to < now) next = u0.FromBase(Math.Min(lo, now));
+            if (def.TypedMax is { } hi && to > hi && to > now) next = u0.FromBase(Math.Max(hi, now));
+        }
+        else
+        {
+            double now = Raw;
+            if (def.TypedMin is { } lo && next < lo && next < now) next = Math.Min(lo, now);
+            if (def.TypedMax is { } hi && next > hi && next > now) next = Math.Max(hi, now);
+        }
         Write(Math.Round(next, 6));
     }
 
@@ -202,8 +216,20 @@ public sealed partial class FieldViewModel(FieldDef def, LoadSession session, Un
             if (IsUnverified) { session.Enter(def); RefreshVerify(); }   // GMP: typed back, an unverified value becomes the user's own
             return true;
         }
+        if (!def.TypedInRange(_unit is { } u ? u.ToBase(v) : v)) { Refused(OutOfRange()); return false; }   // GMP's input limits
         Write(v);
         return true;
+    }
+
+    /// <summary>Why a typed value was refused: GMP's input limits in the unit shown ("Use a value from −4 to 140 °F").</summary>
+    string OutOfRange()
+    {
+        string Show(double baseValue) => _unit is { } u ? Format.Number(u.FromBase(baseValue), Decimals) + " " + Format.Label(u)
+            : (Math.Round(baseValue, 6).ToString("#,##0.######", Loc.Culture) + " " + def.PlainUnit).TrimEnd();   // all its digits: k's 1.0001 is not "1"
+        double lo = def.TypedMin ?? def.Min;
+        return def.TypedMax is { } hi || double.IsFinite(def.Max)
+            ? Loc.F("Fields.TypedRange", def.Label, Show(lo), Show(def.TypedMax ?? def.Max))
+            : Loc.F("Fields.TypedAtLeast", def.Label, Show(lo));
     }
 
     void Write(double display)

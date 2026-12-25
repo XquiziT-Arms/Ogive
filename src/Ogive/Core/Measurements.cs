@@ -13,6 +13,9 @@ public sealed record MeasureSheet(int Position, long Id, string Title, IReadOnly
 /// many pieces were not numbers.</summary>
 public sealed record ChargeSummary(int Shots, double? VelocityMs, double? SdMs, double? EsMs, double? PressureBar);
 
+/// <summary>Why the chosen charges cannot be merged, or <see cref="None"/> when they can.</summary>
+public enum MergeBlock { None, TooFew, Masses, Series }
+
 public sealed record PastedShots(IReadOnlyList<(double Ms, double? Bar)> Shots, int Skipped);
 
 /// <summary>A load's measured shots, kept where GMP keeps them: measurement tabs in the load's &lt;appendix&gt;, read
@@ -98,6 +101,25 @@ public static class Measurements
     public static bool SetShotPressure(LoadDocument doc, long id, int c, int s, double bar) => Edit(doc, id, t => MeasurementEdit.SetShotPressure(t, c, s, bar));
     public static bool SetShotExcluded(LoadDocument doc, long id, int c, int s, bool excluded) => Edit(doc, id, t => MeasurementEdit.SetShotExcluded(t, c, s, excluded));
     public static bool DeleteShot(LoadDocument doc, long id, int c, int s) => Edit(doc, id, t => MeasurementEdit.DeleteShot(t, c, s));
+
+    /// <summary>Whether GMP's Merge charges may be offered for these charges (positions in the sheet): two or more, all
+    /// of one mass (GMP's <see cref="MeasurementEdit.SameChargeMass"/>), and no LabRadar shot that would lose its velocity
+    /// in the first one. The last rule is GMP's too (its app's KeepsVelocities, which Ogive cannot call).</summary>
+    public static MergeBlock CanMerge(IReadOnlyList<Charge> charges, IReadOnlyList<int> positions)
+    {
+        var picked = positions.Distinct().Where(i => i >= 0 && i < charges.Count).Order().Select(i => charges[i]).ToList();
+        if (picked.Count < 2) return MergeBlock.TooFew;
+        var into = picked[0];
+        if (!picked.Skip(1).All(c => MeasurementEdit.SameChargeMass(into.MassKg, c.MassKg))) return MergeBlock.Masses;
+        return picked.Skip(1).All(c => c.Shots.All(s => c.Velocity(s) == null || into.Velocity(s) != null))
+            ? MergeBlock.None : MergeBlock.Series;
+    }
+
+    /// <summary>GMP's Merge charges: the shots of the chosen charges go into the first of them (table order), the others
+    /// are removed; one undo step. False, and nothing changes, when <see cref="CanMerge"/> says no.</summary>
+    public static bool Merge(LoadDocument doc, long id, IReadOnlyList<int> positions) =>
+        Sheets(doc).FirstOrDefault(x => x.Id == id) is { } sheet && CanMerge(sheet.Charges, positions) == MergeBlock.None
+        && Edit(doc, id, t => MeasurementEdit.MergeCharges(t, positions));
 
     /// <summary>Shots added after the charge's last, all in one undo step (GMP's +Shot, then its velocity and pressure).</summary>
     public static bool AddShots(LoadDocument doc, long id, int c, IReadOnlyList<(double Ms, double? Bar)> shots) =>

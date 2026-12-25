@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Grt.App.Services;
 using Grt.Core;
 using Ogive.Core;
 
@@ -82,6 +84,8 @@ public sealed partial class GroupViewModel : ObservableObject
     public ShotGroupSheet? Sheet { get; private set; }
     public int GroupIndex { get; private set; }
     public ShotGroup? Group => Sheet is { } s && GroupIndex < s.Groups.Count ? s.Groups[GroupIndex] : null;
+    /// <summary>How else a photo gets in: the paste keys of this system, or a dropped file.</summary>
+    public string PasteHint => Loc.F("Group.PasteHint", OperatingSystem.IsMacOS() ? "⌘V" : "Ctrl+V");
     public bool HasSheet => Sheet != null;
     public bool NoSheet => Sheet == null;
     public bool HasPicture => Picture != null;
@@ -536,12 +540,58 @@ public sealed partial class GroupViewModel : ObservableObject
     {
         // with no sheet yet, the photo gets a new one, made only once a photo is picked and read (a cancelled picker
         // leaves no empty sheet behind), in the same undo step as the photo
-        if (!IsOpen || _session == null || PickPhoto == null) return;
+        if (PickPhoto == null) return;
+        await PutPhotoAsync(async () => await PickPhoto() is { } path ? await Task.Run(() => ShotGroups.ReadPhoto(path)) : null);
+    }
+
+    /// <summary>A picture file dropped on the target area.</summary>
+    public Task DropPhotoAsync(string path) => PutPhotoAsync(async () => await Task.Run(() => ShotGroups.ReadPhoto(path)));
+
+    /// <summary>A picture from the clipboard (Ctrl+V): picture data or a copied file, read by format name as GMP does.</summary>
+    public Task PastePhotoAsync(IEnumerable<string> formats, Func<string, Task<object?>> getData) => PutPhotoAsync(() => ClipboardPhotoAsync(formats, getData));
+
+    /// <summary>The first format that gives a usable picture; when none does, what was wrong with the copied file or
+    /// picture data; null when the clipboard holds no picture at all (text, say).</summary>
+    static async Task<(ShotGroupPicture? Picture, string? Error)?> ClipboardPhotoAsync(IEnumerable<string> formats, Func<string, Task<object?>> getData)
+    {
+        (ShotGroupPicture? Picture, string? Error)? bad = null;
+        foreach (var format in ClipboardImages.Order(formats))
+        {
+            object? data;
+            try { data = await getData(format); }
+            catch (Exception) { continue; }   // a format the platform cannot deliver (seen on macOS and X11)
+            if (data is IEnumerable<IStorageItem> files)
+            {
+                foreach (var path in files.Select(f => f.TryGetLocalPath()).OfType<string>())
+                {
+                    var file = await Task.Run(() => ShotGroups.ReadPhoto(path));
+                    if (file.Picture != null) return file;
+                    bad = file;
+                }
+            }
+            else if (data is byte[])
+            {
+                var read = await Task.Run(() => ClipboardImages.Bytes(format, data) is { } bytes
+                    ? ShotGroups.ReadPhoto(bytes, Loc.T("Group.ClipboardName")) : (null, "Group.PhotoUnreadable"));
+                if (read.Picture is { } pic)
+                    return (pic with { Name = pic.Name + (pic.Type == "jpeg" ? ".jpg" : ".png") }, null);
+                if (IsPictureFormat(format)) bad ??= read;   // other bytes (rich text and the like) say nothing
+            }
+        }
+        return bad;
+    }
+
+    static bool IsPictureFormat(string format) => format == ClipboardImages.Bitmap || format is "Unknown_Format_8" or "Unknown_Format_17" or "CF_DIB" or "CF_DIBV5"
+        || new[] { "png", "jpg", "jpeg", "jfif", "tiff", "gif", "bmp", "image" }.Any(k => format.Contains(k, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The one way a photo gets behind the shots, wherever it comes from.</summary>
+    async Task PutPhotoAsync(Func<Task<(ShotGroupPicture? Picture, string? Error)?>> read)
+    {
+        if (!IsOpen || _session == null) return;
         int epoch = _epoch;
         long id = _id;
         bool fresh = Sheet == null;
-        if (await PickPhoto() is not { } path) return;
-        var (pic, error) = await Task.Run(() => ShotGroups.ReadPhoto(path));
+        if (await read() is not var (pic, error)) return;
         if (epoch != _epoch || !IsOpen || id != _id || (Sheet == null) != fresh || _session is not { } s) return;   // a late result never writes
         if (pic == null) { Problem = Loc.T(error ?? "Group.PhotoUnreadable"); return; }
         // all the load's photos together must leave a load GMP and Ogive can open again

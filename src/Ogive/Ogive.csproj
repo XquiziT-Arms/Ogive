@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>Ogive</AssemblyName>
     <RootNamespace>Ogive</RootNamespace>
-    <Version>13.29.0</Version>
+    <Version>13.30.0</Version>
     <Product>Ogive</Product>
     <!-- The Windows version resource (Properties > Details of Ogive.exe) comes from these and from Version above, the one
          version source: FileVersion and ProductVersion are Version, FileDescription is AssemblyTitle. No company or person
@@ -37,6 +37,9 @@
          compile GMP's source files in place, so nothing is written into GMP's checkout. -->
     <ProjectReference Include="..\..\gmp\Grt.Core\Grt.Core.csproj" />
     <ProjectReference Include="..\..\gmp\Grt.Engine\Grt.Engine.csproj" />
+    <!-- GMP's clipboard reading (format names per platform, the bare Windows bitmaps), compiled in place -->
+    <Compile Include="$(GmpRoot)src/Grt.App/Services/ClipboardImages.cs" Link="Gmp\ClipboardImages.cs" />
+    <Compile Include="$(GmpRoot)src/Grt.App/Services/ClipboardReader.cs" Link="Gmp\ClipboardReader.cs" />
     <!-- GMP's update-file and data-version readers (read only, never applied) -->
     <ProjectReference Include="..\..\gmp\Grt.Delta\Grt.Delta.csproj" />
   </ItemGroup>

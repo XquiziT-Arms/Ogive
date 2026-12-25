@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 13.30.0 (beta)
+
+- A charge too small or too high for the case gives no result, as in Gordon's Reloading Tool, and says why. Gordon's
+  five notes show under a result in GMP's order (friction below zero, under 85 % burnt, compressed over 103 %, hardly
+  fits at 115 % or more, shot shell experimental), and the fill note calls a load compressed from 103 %.
+- Typed values outside Gordon's limits are refused with the allowed range (barrel up to 2000 mm, twist 0 or more, Ba 0.1
+  to 15, k 1.0001 to 1.5, powder temperature −20 to 60 °C). Values already in a file are kept.
+- Measured: merge charges of the same mass into one (one Undo puts them back), and a Shot chart drawn like GMP's chrono
+  chart, for all charges or the chosen one, with average lines and their values.
+- Shot groups: paste a target photo with Ctrl+V (⌘V on the Mac), or drop a picture file on the target.
+- Built on GMP 1.1.34: besides the no-result check, the powder's zb search starts from 0 each time.
+
 ## 13.29.0 (beta)
 
 - Downrange has a fourth drag choice, Shape: it flies the bullet's own MC DRAG curve from the sizes kept on the Bullet

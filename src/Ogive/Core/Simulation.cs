@@ -119,12 +119,21 @@ public sealed class Simulation
             : main;
     }
 
-    /// <summary>Why a result has no numbers, or what to watch, in Ogive's own words. Empty when all is well.</summary>
+    /// <summary>GMP's "compressed charge" load ratio (its <c>Result.CompressedCharge</c>, <c>W.Lv &gt; 1.03</c>, and its
+    /// powder search's note): the fill Ogive calls compressed.</summary>
+    public const double CompressedLoadRatio = 1.03;
+
+    /// <summary>Why a result has no numbers, or what to watch, in Ogive's own words. Empty when all is well. GMP's order
+    /// (its <c>ResultView.Messages</c>): the reasons for no numbers first, then the pressure, then Gordon's notes on a valid
+    /// result (friction below zero with the errors; under 85 % burnt, compressed, hardly fits and shot shell after the
+    /// burnout line). A charge too small or too high gives no numbers in Gordon's model (as Gordon's Reloading Tool): its own
+    /// reason is said, not the general "missing or out of range".</summary>
     public IReadOnlyList<Notice> Notices()
     {
         var r = Result;
         var list = new List<Notice>();
-        if (r.invalidData) list.Add(new(true, Loc.T("Sim.SomeInputsAreMissingOr")));
+        bool chargeSaysWhy = r.PropellantChargeTooSmall || r.PropellantChargeTooHigh;
+        if (r.invalidData && !chargeSaysWhy) list.Add(new(true, Loc.T("Sim.SomeInputsAreMissingOr")));
         if (r.invalidPropellant) list.Add(new(true, Bnp1
             ? Loc.T("Sim.TheBnp1ModelHasNo")
             : Loc.T("Sim.ThePowdersDataIsIncomplete")));
@@ -133,10 +142,15 @@ public sealed class Simulation
             : Loc.T("Sim.TheSimulationDidNotProduce")));
         if (r.Bnp1FastPowder) list.Add(new(false, Loc.T("Sim.ThisPowderIsFasterThan")));
         if (r.PropellantChargeTooHigh) list.Add(new(true, Loc.T("Sim.TheChargeDoesNotFit")));
-        if (r.PropellantChargeTooSmall) list.Add(new(false, Loc.T("Sim.TheChargeIsVerySmall")));
+        if (r.PropellantChargeTooSmall) list.Add(new(true, Loc.T("Sim.ChargeTooSmallNoResult")));
+        if (r.FrictionTooLow) list.Add(new(true, Loc.T("Sim.FrictionBelowZero")));   // an error in Gordon's notes; numbers stay
         if (Level == PressureLevel.Over) list.Add(new(true, Loc.T("Sim.PeakPressureIsAtOr")));
         else if (Level == PressureLevel.Near) list.Add(new(false, Loc.T("Sim.PeakPressureIsWithin10")) { RepeatsBadge = true });
         if (HasNumbers && !r.BurnoutInBarrel) list.Add(new(false, Loc.T("Sim.ThePowderIsStillBurning")));
+        if (r.PoorBurn) list.Add(new(false, Loc.T("Sim.UnderPartBurnt")));
+        if (r.CompressedCharge) list.Add(new(false, Loc.T("Sim.CompressedOver103")));
+        if (r.ImpossibleFill) list.Add(new(false, Loc.T("Sim.HardlyFits")));
+        if (r.ShotShell) list.Add(new(false, Loc.T("Sim.ShotShellExperimental")));
         if (r.GuidedSeatingDepthTooSmall) list.Add(new(false, Loc.T("Sim.TheBulletIsSeatedVery")));
         return list;
     }

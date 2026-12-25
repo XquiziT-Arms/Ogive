@@ -66,6 +66,10 @@
               </WrapPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
                 <CheckBox IsChecked="{Binding ShowOnCard}" Content="{l:T Group.ShowOnCard}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Button x:Name="MergeButton" Classes="o soft" Command="{Binding MergeCommand}" IsEnabled="{Binding CanMerge}" IsVisible="{Binding HasCharges}"
+                        ToolTip.Tip="{Binding MergeTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{l:T Measure.Merge}" AutomationProperties.HelpText="{Binding MergeTip}">
+                  <TextBlock Text="{l:T Measure.Merge}" />
+                </Button>
                 <Button Classes="o soft" Command="{Binding AddChargeCommand}" AutomationProperties.Name="{l:T Measure.AddCharge}">
                   <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="plus" Size="13" /><TextBlock Text="{l:T Measure.AddCharge}" /></StackPanel>
                 </Button>
@@ -74,7 +78,10 @@
                 </Button>
               </StackPanel>
             </Grid>
-            <Grid Grid.Row="1" ColumnDefinitions="1.4*,*,0.6*,*,0.8*,0.8*,*" Margin="20,8,22,6">
+            <StackPanel Grid.Row="1">
+              <TextBlock x:Name="MergeWhy" Classes="small tone-warn" Text="{Binding MergeWhy}" TextWrapping="Wrap" Margin="20,4,20,0"
+                         IsVisible="{Binding MergeWhy, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Grid ColumnDefinitions="1.4*,*,0.6*,*,0.8*,0.8*,*" Margin="20,8,22,6">
               <TextBlock Classes="micro" Text="{l:T Measure.Name}" VerticalAlignment="Bottom" />
               <TextBlock Grid.Column="1" Classes="micro" Text="{Binding ChargeHeader}" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ChargeHeader}" />
               <TextBlock Grid.Column="2" Classes="micro" Text="{l:T Measure.Shots}" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" />
@@ -83,8 +90,9 @@
               <TextBlock Grid.Column="5" Classes="micro" Text="{l:T Measure.EsCaps}" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{l:T Measure.ExtremeSpread}" />
               <TextBlock Grid.Column="6" Classes="micro" Text="{Binding PressureHeader}" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PressureHeader}" />
             </Grid>
-            <ListBox Grid.Row="2" Classes="plain" ItemsSource="{Binding Charges}" SelectedIndex="{Binding Selected}" MaxHeight="232" Margin="8,0,8,10"
-                     AutomationProperties.Name="{Binding SheetTitle}">
+            </StackPanel>
+            <ListBox x:Name="ChargeList" Grid.Row="2" Classes="plain" SelectionMode="Multiple" ItemsSource="{Binding Charges}" SelectedIndex="{Binding Selected}" MaxHeight="232" Margin="8,0,8,10"
+                     AutomationProperties.Name="{Binding SheetTitle}" AutomationProperties.HelpText="{l:T Measure.Merge.Pick}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="v:ChargeRow">
                   <Border Classes="line" Classes.sel="{Binding $parent[ListBoxItem].IsSelected}" Height="30" Padding="12,0,14,0">
@@ -111,8 +119,9 @@
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <c:SegGroup x:Name="MeasureViews" Classes="segments" AutomationProperties.Name="{l:T Measure.Stats.Views}">
                   <StackPanel Orientation="Horizontal">
-                    <c:SegButton Classes="o seg" IsOn="{Binding !ShowStats}" Command="{Binding ShowChronoViewCommand}" Content="{l:T ChronoSim.ChronoVsSim}" />
+                    <c:SegButton Classes="o seg" IsOn="{Binding ShowSim}" Command="{Binding ShowChronoViewCommand}" Content="{l:T ChronoSim.ChronoVsSim}" />
                     <c:SegButton Classes="o seg" IsOn="{Binding ShowStats}" Command="{Binding ShowStatsViewCommand}" Content="{l:T Measure.Stats.Tab}" ToolTip.Tip="{l:T Measure.Stats.Method}" />
+                    <c:SegButton Classes="o seg" IsOn="{Binding ShowShots}" Command="{Binding ShowShotsViewCommand}" Content="{l:T Measure.Chart.Tab}" />
                   </StackPanel>
                 </c:SegGroup>
                 <TextBlock Classes="small muted" Text="{l:T ChronoSim.Running}" IsVisible="{Binding ChronoBusy}" VerticalAlignment="Center" Margin="0,2,0,0" />
@@ -122,7 +131,7 @@
                 <TextBlock Classes="small muted" Text="{Binding Stats.SeLegend}" VerticalAlignment="Center" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                <StackPanel.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasChrono" /><Binding Path="!ShowStats" /></MultiBinding></StackPanel.IsVisible>
+                <StackPanel.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasChrono" /><Binding Path="ShowSim" /></MultiBinding></StackPanel.IsVisible>
                 <StackPanel Orientation="Horizontal" Spacing="7">
                   <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
                   <TextBlock Classes="small muted" Text="{Binding SimLegend}" VerticalAlignment="Center" />
@@ -133,12 +142,12 @@
                 </StackPanel>
               </StackPanel>
             </Grid>
-            <StackPanel Grid.Row="1" Margin="20,4,20,0" Spacing="2" IsVisible="{Binding !ShowStats}">
+            <StackPanel Grid.Row="1" Margin="20,4,20,0" Spacing="2" IsVisible="{Binding ShowSim}">
               <TextBlock Classes="small" Text="{Binding ChronoSummary}" TextWrapping="Wrap" />
               <TextBlock Classes="small muted" Text="{Binding ChronoBest}" TextWrapping="Wrap" IsVisible="{Binding ChronoBest, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
             <Grid Grid.Row="2" ColumnDefinitions="*,320" Margin="8,8,14,10">
-              <Grid.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasChrono" /><Binding Path="!ShowStats" /></MultiBinding></Grid.IsVisible>
+              <Grid.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasChrono" /><Binding Path="ShowSim" /></MultiBinding></Grid.IsVisible>
               <c:LadderChart x:Name="Chart" Model="{Binding ChronoChart}" AutomationProperties.Name="{l:T ChronoSim.ChronoVsSim}" />
               <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="8,4,0,0">
                 <Grid ColumnDefinitions="*,*,*,*" Margin="10,0,10,6">
@@ -162,6 +171,31 @@
                   </ItemsControl>
                 </ScrollViewer>
               </Grid>
+            </Grid>
+            <Grid Grid.Row="1" Grid.RowSpan="2" RowDefinitions="Auto,*" IsVisible="{Binding ShowShots}" Margin="8,8,14,10">
+              <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="4" Margin="12,0,6,4">
+                <c:SegGroup x:Name="ShotScopes" Classes="segments" AutomationProperties.Name="{l:T Measure.Chart.Scope}">
+                  <StackPanel Orientation="Horizontal">
+                    <c:SegButton Classes="o seg" IsOn="{Binding !OneCharge}" Command="{Binding ShowAllChargesCommand}" Content="{l:T Measure.Chart.All}" />
+                    <c:SegButton Classes="o seg" IsOn="{Binding OneCharge}" Command="{Binding ShowOneChargeCommand}" Content="{l:T Measure.Chart.One}" />
+                  </StackPanel>
+                </c:SegGroup>
+                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource Ogive.Velocity}" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{Binding VelocityLegend}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" IsVisible="{Binding ShotPressure}">
+                  <Border Width="7" Height="7" Background="{DynamicResource Ogive.Accent}" VerticalAlignment="Center">
+                    <Border.RenderTransform><RotateTransform Angle="45" /></Border.RenderTransform>
+                  </Border>
+                  <TextBlock Classes="small muted" Text="{Binding PressureLegend}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                  <Line StartPoint="0,0" EndPoint="18,0" Stroke="{DynamicResource Ogive.TextMuted}" StrokeThickness="1.4" StrokeDashArray="4,2,1,2" VerticalAlignment="Center" />
+                  <TextBlock Classes="small muted" Text="{l:T Measure.Chart.Average}" VerticalAlignment="Center" />
+                </StackPanel>
+              </WrapPanel>
+              <c:ShotChart x:Name="ShotPlot" Grid.Row="1" Model="{Binding ShotChart}" AutomationProperties.Name="{l:T Measure.Chart.Tab}" />
             </Grid>
             <Panel Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding ShowStats}">
               <v:MeasureStatsView DataContext="{Binding Stats}" />

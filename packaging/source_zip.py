@@ -26,7 +26,8 @@ ALLOW = ["src", "packaging", "gmp", "docs/formats", "Directory.Build.props", "gl
 # GMP's own source that Ogive's build compiles or embeds from GmpRoot (the projects in gmp/ and Ogive.csproj), taken
 # from GMP's HEAD into gmp-src/ laid out as GMP's root is. The four directories are filtered to what the build reads.
 GMP_ALLOW = ["src/Grt.Core", "src/Grt.DbCodec", "src/Grt.Delta", "src/Grt.Engine", "src/Shared/SqliteImage.cs",
-             "src/Grt.Apply/VersionState.cs", "src/Grt.App/Grt.App.csproj", "src/Grt.App/Assets/PowderSearch", "LICENSE"]
+             "src/Grt.Apply/VersionState.cs", "src/Grt.App/Grt.App.csproj", "src/Grt.App/Assets/PowderSearch",
+             "src/Grt.App/Services/ClipboardImages.cs", "src/Grt.App/Services/ClipboardReader.cs", "LICENSE"]
 GMP_DIRS = ("src/Grt.Core/", "src/Grt.DbCodec/", "src/Grt.Delta/", "src/Grt.Engine/")
 # inside it: the self-test's development examples (the list of GMP's validation loads and the engine results for them),
 # which a release does not carry either

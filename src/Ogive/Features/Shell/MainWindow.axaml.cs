@@ -673,6 +673,15 @@ public sealed partial class MainWindow : Window, IShellHost
         if (shell.ShortcutsOpen) shell.ShortcutsOpen = false; else shell.ShowShortcuts();
     }
 
+    async Task PastePhotoAsync(Ogive.Features.Group.GroupViewModel group)
+    {
+        if (Clipboard is not { } clip) return;
+        (IReadOnlyList<string> Names, Func<string, Task<object?>> Read) data;
+        try { data = await Grt.App.Services.ClipboardReader.OpenAsync(clip); }
+        catch (Exception) { return; }   // the system could not read the clipboard: nothing to paste
+        await group.PastePhotoAsync(data.Names, data.Read);
+    }
+
     void OnKey(object? sender, KeyEventArgs e)
     {
         if (Shell is not { } shell) return;
@@ -763,6 +772,14 @@ public sealed partial class MainWindow : Window, IShellHost
         {
             ToggleSheet(shell);
             e.Handled = true;
+            return;
+        }
+        // Ctrl+V (⌘V) on the shot group sheet pastes a picture as the target photo; a text box keeps its own paste
+        if (e.Key == Key.V && e.KeyModifiers == command && !typing && shell.Group.IsOpen
+            && !(shell.ConfirmOpen || shell.Palette.IsOpen || shell.ShortcutsOpen || shell.Learn.IsOpen || shell.AboutOpen || shell.UpdateOpen))
+        {
+            e.Handled = true;
+            _ = PastePhotoAsync(shell.Group);
             return;
         }
         // Ctrl+F (⌘F on the Mac) inside the help puts the keys in its search box,

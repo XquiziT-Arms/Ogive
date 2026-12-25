@@ -212,6 +212,13 @@ public static class ShotGroups
         }
         catch (FileTooLargeException) { return (null, "Group.PhotoTooBig"); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (null, "Group.PhotoUnreadable"); }
+        return ReadPhoto(data, System.IO.Path.GetFileName(path));
+    }
+
+    /// <summary>The same checks on a picture's bytes (a pasted one has no file).</summary>
+    public static (ShotGroupPicture? Picture, string? Error) ReadPhoto(byte[] data, string name)
+    {
+        if (data.LongLength > MaxPhotoBytes) return (null, "Group.PhotoTooBig");
         try
         {
             using var codec = SkiaSharp.SKCodec.Create(new MemoryStream(data));
@@ -228,7 +235,7 @@ public static class ShotGroups
                 return (null, "Group.PhotoTooBig");
             // The GPS position, camera and dates go before it is kept (orientation stays; the pixels are not touched)
             data = Privacy.PhotoPrivacy.Strip(data);
-            return (new ShotGroupPicture(System.IO.Path.GetFileName(path), type, codec.Info.Width, codec.Info.Height, data), null);
+            return (new ShotGroupPicture(name, type, codec.Info.Width, codec.Info.Height, data), null);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return (null, "Group.PhotoUnreadable"); }
     }

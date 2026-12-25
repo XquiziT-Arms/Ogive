@@ -144,8 +144,8 @@ public sealed class Round30ResultsTests
     }
 
     /// <summary>The note under the load ratio is GMP's flag (Grt.Engine Solver: load ratio over 1.2, or a peak too small
-    /// for the case) or what the number is; Ogive's own bands (good, loose, compressed) are gone. A charge over 1.2 has no
-    /// numbers in GMP either: the canvas then says why in its notice, as GMP's flag list does.</summary>
+    /// for the case) or what the number is; Ogive's own bands (good, loose, compressed) are gone. A charge over 1.2, or one
+    /// too small, has no numbers in GMP either: the canvas then says why in its notice, as GMP's flag list does.</summary>
     [Fact]
     public void The_load_ratio_note_is_GMPs_flag_or_what_the_number_is()
     {
@@ -164,16 +164,18 @@ public sealed class Round30ResultsTests
             {
                 Assert.Equal("", shell.Canvas.FillNote);
                 if (r.PropellantChargeTooHigh) Assert.Contains(shell.Canvas.Notices, n => n.Text == Loc.T("Sim.TheChargeDoesNotFit"));
-                if (r.PropellantChargeTooSmall) Assert.Contains(shell.Canvas.Notices, n => n.Text == Loc.T("Sim.TheChargeIsVerySmall"));
-                seen.Add(r.PropellantChargeTooHigh ? "high" : "none");
+                if (r.PropellantChargeTooSmall) Assert.Contains(shell.Canvas.Notices, n => n.Text == Loc.T("Sim.ChargeTooSmallNoResult"));
+                seen.Add(r.PropellantChargeTooHigh ? "high" : r.PropellantChargeTooSmall ? "small" : "none");
                 continue;
             }
-            string want = r.PropellantChargeTooHigh ? "Canvas.LoadRatioTooHigh" : r.PropellantChargeTooSmall ? "Canvas.LoadRatioTooSmall" : "Canvas.LoadRatioMeans";
+            // a charge too small has no numbers since the engine follows Gordon's there, so it never reaches a fill note
+            Assert.False(r.PropellantChargeTooSmall);
+            string want = r.PropellantChargeTooHigh ? "Canvas.LoadRatioTooHigh" : "Canvas.LoadRatioMeans";
             Assert.Equal(Loc.T(want), shell.Canvas.FillNote);
             seen.Add(want);
         }
         Assert.Contains("Canvas.LoadRatioMeans", seen);
-        Assert.Contains("Canvas.LoadRatioTooSmall", seen);
+        Assert.Contains("small", seen);
         Assert.Contains("high", seen);
         Assert.True(seen.Count >= 3, string.Join(", ", seen));
     }

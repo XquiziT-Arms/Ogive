@@ -93,6 +93,23 @@ public sealed partial class MeasureViewModel : ObservableObject
     public MeasureStats Stats { get; } = new();
     /// <summary>The lower card shows "Spread and trend" in place of Chrono vs Sim.</summary>
     [ObservableProperty] bool _showStats;
+    /// <summary>The lower card shows the shot chart in place of Chrono vs Sim.</summary>
+    [ObservableProperty] bool _showShots;
+    public bool ShowSim => !ShowStats && !ShowShots;
+    partial void OnShowStatsChanged(bool value) { if (value) ShowShots = false; OnPropertyChanged(nameof(ShowSim)); }
+    partial void OnShowShotsChanged(bool value) { if (value) ShowStats = false; OnPropertyChanged(nameof(ShowSim)); }
+    /// <summary>The shot chart shows the chosen charge alone (x = shot number) instead of every charge.</summary>
+    [ObservableProperty] bool _oneCharge;
+    partial void OnOneChargeChanged(bool value) => ShowShotChart();
+    [ObservableProperty] ShotChartModel _shotChart = ShotChartModel.Empty;
+    /// <summary>The shot chart has a pressure to show (its legend).</summary>
+    [ObservableProperty] bool _shotPressure;
+    /// <summary>Merge charges: whether the chosen ones can, and if not, why.</summary>
+    [ObservableProperty] bool _canMerge;
+    [ObservableProperty] string _mergeTip = "";
+    /// <summary>The reason shown under the header while two or more charges are chosen that cannot merge ("" when none).</summary>
+    [ObservableProperty] string _mergeWhy = "";
+    IReadOnlyList<int> _picked = [];
     /// <summary>The chosen charge's SD with its 90 % interval, and the plain warning under 5 shots ("" when none).</summary>
     [ObservableProperty] string _sdRangeText = "";
     [ObservableProperty] string _fewText = "";
@@ -266,6 +283,7 @@ public sealed partial class MeasureViewModel : ObservableObject
             CountText = sheet is null ? "" : Loc.F("Measure.ChargesAndShots", charges.Count, shots);
             Selected = Charges.Count == 0 ? -1 : Math.Clamp(keep < 0 ? 0 : keep, 0, Charges.Count - 1);
             Stats.Show(charges, _units);
+            Pick(Selected < 0 ? [] : [Selected]);
             ShowCharge();
         }
         finally { _showing = false; }
@@ -283,6 +301,44 @@ public sealed partial class MeasureViewModel : ObservableObject
         finally { _showing = false; }
     }
 
+    /// <summary>The charges chosen in the table (the table tells; several with Ctrl/Cmd or Shift).</summary>
+    public void Pick(IReadOnlyList<int> positions)
+    {
+        _picked = positions.Distinct().Order().ToList();
+        var block = Measurements.CanMerge(Sheet?.Charges ?? [], _picked);
+        CanMerge = block == MergeBlock.None;
+        string why = block switch
+        {
+            MergeBlock.Masses => Loc.T("Measure.Merge.Masses"),
+            MergeBlock.Series => Loc.T("Measure.Merge.Series"),
+            MergeBlock.TooFew => Loc.T("Measure.Merge.Pick"),
+            _ => "",
+        };
+        MergeTip = CanMerge ? Loc.T("Measure.Merge.Tip") : why;
+        MergeWhy = block is MergeBlock.Masses or MergeBlock.Series ? why : "";
+    }
+
+    [RelayCommand]
+    void Merge()
+    {
+        if (_session is null || Sheet is not { } t || !CanMerge) return;
+        var picked = _picked;
+        int into = picked[0];
+        string name = Measurements.ChargeName(t.Charges[into], into);
+        bool done = false;
+        Selected = into;
+        Do(d => done = Measurements.Merge(d, t.Id, picked));
+        if (done) Say?.Invoke(Loc.F("Measure.Merge.Done", picked.Count, name));
+    }
+
+    void ShowShotChart()
+    {
+        var charges = Sheet?.Charges ?? [];
+        ShotChart = charges.Count == 0 ? ShotChartModel.Empty
+            : ShotChartModel.Of(charges, OneCharge ? Selected : -1, Format.ChargeUnit(_units), VelocityUnit, PressureUnit);
+        ShotPressure = ShotChart.Pressure != null;
+    }
+
     void ShowCharge()
     {
         var c = ChargeAt(Selected);
@@ -295,6 +351,7 @@ public sealed partial class MeasureViewModel : ObservableObject
         OnPropertyChanged(nameof(ChargeName));
         OnPropertyChanged(nameof(ChargeMass));
         Shots.Clear();
+        ShowShotChart();
         if (c is null) { AvgText = SdText = EsText = PressureText = "–"; SdRangeText = FewText = ""; HasPressure = false; return; }
         for (int i = 0; i < c.Shots.Count; i++)
         {
@@ -314,8 +371,11 @@ public sealed partial class MeasureViewModel : ObservableObject
         FewText = spread.Few ? Loc.F("Measure.Stats.FewShots", spread.Shots) : "";
     }
 
-    [RelayCommand] void ShowChronoView() => ShowStats = false;
+    [RelayCommand] void ShowChronoView() { ShowStats = false; ShowShots = false; }
     [RelayCommand] void ShowStatsView() => ShowStats = true;
+    [RelayCommand] void ShowShotsView() => ShowShots = true;
+    [RelayCommand] void ShowAllCharges() => OneCharge = false;
+    [RelayCommand] void ShowOneCharge() => OneCharge = true;
 
     void PickSheet(int index)
     {
@@ -499,6 +559,8 @@ public sealed partial class MeasureViewModel : ObservableObject
                 : Loc.F("ChronoSim.BestCharge", Format.Charge(best.ChargeKg, _units), ChargeUnitLabel, Speed(bsd), VelocityUnitLabel);
     }
 
+    public string VelocityLegend => Loc.F("Measure.Chart.Velocity", VelocityUnitLabel);
+    public string PressureLegend => Loc.F("Measure.Chart.Pressure", PressureUnitLabel);
     public string SimLegend => Loc.F("ChronoSim.SimulatedIn", VelocityUnitLabel);
     public string MeasuredLegend => Loc.T("ChronoSim.MeasuredAvgSd");
 }

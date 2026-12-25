@@ -321,7 +321,7 @@ public static class TypoCheck
             try { alt = Simulation.RunAt(load, ctx.Settings ?? new Settings(), meant); }
             catch (Exception e) when (e is not OutOfMemoryException) { continue; }
             double f = alt.Result.LoadRatio;
-            if (!double.IsFinite(f) || alt.Result.PropellantChargeTooHigh || f < LowFill) continue;
+            if (!double.IsFinite(f) || alt.Result.PropellantChargeTooHigh || alt.Result.PropellantChargeTooSmall || f < LowFill) continue;   // a slip that gives no result is not offered
             double off = Math.Abs(Math.Log(f / MidFill));
             if (off < nearest) (best, nearest) = ((kind, meant, f), off);
         }

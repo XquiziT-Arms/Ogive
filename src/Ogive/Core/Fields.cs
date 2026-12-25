@@ -21,6 +21,17 @@ public sealed record FieldDef(string Section, string Name, string LabelKey, Quan
     public double Step { get; init; } = 0.01;
     public string PlainUnit { get; init; } = "";
     public double Max { get; init; } = double.PositiveInfinity;
+    /// <summary>GMP's typed-value limits (its FieldCatalog Min/Max, here in the base unit like <see cref="Min"/>: its
+    /// 2000 mm is 2 m; null where it has none): a value typed outside them is refused with a message and the load keeps
+    /// what it had. A value already in a load file is kept as it is, and <see cref="Min"/>/<see cref="Max"/> stay what the
+    /// explorers and the clamps use.</summary>
+    public double? TypedMin { get; init; }
+    public double? TypedMax { get; init; }
+    /// <summary>True when a value (base unit) is one GMP takes typed in.</summary>
+    public bool TypedInRange(double value) =>
+        !(TypedMin is { } lo && value < lo - Slack(lo)) && !(TypedMax is { } hi && value > hi + Slack(hi));
+    // a unit round trip (78.74 in back to metres) must not refuse the limit it shows
+    static double Slack(double limit) => Math.Max(Math.Abs(limit), 1) * 1e-9;
     /// <summary>The value GMP's engine uses when the input is 0 (a powder's temperature coefficients, the pressure
     /// exponent); null for the others.</summary>
     public double? Standard { get; init; }
@@ -46,8 +57,8 @@ public static class Fields
     public static readonly FieldDef StartPressure = new("caliber", "ps", "Fields.StartPressure", Quantity.Pressure, "bar", "Fields.GasPressureAtWhichThe");
     public static readonly FieldDef GrooveDiameter = new("caliber", "Dz", "Bore.GrooveDiameter", Quantity.Length, "mm");
 
-    public static readonly FieldDef BarrelLength = new("gun", "xe", "Ladder.BarrelLength", Quantity.Length, "mm");
-    public static readonly FieldDef Twist = new("gun", "twistlen", "Fields.Twist", Quantity.Length, "mm", "Fields.LengthOfOneFullTurn");
+    public static readonly FieldDef BarrelLength = new("gun", "xe", "Ladder.BarrelLength", Quantity.Length, "mm") { TypedMax = 2.0 };   // GMP: 2000 mm
+    public static readonly FieldDef Twist = new("gun", "twistlen", "Fields.Twist", Quantity.Length, "mm", "Fields.LengthOfOneFullTurn") { TypedMin = 0 };
 
     public static readonly FieldDef BulletWeight = new("projectile", "mp", "Fields.Weight", Quantity.Mass, "g");
     public static readonly FieldDef BulletDiameter = new("projectile", "Dbul", "Fields.Diameter", Quantity.Length, "mm");
@@ -55,7 +66,7 @@ public static class Fields
     public static readonly FieldDef SeatingDepth = new("projectile", "gdepth", "Ladder.SeatingDepth", Quantity.Length, "mm", "Fields.HowDeepTheBulletSits");
 
     public static readonly FieldDef Charge = new("propellant", "mc", "Ladder.Charge", Quantity.Mass, "g");
-    public static readonly FieldDef Temperature = new("propellant", "pt", "Fields.PowderTemperature", Quantity.Temperature, "Cel", Min: -60);
+    public static readonly FieldDef Temperature = new("propellant", "pt", "Fields.PowderTemperature", Quantity.Temperature, "Cel", Min: -60) { TypedMin = -20, TypedMax = 60 };
 
     // ── the rest of GMP's inputs, shown under "All inputs" ────────────────────────────────────────────────────
 
@@ -77,8 +88,8 @@ public static class Fields
     public static readonly FieldDef Cbto = new("projectile", "cbto", "Fields.CbtoCaps", Quantity.Length, "mm");
     public static readonly FieldDef Bbto = new("projectile", "bbto", "Fields.BbtoCaps", Quantity.Length, "mm");
 
-    public static readonly FieldDef Ba = Plain("propellant", "Ba", "Fields.BurnRateBa", "Fields.CombustionCoefficientHowFastThe", 0.005);
-    public static readonly FieldDef K = Plain("propellant", "k", "Fields.HeatRatioK", "Fields.IsentropicExponentOfThePowder", 0.001);
+    public static readonly FieldDef Ba = Plain("propellant", "Ba", "Fields.BurnRateBa", "Fields.CombustionCoefficientHowFastThe", 0.005) with { TypedMin = 0.1, TypedMax = 15 };
+    public static readonly FieldDef K = Plain("propellant", "k", "Fields.HeatRatioK", "Fields.IsentropicExponentOfThePowder", 0.001) with { TypedMin = 1.0001, TypedMax = 1.5 };
     public static readonly FieldDef Qex = Plain("propellant", "Qex", "Fields.HeatOfExplosionQex", "Fields.EnergyReleasedPerMassOf", 10) with { PlainUnit = "kJ/kg" };
     public static readonly FieldDef Eta = Plain("propellant", "eta", "Fields.CovolumeEta", "Fields.VolumeTheGasMoleculesThemselves", 0.01) with { PlainUnit = "cm³/g" };
     public static readonly FieldDef A0 = Plain("propellant", "a0", "Fields.ProgressivityA0", "Fields.BurnProgressionFactorAtThe", 0.01, -100);

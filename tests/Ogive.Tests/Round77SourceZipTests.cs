@@ -91,6 +91,9 @@ public class Round77SourceZipTests
         Put("src/Grt.App/Grt.App.csproj", "<Project><PropertyGroup><Version>9.8.7</Version></PropertyGroup></Project>");
         Put("src/Grt.App/Assets/PowderSearch/style.css", "p{}");
         Put("src/Grt.App/Other.cs", "class O3 {}");
+        Put("src/Grt.App/Services/ClipboardImages.cs", "class I {}");
+        Put("src/Grt.App/Services/ClipboardReader.cs", "class R {}");
+        Put("src/Grt.App/Services/Other.cs", "class O4 {}");
         Put("GordonsReloadingTool.db", "SQLite format 3\0");
         Put("grt-db.secret", "hunter2");
         Put("GRT_DB_KEY.png", "png");
@@ -137,6 +140,7 @@ public class Round77SourceZipTests
         Assert.Contains("dotnet publish src/Ogive -c Release -r win-x64 --self-contained", building);
         // GMP's source: only what the build reads, laid out as GMP's root, from GMP's HEAD
         Assert.Equal(new[] { "gmp-src/LICENSE", "gmp-src/src/Grt.App/Assets/PowderSearch/style.css", "gmp-src/src/Grt.App/Grt.App.csproj", "gmp-src/src/Grt.Core/A.cs",
+                      "gmp-src/src/Grt.App/Services/ClipboardImages.cs", "gmp-src/src/Grt.App/Services/ClipboardReader.cs",
                       "gmp-src/src/Grt.Core/Data/p.csv", "gmp-src/src/Grt.Core/Sub/B.cs", "gmp-src/src/Grt.DbCodec/GrtSecret.targets", "gmp-src/src/Grt.Delta/D.cs",
                       "gmp-src/src/Grt.Engine/E.cs", "gmp-src/src/Grt.Apply/VersionState.cs", "gmp-src/src/Shared/SqliteImage.cs" }.OrderBy(n => n, StringComparer.Ordinal),
             names.Where(n => n.StartsWith("gmp-src/")).OrderBy(n => n, StringComparer.Ordinal));

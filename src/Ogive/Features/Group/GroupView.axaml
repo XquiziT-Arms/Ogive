@@ -24,7 +24,7 @@
         </Grid>
 
         <!-- no sheet yet -->
-        <StackPanel Grid.Row="1" Spacing="12" Margin="26,10,26,30" IsVisible="{Binding NoSheet}" HorizontalAlignment="Left">
+        <StackPanel x:Name="NoSheetArea" Grid.Row="1" Spacing="12" Margin="26,10,26,30" IsVisible="{Binding NoSheet}" HorizontalAlignment="Left" Background="Transparent">
           <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="560" Text="{l:T Group.NoSheets}" />
           <Button Classes="o primary" HorizontalAlignment="Left" Command="{Binding NewSheetCommand}" AutomationProperties.Name="{l:T Group.NewSheetButton}">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -81,7 +81,7 @@
               </c:SegGroup>
             </Grid>
             <!-- the target -->
-            <Border Grid.Row="2" Classes="card" Padding="6" MinHeight="150">
+            <Border x:Name="TargetArea" Grid.Row="2" Classes="card" Padding="6" MinHeight="150">
               <Panel>
                 <c:ShotTargetView x:Name="Target" Picture="{Binding Picture}" Interactive="True" MinHeight="136" NoDrag="{Binding ReferenceMode}"
                                   AutomationProperties.Name="{l:T Group.Target}" Cursor="Cross" />
@@ -108,6 +108,7 @@
                   <TextBlock Text="{l:T Group.LoadPhoto}" />
                 </StackPanel>
               </Button>
+              <TextBlock Classes="small faint" TextWrapping="Wrap" Margin="0,-6,0,0" Text="{Binding PasteHint}" />
               <CheckBox IsChecked="{Binding ShowOnCard}" Content="{l:T Group.ShowOnCard}" />
 
               <!-- the scale: two clicks and a distance -->

@@ -183,6 +183,34 @@ public sealed partial class SpreadChart
     }
 }
 
+public sealed partial class ShotChart
+{
+    protected override object? DataKey => Model;
+
+    protected override ChartTable BuildTable()
+    {
+        var m = Model;
+        var shown = m.Focused is { } one ? [one] : m.Series.ToList();
+        if (shown.All(s => s.Shots.Count == 0)) return ChartTable.Empty;
+        string shot = Loc.T("Measure.Chart.Shot"), name = Loc.T("Measure.Name"), velocity = Loc.F("Measure.Chart.Velocity", m.VelocityUnit),
+            pressure = Loc.F("Measure.Chart.Pressure", m.PressureUnit);
+        var rows = shown.SelectMany(s => s.Shots.Select((d, k) => (IReadOnlyList<string>)new List<string>
+        {
+            s.Name, (k + 1).ToString(Loc.Culture), CW.Value(d.Velocity, 1, ""), CW.Value(d.Pressure, 1, ""),
+            d.Excluded ? Loc.T("Measure.Chart.LeftOut") : "",
+        })).ToList();
+        var words = new List<string>();
+        foreach (var s in shown)
+        {
+            var parts = new List<string> { s.MassText.Length > 0 ? $"{s.Name} ({s.MassText} {m.MassUnit})" : s.Name };
+            if (s.Average(d => d.Velocity) is { } v) parts.Add(CW.Pair(Loc.T("Measure.Chart.Average"), m.AverageText(v, false)));
+            if (s.Average(d => d.Pressure) is { } b) parts.Add(CW.Pair(Loc.T("Measure.Chart.Average"), m.AverageText(b, true)));
+            words.Add(string.Join(", ", parts));
+        }
+        return CW.Table([name, shot, velocity, pressure, Loc.T("Measure.Chart.LeftOut")], rows, words);
+    }
+}
+
 public sealed partial class LotHistoryChart
 {
     protected override object? DataKey => Model;

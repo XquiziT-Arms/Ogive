@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -33,6 +34,13 @@ public sealed partial class GroupView : UserControl
             vm.DistanceText = DistanceBox.Text ?? "";
             e.Handled = true;
         };
+        foreach (Control area in new Control[] { TargetArea, NoSheetArea })
+        {
+            DragDrop.SetAllowDrop(area, true);
+            area.AddHandler(DragDrop.DragEnterEvent, OnPictureDrag);
+            area.AddHandler(DragDrop.DragOverEvent, OnPictureDrag);
+            area.AddHandler(DragDrop.DropEvent, OnPictureDrop);
+        }
         ShotList.AddHandler(GotFocusEvent, (_, e) =>
         {
             if (e.Source is not Button { DataContext: GroupShot shot } b || _vm == null) return;
@@ -44,6 +52,27 @@ public sealed partial class GroupView : UserControl
             _vm = DataContext as GroupViewModel;
             if (_vm != null) _vm.Shots.CollectionChanged += OnShotsChanged;
         };
+    }
+
+    // a load file is left to the window, which opens it
+    static string? DroppedPicture(DragEventArgs e)
+    {
+        var paths = (e.DataTransfer.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+        return paths.Any(Grt.Core.GrtLoadFile.IsLoadPath) ? null : paths.FirstOrDefault();
+    }
+
+    static void OnPictureDrag(object? sender, DragEventArgs e)
+    {
+        if (DroppedPicture(e) == null) return;
+        e.DragEffects = DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    void OnPictureDrop(object? sender, DragEventArgs e)
+    {
+        if (DataContext is not GroupViewModel vm || DroppedPicture(e) is not { } path) return;
+        e.Handled = true;
+        _ = vm.DropPhotoAsync(path);
     }
 
     // rows are set in place, so only a removed row (the last ones) takes buttons away; when the keys were on one of

@@ -31,6 +31,8 @@
     <Compile Include="$(GmpRoot)src/Grt.App/Services/Bnp1Startup.cs" Link="Gmp/Bnp1Startup.cs" />
     <!-- and the unit a GMP input is stored in, for the ladder tests' GMP side -->
     <Compile Include="$(GmpRoot)src/Grt.App/Fields/FileUnits.cs" Link="Gmp/FileUnits.cs" />
+    <!-- and GMP's input limits (its FieldCatalog Min/Max), which Ogive's typed-value limits are held against -->
+    <Compile Include="$(GmpRoot)src/Grt.App/Fields/FieldCatalog.cs" Link="Gmp/FieldCatalog.cs" />
     <!-- GMP's own sample chronograph and trace files (as its import tests write them), for the import parity tests -->
     <Compile Include="$(GmpRoot)tests/TestSupport/ImportFixtures.cs" Link="Gmp/ImportFixtures.cs" />
     <Compile Include="$(GmpRoot)tests/TestSupport/SevenCreedmoorFixture.cs" Link="Gmp/SevenCreedmoorFixture.cs" />

@@ -111,7 +111,7 @@ public sealed record SynthReport(SynthReportHeader Header, IReadOnlyList<SynthTo
                 case PressureLevel.Over: notes.Add(Loc.T("Synth.OverLimit")); danger = true; break;
                 case PressureLevel.Near: notes.Add(Loc.T("Synth.NearLimit")); break;
             }
-            if (r.LoadRatio > 1.05) notes.Add(Loc.T("Synth.RepPress"));
+            if (r.LoadRatio > Simulation.CompressedLoadRatio) notes.Add(Loc.T("Synth.RepPress"));   // GMP's powder search: over 1.03
             if (bltInvalid) notes.Add(Loc.T("Synth.BltInvalid"));
             if (arrow) notes.Add(Loc.T("Synth.RepOutOfSpec"));
         }

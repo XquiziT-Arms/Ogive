@@ -448,12 +448,13 @@ public sealed partial class CanvasViewModel : ObservableObject
         LimitText = sim.MaxAllowedBar > 0 ? Loc.F("Canvas.OfTheLimitValue", Format.Pressure(sim.MaxAllowedBar, _units), Format.Label(pu)) : "";
         FillText = Format.Percent(r.LoadRatio, 1);
         FillRatio = Math.Clamp(r.LoadRatio, 0, 1.15);
-        // No bands of Ogive's own; GMP's two flags, or what the number is
+        // No bands of Ogive's own; GMP's flags, or what the number is. Compressed from GMP's 1.03 (its
+        // "compressed charge" note); a charge too small or too high has no numbers in Gordon's model, so no fill note
         FillNote = r.PropellantChargeTooHigh ? Loc.T("Canvas.LoadRatioTooHigh")
-            : r.LoadRatio > 1 ? Loc.T("Canvas.LoadRatioCompressed")
+            : r.LoadRatio > Simulation.CompressedLoadRatio ? Loc.T("Canvas.LoadRatioCompressed103")
             : r.PropellantChargeTooSmall ? Loc.T("Canvas.LoadRatioTooSmall")
             : Loc.T("Canvas.LoadRatioMeans");
-        FillCompressed = r.PropellantChargeTooHigh || r.LoadRatio > 1;
+        FillCompressed = r.PropellantChargeTooHigh || r.LoadRatio > Simulation.CompressedLoadRatio;
         BurntText = Format.Percent(r.z, 1);
         BurntRatio = Math.Clamp(r.z, 0, 1);
         BurntNote = r.BurnoutInBarrel ? Loc.T("Canvas.AllBurntInBarrel") : Loc.T("Canvas.StillBurningAtTheMuzzle");
