@@ -137,6 +137,19 @@ static partial class Program
                 }
                 Save(win, $"canvas-{tag}");
                 Names(win, "canvas");
+                if (args.Contains("--drag"))   // Only the bullet drag sheet
+                {
+                    // The bullet drag sheet with a nose and meplat typed
+                    shell.OpenBulletDrag();
+                    shell.BulletDrag.NoseText = Ogive.Core.Format.Number(shell.Imperial ? 0.62 : 15.8, shell.Imperial ? 2 : 1);
+                    shell.BulletDrag.MeplatText = Ogive.Core.Format.Number(shell.Imperial ? 0.06 : 1.5, shell.Imperial ? 2 : 1);
+                    Settle(250);
+                    Save(win, $"bulletdrag-{tag}");
+                    Names(win, "bulletdrag");
+                    shell.BulletDrag.Close();
+                    win.Close();
+                    continue;
+                }
                 if (args.Contains("--canvas"))   // only the Canvas and its card: a quick look at the pressure chart and the slider
                 {
                     win.SaveCard(shell.LoadCard()!, Path.Combine(_out, $"load-card-{tag}.png"), CardPaper.A4);
@@ -256,6 +269,14 @@ static partial class Program
                 Save(win, $"wildcat-{tag}");
                 Names(win, "wildcat");
                 shell.Wildcat.Close();
+                // The bullet drag sheet with a nose and meplat typed
+                shell.OpenBulletDrag();
+                shell.BulletDrag.NoseText = Ogive.Core.Format.Number(shell.Imperial ? 0.62 : 15.8, shell.Imperial ? 2 : 1);
+                shell.BulletDrag.MeplatText = Ogive.Core.Format.Number(shell.Imperial ? 0.06 : 1.5, shell.Imperial ? 2 : 1);
+                Settle(250);
+                Save(win, $"bulletdrag-{tag}");
+                Names(win, "bulletdrag");
+                shell.BulletDrag.Close();
                 // A chart popped out into its own window, and the wall view of chosen tiles
                 if (win.PopOuts is { } pop)
                 {

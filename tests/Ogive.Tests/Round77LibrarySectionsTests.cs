@@ -21,7 +21,7 @@ public class Round77LibrarySectionsTests
         ("components", ["OpenBrassCommand", "OpenAllCasesCommand", "OpenBulletsCommand", "OpenLotsCommand", "OpenStockCommand", "OpenCastCommand"]),
         ("gear", ["OpenRiflesCommand", "OpenHandgunsCommand", "OpenOpticsCommand", "OpenSuppressorCommand", "OpenEquipmentCommand"]),
         ("range", ["OpenConditionsCommand", "OpenWeatherCommand", "OpenRangeHandsCommand", "OpenWorkupCommand", "OpenMatchesCommand", "OpenChecklistsCommand", "OpenPaperSheetCommand"]),
-        ("model", ["OpenBarrelTileCommand", "OpenSecondOpinionTileCommand", "OpenManualCommand", "OpenWildcatCommand"]),
+        ("model", ["OpenBarrelTileCommand", "OpenSecondOpinionTileCommand", "OpenManualCommand", "OpenWildcatCommand", "OpenBulletDragCommand"]),
     ];
 
     static readonly string[] NewKeys =
@@ -67,7 +67,7 @@ public class Round77LibrarySectionsTests
     public void Every_Library_tile_is_in_exactly_one_section_and_none_is_left_over()
     {
         var all = XamlSections().SelectMany(x => x.Tiles).ToList();
-        Assert.Equal(34, all.Count);
+        Assert.Equal(35, all.Count);   // + the bullet drag tile
         Assert.Equal(all.Count, all.Distinct().Count());
         // every tile of the page below the welcome (the ones the sections hold) is inside a section block: the only
         // other tiles of the file are the first-run three and the help tile above them
@@ -155,7 +155,7 @@ public class Round77LibrarySectionsTests
         Assert.Equal(7, vm.Setup.Count);
         vm.ShowDatabase(true);
         Assert.Equal(6, vm.Setup.Count);
-        Assert.Equal(["6", "6", "6", "5", "7", "4"], vm.Sections.Select(s => s.CountText));
+        Assert.Equal(["6", "6", "6", "5", "7", "5"], vm.Sections.Select(s => s.CountText));
     }
 
     [Fact]

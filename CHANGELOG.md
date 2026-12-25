@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 13.28.0 (beta)
+
+- Bullet drag from shape (Library ▸ Model, or the command palette): the drag curve and BC of the open load's bullet,
+  worked out from its shape by McCoy's MC DRAG method. Diameter, length, weight and boattail come from the load; type
+  the nose length, the meplat and, if it isn't a tangent ogive, the head shape (RT/R). The sheet shows a drawing to
+  scale, Cd from Mach 0.5 to 4 against G1 and G7, a table of Cd, G1 BC and G7 BC, the twist for a stability factor of
+  1.5, and a warning when the shape is outside what the method was fitted to. It is an estimate: a maker's or measured
+  BC is usually better. "Keep these sizes" saves them in Ogive's own bullets file; the GMP Database is never changed.
+- Built on GMP 1.1.30. The ballistics engine has not changed since 1.1.25.
+
 ## 13.27.0 (beta)
 
 - Pressure charts are coloured by how close they come to the max pressure: clear up to ten times the initial pressure

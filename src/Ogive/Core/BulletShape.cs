@@ -81,4 +81,39 @@ public static class BulletShape
         if (labels.Length.Length > 0) dims.Add(new(labels.Length, 0, length, row));
         return new(body, tail, x1, datum, datumY, dims, length, diameter, estimated) { DiameterLabel = labels.Diameter };
     }
+
+    /// <summary>The bullet as McDrag sees it, all sizes in one unit: a boattail of <paramref name="tail"/> to
+    /// the base diameter, the body, and a nose of <paramref name="nose"/> to a meplat of <paramref name="meplat"/>, its
+    /// curve the head shape <paramref name="rtr"/> (1 tangent ogive, 0 cone, between them a secant ogive). Marks: the
+    /// nose, the boattail and the length, when their words are given. Null when the sizes make no bullet.</summary>
+    public static BulletOutline? Drag(double diameter, double length, double tail, double baseD, double nose, double meplat, double rtr,
+        string lengthLabel = "", string noseLabel = "", string tailLabel = "", string diameterLabel = "")
+    {
+        static bool Ok(double v) => double.IsFinite(v) && v > 0 && v < 1e6;
+        if (!Ok(diameter) || !Ok(length) || !Ok(nose) || nose >= length || !double.IsFinite(rtr) || rtr < 0 || rtr > 1) return null;
+        if (!double.IsFinite(meplat) || meplat < 0 || meplat >= diameter) return null;
+        bool boat = Ok(tail) && Ok(baseD) && baseD < diameter && tail < length - nose;
+        double t = boat ? tail : 0, r = diameter / 2, baseR = boat ? baseD / 2 : r;
+        double x1 = length - nose;
+        var (_, pointed) = McDrag.Ogive(nose / diameter, meplat / diameter, rtr);
+        var top = new List<BulletPoint> { new(0, baseR) };
+        if (boat) top.Add(new(t, r));
+        top.Add(new(x1, r));
+        const int n = 40;
+        for (int i = 1; i <= n; i++)
+        {
+            double x = nose * i / n;
+            top.Add(new(x1 + x, Math.Max(meplat / 2, McDrag.OgiveRadiusAt(x / diameter, pointed, rtr) * diameter)));
+        }
+        if (meplat > 0) top.Add(new(length, meplat / 2));
+        var body = new List<BulletPoint>(top.Count * 2 + 2) { new(0, 0) };
+        body.AddRange(top);
+        if (meplat <= 0) body.Add(new(length, 0));
+        for (int i = top.Count - 1; i >= 0; i--) body.Add(new(top[i].X, -top[i].Y));
+        var dims = new List<BulletDim>();
+        if (noseLabel.Length > 0) dims.Add(new(noseLabel, x1, length, 0));
+        if (boat && tailLabel.Length > 0) dims.Add(new(tailLabel, 0, t, 0));
+        if (lengthLabel.Length > 0) dims.Add(new(lengthLabel, 0, length, 1));
+        return new(body, t, x1, null, 0, dims, length, diameter, false) { DiameterLabel = diameterLabel };
+    }
 }

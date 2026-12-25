@@ -192,6 +192,7 @@ public sealed class FocusTests
             case "optics": shell.Optics.Store = Own(which); shell.OpenOptics(); open = () => shell.Optics.IsOpen; close = shell.Optics.Close; view = () => Find<Ogive.Features.Optics.OpticsView>(window); break;
             case "second-opinion": shell.OpenSecondOpinion(); open = () => shell.SecondOpinion.IsOpen; close = shell.SecondOpinion.Close; view = () => Find<Ogive.Features.SecondOpinion.SecondOpinionView>(window); break;
             case "wildcat": shell.OpenWildcat(); open = () => shell.Wildcat.IsOpen; close = shell.Wildcat.Close; view = () => Find<Ogive.Features.Wildcat.WildcatView>(window); break;
+            case "bulletdrag": shell.OpenBulletDrag(); open = () => shell.BulletDrag.IsOpen; close = shell.BulletDrag.Close; view = () => Find<Ogive.Features.BulletDrag.BulletDragView>(window); break;
             case "privacy": shell.Privacy.Store = Own(which); shell.OpenPrivacy(); open = () => shell.Privacy.IsOpen; close = shell.Privacy.Close; view = () => Find<Ogive.Features.Privacy.PrivacyView>(window); break;
             case "transfer": shell.Transfer.Store = Own(which); shell.Transfer.PrefsFile = () => System.IO.Path.Combine(TestHome.NewFolder("focus-transfer"), "prefs.json"); shell.OpenTransfer(); open = () => shell.Transfer.IsOpen; close = shell.Transfer.Close; view = () => Find<Ogive.Features.Transfer.TransferView>(window); break;
             case "profiles": shell.Profiles.Service = () => new Ogive.Core.Profiles.ProfileService(TestHome.NewFolder("focus-profiles")); shell.OpenProfiles(); open = () => shell.Profiles.IsOpen; close = shell.Profiles.Close; view = () => Find<Ogive.Features.Profiles.ProfilesView>(window); break;
@@ -233,7 +234,7 @@ public sealed class FocusTests
         "notes", "import", "brass", "plan", "stock", "days", "spreads", "explorer", "downrange", "yourdata", "learn", "rifles", "workup", "batch", "cases", "manual",
         "yours", "bullets", "paper", "barrel", "lots", "insights", "typo", "movein", "edithistory",
         "range-hands", "group-stats", "traces", "equipment", "handguns", "cast",
-        "weather", "lessons", "access", "optics", "second-opinion", "wildcat", "privacy", "profiles", "transfer",
+        "weather", "lessons", "access", "optics", "second-opinion", "wildcat", "bulletdrag", "privacy", "profiles", "transfer",
         "checklists", "brass-life", "costs", "flat-spots", "suppressor", "match", "season", "db-change", "find", "trust" }.Select(n => new object[] { n });
 
     [Theory]

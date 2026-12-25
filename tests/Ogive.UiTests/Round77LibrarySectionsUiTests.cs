@@ -92,7 +92,7 @@ public sealed class Round77LibrarySectionsUiTests
             Assert.Equal(Loc.T("Library.OpenAll"), AutomationProperties.GetName(open));
             open.Command!.Execute(null);
             run.Settle();
-            Assert.Equal(34, Tiles(library).Count(t => t.Command != null && t.Command != run.Shell.OpenRecentCommand
+            Assert.Equal(35, Tiles(library).Count(t => t.Command != null && t.Command != run.Shell.OpenRecentCommand
                 && run.Shell.Library.Sections.Any(s => s.Commands.Contains(CommandName(run.Shell, t)))));
             close.Command!.Execute(null);
             run.Settle();

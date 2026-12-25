@@ -314,7 +314,7 @@ public sealed class YearOfUseTests(YearOfUseTests.Year year) : IClassFixture<Yea
             ("Synth", shell.OpenSynth, None), ("Traces", shell.OpenTraces, None),
             ("Transfer", shell.OpenTransfer, None),   // sheet
             ("Trust", shell.OpenTrust, None),
-            ("Typo", shell.OpenTypo, None), ("Weather", shell.OpenWeather, None), ("Wildcat", shell.OpenWildcat, None),
+            ("Typo", shell.OpenTypo, None), ("Weather", shell.OpenWeather, None), ("Wildcat", shell.OpenWildcat, None), ("Bullet drag", shell.OpenBulletDrag, None),
         };
         if (switchesOn) list.Add(("Burn rate", shell.OpenBurnRate, None));
         else list.Add(("Auto Fit", shell.OpenAutoFit, None));

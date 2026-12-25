@@ -187,6 +187,7 @@ public sealed partial class ShellViewModel
         Commands.AddFeature(SecondOpinionActions);
         Commands.AddFeature(ScreensActions);
         Commands.AddFeature(WildcatActions);
+        Commands.AddFeature(BulletDragActions);
         Commands.AddFeature(ChecklistsActions);
         Commands.AddFeature(MatchActions);
         Commands.AddFeature(SuppressorActions);

@@ -419,6 +419,7 @@ static class ScreenChecks
                 ("optics", shell.OpenOptics, () => shell.Optics.Close()),
                 ("second-opinion", () => { shell.OpenSecondOpinion(); Until(() => shell.SecondOpinion.Working.IsCompleted, 20_000); }, () => shell.SecondOpinion.Close()),
                 ("wildcat", shell.OpenWildcat, () => shell.Wildcat.Close()),
+                ("bulletdrag", shell.OpenBulletDrag, () => shell.BulletDrag.Close()),
                 ("privacy", () => { shell.Privacy.Store = () => side; shell.OpenPrivacy(); }, () => shell.Privacy.Close()),
                 ("profiles", shell.OpenProfiles, () => shell.Profiles.Close()),
                 ("transfer", () => { shell.Transfer.Store = () => side; shell.OpenTransfer(); }, () => shell.Transfer.Close()),

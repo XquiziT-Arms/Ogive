@@ -33,7 +33,7 @@ public sealed class PopupScaleTests
         "OpenCalibration", "OpenFind", "OpenInsights", "OpenHandguns", "OpenLots", "OpenManual", "OpenExplain",
         "ShowHelp", "OpenMoveIn", "OpenOptics", "OpenMatches", "OpenPrivacy", "OpenProfiles", "OpenPaperSheet",
         "OpenRifles", "OpenRangeHands", "OpenSecondOpinion", "OpenSpreads", "OpenSeason", "OpenSuppressor", "OpenTraces",
-        "OpenStock", "OpenTypo", "OpenWeather", "OpenTrust", "OpenTransfer", "OpenWorkup", "OpenWildcat", "OpenYours",
+        "OpenStock", "OpenTypo", "OpenWeather", "OpenTrust", "OpenTransfer", "OpenWorkup", "OpenWildcat", "OpenBulletDrag", "OpenYours",
         "ShowShortcuts", "AskPrimerJump", "OpenBore", "OpenSynth", "OpenGroups", "OpenNotes",
     ];
 

@@ -53,6 +53,7 @@
         xmlns:lessons="using:Ogive.Features.Lessons"
         xmlns:access="using:Ogive.Features.Access"
         xmlns:wildcat="using:Ogive.Features.Wildcat"
+        xmlns:bulletdrag="using:Ogive.Features.BulletDrag"
         xmlns:checklists="using:Ogive.Features.Checklists"
         xmlns:matchlog="using:Ogive.Features.Match"
         xmlns:cardextra="using:Ogive.Features.CardExtra"
@@ -403,6 +404,7 @@
     <c:LazyView Grid.RowSpan="3" DataContext="{Binding Access}" Open="{Binding IsOpen}" View="{x:Type access:AccessView}" />
     <c:LazyView Grid.RowSpan="3" DataContext="{Binding SecondOpinion}" Open="{Binding IsOpen}" View="{x:Type second:SecondOpinionView}" />
     <c:LazyView Grid.RowSpan="3" DataContext="{Binding Wildcat}" Open="{Binding IsOpen}" View="{x:Type wildcat:WildcatView}" />
+    <c:LazyView Grid.RowSpan="3" DataContext="{Binding BulletDrag}" Open="{Binding IsOpen}" View="{x:Type bulletdrag:BulletDragView}" />
     <c:LazyView Grid.RowSpan="3" DataContext="{Binding Checklists}" Open="{Binding IsOpen}" View="{x:Type checklists:ChecklistsView}" />
     <c:LazyView Grid.RowSpan="3" DataContext="{Binding Match}" Open="{Binding IsOpen}" View="{x:Type matchlog:MatchView}" />
     <c:LazyView Grid.RowSpan="3" DataContext="{Binding Suppressor}" Open="{Binding IsOpen}" View="{x:Type suppressor:SuppressorView}" />

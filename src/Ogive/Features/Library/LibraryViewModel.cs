@@ -70,7 +70,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         Components = S("components", "Components", ["OpenBrassCommand", "OpenAllCasesCommand", "OpenBulletsCommand", "OpenLotsCommand", "OpenStockCommand", "OpenCastCommand"]);
         Gear = S("gear", "Gear", ["OpenRiflesCommand", "OpenHandgunsCommand", "OpenOpticsCommand", "OpenSuppressorCommand", "OpenEquipmentCommand"]);
         Range = S("range", "Range", ["OpenConditionsCommand", "OpenWeatherCommand", "OpenRangeHandsCommand", "OpenWorkupCommand", "OpenMatchesCommand", "OpenChecklistsCommand", "OpenPaperSheetCommand"]);
-        Model = S("model", "Model", ["OpenBarrelTileCommand", "OpenSecondOpinionTileCommand", "OpenManualCommand", "OpenWildcatCommand"]);
+        Model = S("model", "Model", ["OpenBarrelTileCommand", "OpenSecondOpinionTileCommand", "OpenManualCommand", "OpenWildcatCommand", "OpenBulletDragCommand"]);
         Setup = S("setup", "Setup", ["OpenMoveInCommand", "OpenTransferCommand", "OpenProfilesCommand", "OpenPrivacyCommand", "ShowAccessCommand", "ShowLessonsCommand"]);
         Sections = [Setup, Records, Components, Gear, Range, Model];
     }

@@ -9,6 +9,23 @@ public sealed class BulletFile : SideDoc
 {
     public List<BulletLot> Lots { get; set; } = [];
     public SeatingTools Tools { get; set; } = new();
+    /// <summary>What the bullet drag sheet asks for that GMP's database has no field for (the nose
+    /// length, the meplat and the head shape), one note for each bullet.</summary>
+    public List<BulletShapeNote> Shapes { get; set; } = [];
+}
+
+/// <summary>A bullet's nose (ogive) length, meplat diameter and head shape (RT/R), typed on the drag sheet. The bullet is named as the load
+/// names it, with its diameter (a .308 and a .264 bullet can share a name). Lengths in m.</summary>
+public sealed class BulletShapeNote : SideRecord
+{
+    public string Bullet { get; set; } = "";
+    public double DiameterM { get; set; }
+    public double? NoseM { get; set; }
+    public double? MeplatM { get; set; }
+    /// <summary>The head shape: the tangent ogive's radius over the real one (1 tangent, 0 cone); null for tangent.</summary>
+    public double? RtR { get; set; }
+    /// <summary>"yyyy-MM-dd", the day it was last typed.</summary>
+    public string Date { get; set; } = "";
 }
 
 /// <summary>A lot (a box) of bullets and the measurements of its bullets.</summary>
@@ -66,6 +83,8 @@ public static class BulletLots
     public const double MaxMagazineM = 0.5;
     /// <summary>A comparator offset larger than this either way (m) is a typo.</summary>
     public const double MaxOffsetM = 0.1;
+    /// <summary>The most bullet shape notes kept (the newest).</summary>
+    public const int MaxShapes = 2000;
 
     public static readonly SideKind<BulletFile> Kind = new(Name, Schema, Tidy, Salvage);
 
@@ -87,6 +106,17 @@ public static class BulletLots
         if (t.ComparatorOffsetM is { } o && !OffsetOk(o)) t.ComparatorOffsetM = null;
         if (t.MagazineM is { } mag && !MagazineOk(mag)) t.MagazineM = null;
         if (!SeatingTools.LandsKinds.Contains(t.LandsAs ?? "")) t.LandsAs = SeatingTools.Overall;
+        f.Shapes = (f.Shapes ?? []).Where(n => n != null).ToList();
+        foreach (var n in f.Shapes)
+        {
+            n.Bullet = (n.Bullet ?? "").Trim(); n.Date ??= "";
+            if (!LengthOk(n.DiameterM)) n.DiameterM = 0;
+            if (n.NoseM is { } nose && !LengthOk(nose)) n.NoseM = null;
+            if (n.MeplatM is { } mp && !(double.IsFinite(mp) && mp >= 0 && mp <= MaxBulletM)) n.MeplatM = null;
+            if (n.RtR is { } rt && !(double.IsFinite(rt) && rt >= 0 && rt <= 1)) n.RtR = null;
+        }
+        f.Shapes = f.Shapes.Where(n => n.Bullet.Length > 0 && n.DiameterM > 0 && (n.NoseM != null || n.MeplatM != null || n.RtR != null))
+            .GroupBy(ShapeKey).Select(g => g.Last()).TakeLast(MaxShapes).ToList();
         var ids = new HashSet<string>();
         foreach (var l in f.Lots)
         {
@@ -129,7 +159,13 @@ public static class BulletLots
                 }
                 catch (Exception e) when (Bad(e)) { }
             }
-        return f.Lots.Count > 0 || f.Tools.MagazineM != null || f.Tools.ComparatorOffsetM != null ? f : null;
+        if (root.TryGetProperty("shapes", out var shapes) && shapes.ValueKind == JsonValueKind.Array)
+            foreach (var item in shapes.EnumerateArray())
+            {
+                try { if (item.Deserialize<BulletShapeNote>(SideStore.Json) is { } n) f.Shapes.Add(n); }
+                catch (Exception e) when (Bad(e)) { }
+            }
+        return f.Lots.Count > 0 || f.Shapes.Count > 0 || f.Tools.MagazineM != null || f.Tools.ComparatorOffsetM != null ? f : null;
     }
 
     // a lot with one bad bullet keeps the lot and the bullets that read
@@ -194,4 +230,26 @@ public static class BulletLots
     public static int NextNo(BulletLot l) => l.Pieces.Count == 0 ? 1 : Math.Min(l.Pieces.Max(p => p.No) + 1, MaxNo);
 
     public static void Delete(BulletFile f, string id) => f.Lots.RemoveAll(l => l.Id == id);
+
+    /// <summary>A bullet's note is found by its name (case and outer spaces ignored) and its diameter to 1 µm.</summary>
+    public static string ShapeKey(BulletShapeNote n) => ShapeKey(n.Bullet, n.DiameterM);
+
+    public static string ShapeKey(string bullet, double diameterM) =>
+        (bullet ?? "").Trim().ToUpperInvariant() + "|" + Math.Round(diameterM * 1e6).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public static BulletShapeNote? ShapeOf(BulletFile f, string bullet, double diameterM)
+    {
+        string key = ShapeKey(bullet, diameterM);
+        return f.Shapes.LastOrDefault(n => ShapeKey(n) == key);
+    }
+
+    /// <summary>Keeps the bullet's nose length, meplat and head shape (null clears one); a note with none of them goes.</summary>
+    public static void SetShape(BulletFile f, string bullet, double diameterM, double? noseM, double? meplatM, double? rtr, string date)
+    {
+        string key = ShapeKey(bullet, diameterM);
+        f.Shapes.RemoveAll(n => ShapeKey(n) == key);
+        if (noseM == null && meplatM == null && rtr == null) return;
+        f.Shapes.Add(new BulletShapeNote { Bullet = bullet.Trim(), DiameterM = diameterM, NoseM = noseM, MeplatM = meplatM, RtR = rtr, Date = date });
+        if (f.Shapes.Count > MaxShapes) f.Shapes.RemoveRange(0, f.Shapes.Count - MaxShapes);
+    }
 }

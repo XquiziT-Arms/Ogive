@@ -31,7 +31,7 @@ public sealed class Round76HelpUiTests
         ["Plan"] = "plan", ["Privacy"] = "privacy", ["Profiles"] = "profiles", ["RangeHands"] = "range-hands", ["Rifles"] = "rifles",
         ["Season"] = "season", ["SecondOpinion"] = "second-opinion", ["Spreads"] = "spreads", ["Stock"] = "stock",
         ["Suppressor"] = "suppressor", ["Traces"] = "traces", ["Transfer"] = "transfer", ["Trust"] = "trust", ["Typo"] = "typo", ["Weather"] = "weather",
-        ["Wildcat"] = "wildcat", ["Workup"] = "workup", ["YourData"] = "yourdata",
+        ["Wildcat"] = "wildcat", ["BulletDrag"] = "bulletdrag", ["Workup"] = "workup", ["YourData"] = "yourdata",
         // The 1.0 sheets and Make it yours land on a page that names them
         ["Entry"] = "entry", ["Entries"] = "entries", ["Jump"] = "jump", ["Bore"] = "bore", ["Synth"] = "synth", ["Group"] = "groups",
         ["CardExtra"] = "card", ["BurnRate"] = "burnrate", ["Bnp1List"] = "bnp1list", ["Calib"] = "calib", ["AutoFit"] = "autofit",
@@ -105,7 +105,7 @@ public sealed class Round76HelpUiTests
             ["equipment"] = "gear", ["brass-life"] = "gear", ["costs"] = "gear", ["checklists"] = "gear", ["handguns"] = "gear", ["suppressor"] = "gear",
             ["range-hands"] = "atrange", ["group-stats"] = "atrange", ["optics"] = "atrange", ["weather"] = "atrange", ["match"] = "atrange",
             ["insights"] = "model", ["typo"] = "model", ["trust"] = "model", ["barrel"] = "model", ["traces"] = "model",
-            ["flat-spots"] = "model", ["lessons"] = "model", ["second-opinion"] = "model", ["wildcat"] = "model",
+            ["flat-spots"] = "model", ["lessons"] = "model", ["second-opinion"] = "model", ["wildcat"] = "model", ["bulletdrag"] = "model",
             ["paper"] = "yourfiles", ["find"] = "yourfiles", ["privacy"] = "yourfiles", ["profiles"] = "yourfiles", ["movein"] = "yourfiles",
             ["edithistory"] = "yourfiles", ["access"] = "yourfiles", ["season"] = "yourfiles", ["db-change"] = "yourfiles",
             ["transfer"] = "yourfiles",   // portable mode

@@ -84,7 +84,7 @@ public sealed partial class ShellViewModel
         : Cast.IsOpen ? "bench"
         : Lessons.IsOpen ? "model"
         : Access.IsOpen ? "yourfiles"
-        : SecondOpinion.IsOpen || Wildcat.IsOpen ? "model"
+        : SecondOpinion.IsOpen || Wildcat.IsOpen || BulletDrag.IsOpen ? "model"
         : Checklists.IsOpen ? "gear"
         : Match.IsOpen ? "atrange"
         : Suppressor.IsOpen ? "gear"

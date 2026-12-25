@@ -172,7 +172,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         // the pages are disabled while a sheet holds the load (MainWindow binds to this), so neither Tab nor a screen
         // reader's object navigation reaches the load behind the sheet
         foreach (var sheet in Assists.Cast<System.ComponentModel.INotifyPropertyChanged>()
-                     .Concat([Synth, Group, Notes, CardExtra, Imports, Calib, AutoFit, BurnRate, Bnp1List, Bore, Jump, Brass, Cases, Plan, Stock, Conditions, Spreads, Explorer, Downrange, Traces, Batch, Manual, YourData, GroupStats, FlatSpots, Learn, Lots, Insights, Barrel, Workup, Rifles, Bullets, Cast, RangeMode, Yours, PaperSheet, Typo, MoveIn, EditHistory, RangeHands, Handguns, Equipment, Weather, Optics, Privacy, SecondOpinion, Wildcat, Checklists, Match, Suppressor, Find, Trust, Season, DbChange, Profiles, Transfer]))
+                     .Concat([Synth, Group, Notes, CardExtra, Imports, Calib, AutoFit, BurnRate, Bnp1List, Bore, Jump, Brass, Cases, Plan, Stock, Conditions, Spreads, Explorer, Downrange, Traces, Batch, Manual, YourData, GroupStats, FlatSpots, Learn, Lots, Insights, Barrel, Workup, Rifles, Bullets, Cast, RangeMode, Yours, PaperSheet, Typo, MoveIn, EditHistory, RangeHands, Handguns, Equipment, Weather, Optics, Privacy, SecondOpinion, Wildcat, BulletDrag, Checklists, Match, Suppressor, Find, Trust, Season, DbChange, Profiles, Transfer]))
             sheet.PropertyChanged += (who, e) =>
             {
                 if (e.PropertyName is not ("IsOpen" or null or "")) return;
@@ -282,7 +282,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         ShowLibrary();
         ShowOwnCounts();
         Entries.Relocalize();
-        foreach (var vm in new ObservableObject[] { Entry, Jump, Bore, Synth, Group, Notes, CardExtra, Imports, BurnRate, Bnp1List, Palette, Library, Brass, Cases, Plan, Stock, Conditions, Spreads, Explorer, Downrange, Traces, Batch, Manual, YourData, GroupStats, FlatSpots, Learn, Lots, Insights, Barrel, Workup, Rifles, Bullets, Cast, RangeMode, Yours, PaperSheet, Typo, MoveIn, EditHistory, RangeHands, Handguns, Equipment, Weather, Optics, Privacy, SecondOpinion, Wildcat, Checklists, Match, Suppressor, Find, Trust, Season, DbChange, Profiles, Transfer }.Concat(Assists)) Tell(vm);
+        foreach (var vm in new ObservableObject[] { Entry, Jump, Bore, Synth, Group, Notes, CardExtra, Imports, BurnRate, Bnp1List, Palette, Library, Brass, Cases, Plan, Stock, Conditions, Spreads, Explorer, Downrange, Traces, Batch, Manual, YourData, GroupStats, FlatSpots, Learn, Lots, Insights, Barrel, Workup, Rifles, Bullets, Cast, RangeMode, Yours, PaperSheet, Typo, MoveIn, EditHistory, RangeHands, Handguns, Equipment, Weather, Optics, Privacy, SecondOpinion, Wildcat, BulletDrag, Checklists, Match, Suppressor, Find, Trust, Season, DbChange, Profiles, Transfer }.Concat(Assists)) Tell(vm);
         Bnp1List.Relocalize();
         Brass.Relocalize();
         Cases.Relocalize();
@@ -327,6 +327,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Access.Relocalize();
         SecondOpinion.Relocalize();
         Wildcat.Relocalize();
+        BulletDrag.Relocalize();
         Checklists.Relocalize();
         Match.Relocalize();
         Suppressor.Relocalize();
@@ -476,12 +477,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public string ThemeIcon => Dark ? "sun" : "moon";
     /// <summary>Any overlay is open: a sheet, a question, Your entries, New entry, the tour, the search box, About,
     /// Shortcuts or the model panel. Nothing the user did not just ask for opens or changes the load under one.</summary>
-    public bool AnyOverlay => Palette.IsOpen || AboutOpen || ConfirmOpen || Entry.IsOpen || Entries.IsOpen || Jump.IsOpen || Bore.IsOpen || Assists.Any(a => a.IsOpen) || Synth.IsOpen || Group.IsOpen || Notes.IsOpen || CardExtra.IsOpen || Imports.IsOpen || BurnRate.IsOpen || Bnp1List.IsOpen || Calib.IsOpen || AutoFit.IsOpen || Brass.IsOpen || Cases.IsOpen || Plan.IsOpen || Stock.IsOpen || Conditions.IsOpen || Spreads.IsOpen || Explorer.IsOpen || Downrange.IsOpen || Traces.IsOpen || Batch.IsOpen || Manual.IsOpen || YourData.IsOpen || GroupStats.IsOpen || FlatSpots.IsOpen || Learn.IsOpen || Lots.IsOpen || Insights.IsOpen || Barrel.IsOpen || Workup.IsOpen || Rifles.IsOpen || Bullets.IsOpen || Cast.IsOpen || RangeMode.IsOpen || Yours.IsOpen || PaperSheet.IsOpen || Typo.IsOpen || MoveIn.IsOpen || EditHistory.IsOpen || RangeHands.IsOpen || Handguns.IsOpen || Equipment.IsOpen || Weather.IsOpen || Lessons.IsOpen || Access.IsOpen || Optics.IsOpen || Privacy.IsOpen || SecondOpinion.IsOpen || Wildcat.IsOpen || Checklists.IsOpen || Match.IsOpen || Suppressor.IsOpen || Find.IsOpen || Trust.IsOpen || Season.IsOpen || DbChange.IsOpen || Profiles.IsOpen || Transfer.IsOpen || ModelOpen || ShortcutsOpen || TourOpen || UpdateOpen;
+    public bool AnyOverlay => Palette.IsOpen || AboutOpen || ConfirmOpen || Entry.IsOpen || Entries.IsOpen || Jump.IsOpen || Bore.IsOpen || Assists.Any(a => a.IsOpen) || Synth.IsOpen || Group.IsOpen || Notes.IsOpen || CardExtra.IsOpen || Imports.IsOpen || BurnRate.IsOpen || Bnp1List.IsOpen || Calib.IsOpen || AutoFit.IsOpen || Brass.IsOpen || Cases.IsOpen || Plan.IsOpen || Stock.IsOpen || Conditions.IsOpen || Spreads.IsOpen || Explorer.IsOpen || Downrange.IsOpen || Traces.IsOpen || Batch.IsOpen || Manual.IsOpen || YourData.IsOpen || GroupStats.IsOpen || FlatSpots.IsOpen || Learn.IsOpen || Lots.IsOpen || Insights.IsOpen || Barrel.IsOpen || Workup.IsOpen || Rifles.IsOpen || Bullets.IsOpen || Cast.IsOpen || RangeMode.IsOpen || Yours.IsOpen || PaperSheet.IsOpen || Typo.IsOpen || MoveIn.IsOpen || EditHistory.IsOpen || RangeHands.IsOpen || Handguns.IsOpen || Equipment.IsOpen || Weather.IsOpen || Lessons.IsOpen || Access.IsOpen || Optics.IsOpen || Privacy.IsOpen || SecondOpinion.IsOpen || Wildcat.IsOpen || BulletDrag.IsOpen || Checklists.IsOpen || Match.IsOpen || Suppressor.IsOpen || Find.IsOpen || Trust.IsOpen || Season.IsOpen || DbChange.IsOpen || Profiles.IsOpen || Transfer.IsOpen || ModelOpen || ShortcutsOpen || TourOpen || UpdateOpen;
     /// <summary>A sheet that holds the active load is open (the assistants, synthesis, shot groups, card extras,
     /// calibration, Auto Fit, burn rate, bore, primer jump). Such a sheet is modal, as GMP's dialogs and windows are: no
     /// tab switch, tab close, new, open, palette or undo/redo runs behind it, so what it writes is always the load shown.</summary>
     public bool SheetHoldsLoad => Assists.Any(a => a.IsOpen) || Synth.IsOpen || Group.IsOpen || Notes.IsOpen || CardExtra.IsOpen || Imports.IsOpen || Calib.IsOpen
-        || AutoFit.IsOpen || BurnRate.IsOpen || Bnp1List.IsOpen || Bore.IsOpen || Jump.IsOpen || Brass.IsOpen || Cases.IsOpen || Plan.IsOpen || Stock.IsOpen || Conditions.IsOpen || Spreads.IsOpen || Explorer.IsOpen || Downrange.IsOpen || Traces.IsOpen || Batch.IsOpen || Manual.IsOpen || YourData.IsOpen || GroupStats.IsOpen || FlatSpots.IsOpen || Learn.IsOpen || Lots.IsOpen || Insights.IsOpen || Barrel.IsOpen || Workup.IsOpen || Rifles.IsOpen || Bullets.IsOpen || Cast.IsOpen || RangeMode.IsOpen || Yours.IsOpen || PaperSheet.IsOpen || Typo.IsOpen || MoveIn.IsOpen || EditHistory.IsOpen || RangeHands.IsOpen || Handguns.IsOpen || Equipment.IsOpen || Weather.IsOpen || Lessons.IsOpen || Access.IsOpen || Optics.IsOpen || Privacy.IsOpen || SecondOpinion.IsOpen || Wildcat.IsOpen || Checklists.IsOpen || Match.IsOpen || Suppressor.IsOpen || Find.IsOpen || Trust.IsOpen || Season.IsOpen || DbChange.IsOpen || Profiles.IsOpen || Transfer.IsOpen;
+        || AutoFit.IsOpen || BurnRate.IsOpen || Bnp1List.IsOpen || Bore.IsOpen || Jump.IsOpen || Brass.IsOpen || Cases.IsOpen || Plan.IsOpen || Stock.IsOpen || Conditions.IsOpen || Spreads.IsOpen || Explorer.IsOpen || Downrange.IsOpen || Traces.IsOpen || Batch.IsOpen || Manual.IsOpen || YourData.IsOpen || GroupStats.IsOpen || FlatSpots.IsOpen || Learn.IsOpen || Lots.IsOpen || Insights.IsOpen || Barrel.IsOpen || Workup.IsOpen || Rifles.IsOpen || Bullets.IsOpen || Cast.IsOpen || RangeMode.IsOpen || Yours.IsOpen || PaperSheet.IsOpen || Typo.IsOpen || MoveIn.IsOpen || EditHistory.IsOpen || RangeHands.IsOpen || Handguns.IsOpen || Equipment.IsOpen || Weather.IsOpen || Lessons.IsOpen || Access.IsOpen || Optics.IsOpen || Privacy.IsOpen || SecondOpinion.IsOpen || Wildcat.IsOpen || BulletDrag.IsOpen || Checklists.IsOpen || Match.IsOpen || Suppressor.IsOpen || Find.IsOpen || Trust.IsOpen || Season.IsOpen || DbChange.IsOpen || Profiles.IsOpen || Transfer.IsOpen;
     /// <summary>A sheet that holds the load, or New entry / Your entries, is open. New entry saves
     /// the load it was opened on, so no tab switch, new, open, close, undo, pin or handed-over file runs behind it.</summary>
     public bool HoldsLoadOrEntry => SheetHoldsLoad || Entry.IsOpen || Entries.IsOpen;
@@ -630,6 +631,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Lessons.SetUnits(Units);
         SecondOpinion.SetUnits(Units);
         Wildcat.SetUnits(Units);
+        BulletDrag.SetUnits(Units);
         Match.SetUnits(Units);
         Suppressor.SetUnits(Units);
         Season.SetUnits(Units);
@@ -964,6 +966,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (Access.IsOpen) { Access.Close(); return true; }
         if (SecondOpinion.IsOpen) { SecondOpinion.Close(); return true; }
         if (Wildcat.IsOpen) { Wildcat.Close(); return true; }
+        if (BulletDrag.IsOpen) { BulletDrag.Close(); return true; }
         if (Checklists.IsOpen) { Checklists.Close(); return true; }
         if (Match.IsOpen) { Match.Close(); return true; }
         if (Suppressor.IsOpen) { Suppressor.Close(); return true; }
@@ -1649,6 +1652,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (Access.IsOpen) Access.Close();
         if (SecondOpinion.IsOpen) SecondOpinion.Close();
         if (Wildcat.IsOpen) Wildcat.Close();
+        if (BulletDrag.IsOpen) BulletDrag.Close();
         if (Checklists.IsOpen) Checklists.Close();
         if (Match.IsOpen) Match.Close();
         if (Suppressor.IsOpen) Suppressor.Close();
