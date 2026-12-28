@@ -64,4 +64,43 @@ public sealed class LabradarLxImportTests
         var shots = charge.Elements().Where(e => e.Name.LocalName == "shot").ToList();
         Assert.Equal(["true", ""], shots.Select(s => (string?)s.Attribute("showtrackdiagraminreport") ?? ""));
     }
+
+    // the LX multiple-series export: "sep=;", a "Shot ID" table and V-columns with their unit (made-up values)
+    const string SepSeries = """
+        sep=;
+        Device ID;LLXA0000000;;
+
+        Series No;002;;
+        Total number of shots;0002;;
+
+        Projectile Weight;150.00;grain;
+
+        Shot ID;V0;V9.15m;Ke0;Ke9.15m;PF9.15m;BC G1;BC G7;Date;Time
+        ;fps;fps;j;j;
+        0001;2701.50;2690.25;3300.00;3270.00;405.00;0.500;0.250;2026-04-22;09:29;
+        0002;2698.75;2688.00;3290.00;3260.00;404.00;0.510;0.255;2026-04-22;09:29;
+
+        """;
+
+    [Fact]
+    public void An_LX_multiple_series_file_imports_in_metres_and_its_shots_file_is_left_out()
+    {
+        string dir = TestHome.NewFolder("import-lx-sep");
+        string lx = Path.Combine(dir, "LX");
+        Directory.CreateDirectory(lx);
+        File.WriteAllText(Path.Combine(lx, "series2.csv"), SepSeries);
+        File.WriteAllText(Path.Combine(lx, "series2Shots.csv"), "Series;Shot ID\n2;1\n");
+
+        var files = MeasureImport.FolderFiles(dir, out var problem);
+        Assert.Null(problem);
+        Assert.Equal([Path.Combine(lx, "series2.csv")], files);
+
+        var doc = GrtLoadFile.Open(GmpLoads.Path_(GmpLoads.Examples[0]));
+        var plan = MeasureImport.Read(doc, ImportDevice.LabradarFile, [Path.Combine(lx, "series2.csv")]);
+        var file = Assert.Single(plan.Files);
+        Assert.Null(file.Problem);
+        Assert.Equal((1, 2), (file.Charges, file.Shots));
+        var charge = Assert.Single(plan.Charges);
+        Assert.Equal(("V0;V9.15", "m"), (Uri.UnescapeDataString((string?)charge.Attribute("menu") ?? ""), (string?)charge.Attribute("menuunit")));
+    }
 }

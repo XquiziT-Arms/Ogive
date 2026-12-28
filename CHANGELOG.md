@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 13.31.2 (beta)
+
+- A Labradar LX series file saved with "sep=;" (a "Shot ID" table with V0 and V9.15m columns, as in a multiple-series
+  export) now imports, in metres; before, it gave "No measurements found". The seriesNShots.csv files beside it are
+  left out.
+- Built on GMP 1.1.61; the ballistics engine is unchanged, so every result stays the same.
+
 ## 13.31.1 (beta)
 
 - A Labradar LX series stays in metres as the file writes it (V0, V9.14 and so on), with the track diagram's distances
