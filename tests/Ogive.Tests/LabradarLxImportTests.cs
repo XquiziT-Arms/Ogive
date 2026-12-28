@@ -7,7 +7,7 @@ using TestSupport;
 namespace Ogive.Tests;
 
 /// <summary>Import Labradar folder finds a Labradar LX's series file and reads it with the
-/// Shot&lt;n&gt;.csv tracks beside it, through GMP's own readers; the LX's summary file is not taken as a series.</summary>
+/// Shot&lt;n&gt;.csv tracks beside it, through GMP's own readers; the LX's summary file is not taken as a series, and the series keeps its metre distances.</summary>
 public sealed class LabradarLxImportTests
 {
     const string Series = """
@@ -58,7 +58,10 @@ public sealed class LabradarLxImportTests
         var file = Assert.Single(plan.Files);
         Assert.Null(file.Problem);
         Assert.Equal((1, 2), (file.Charges, file.Shots));
-        var shots = Assert.Single(plan.Charges).Elements().Where(e => e.Name.LocalName == "shot").ToList();
+        var charge = Assert.Single(plan.Charges);
+        // the LX writes its distances in metres (9.14 m is 10 yd), so the series stays in metres as written
+        Assert.Equal(("V0;V9.14", "m"), (Uri.UnescapeDataString((string?)charge.Attribute("menu") ?? ""), (string?)charge.Attribute("menuunit")));
+        var shots = charge.Elements().Where(e => e.Name.LocalName == "shot").ToList();
         Assert.Equal(["true", ""], shots.Select(s => (string?)s.Attribute("showtrackdiagraminreport") ?? ""));
     }
 }

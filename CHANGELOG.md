@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 13.31.1 (beta)
+
+- A Labradar LX series stays in metres as the file writes it (V0, V9.14 and so on), with the track diagram's distances
+  in m; before, a series whose distances were whole yards (9.14 m = 10 yd) was shown in yards. Files imported before
+  keep their yards; import them again for metres.
+- Built on GMP 1.1.59; the ballistics engine is unchanged, so every result stays the same.
+
 ## 13.31.0 (beta)
 
 - Import Labradar file and Import Labradar folder also read the Labradar LX's series files (Series9.csv and the like):
