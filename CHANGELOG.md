@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 13.31.0 (beta)
+
+- Import Labradar file and Import Labradar folder also read the Labradar LX's series files (Series9.csv and the like):
+  one series per file with its shots, speeds, date and time, and the Shot1.csv, Shot2.csv… files beside it add the
+  track diagrams.
+- Garmin Xero files saved by the ShotView app in another language, such as German (decimal commas), now import.
+- Built on GMP 1.1.57; the ballistics engine is unchanged, so every result stays the same.
+
 ## 13.30.1 (beta)
 
 - Chart axis numbers of 100,000 and more (pressure in psi or kPa) are no longer cut off at the chart's left edge.
