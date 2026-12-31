@@ -184,7 +184,7 @@ public class Round77SourceZipTests
     [InlineData("a 10.0.x.x address", "// host 10.0.99.19\n")]
     [InlineData("the home state", "// near Colo" + "rado\n")]
     [InlineData("a private key", "// -----BEGIN RSA PRIV" + "ATE KEY-----\n")]
-    [InlineData("a GitHub token", "// ghp_0123456789abcdef0123456789abcdef0123\n")]
+    [InlineData("a GitHub token", "// gh" + "p_0123456789abcdef0123456789abcdef0123\n")]
     [InlineData("a key or token assignment", "var api_key = \"abcdef0123456789abcdef\";\n")]
     public void The_guard_trips_on_a_planted_line_in_a_file(string why, string line)
     {

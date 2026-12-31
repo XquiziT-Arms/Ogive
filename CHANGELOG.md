@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 13.31.3 (beta)
+
+- A Labradar LX set to another language, such as French, writes its headings in that language; Import Labradar file
+  and Import Labradar folder now read these files like the English ones, with the shot tracks beside them. Before,
+  they found no measurements.
+- Built on GMP 1.1.68; the ballistics engine is unchanged, so every result stays the same.
+
 ## 13.31.2 (beta)
 
 - A Labradar LX series file saved with "sep=;" (a "Shot ID" table with V0 and V9.15m columns, as in a multiple-series
