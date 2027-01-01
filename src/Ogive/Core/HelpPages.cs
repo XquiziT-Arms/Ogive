@@ -78,7 +78,7 @@ public static class HelpPages
         new("lots", "library"),
         new("days", "clock"),
         new("yourdata", "save"),
-        new("downrange", "target"),
+        new("downrange", "target", "HelpR1338.downrange.Truing"),   // BC truing
         new("spreads", "sliders"),
         new("explorer", "search"),
         // The sheets added in 2.1 to 2.4 (range mode's help is the Workup guide's)

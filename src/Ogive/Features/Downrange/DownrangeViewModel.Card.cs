@@ -34,11 +34,14 @@ public sealed partial class DownrangeViewModel
         string sight = $"{Format.Number(DropDef.FromBase(st.SightHeightM), Math.Max(0, DropDef.Decimals - 1))} {DropUnit}";
         string zero = $"{F(RangeDef.FromBase(st.ZeroRangeM), 0)} {RangeUnit}";
         string kind = r.Shot.Kind == DragKind.G7 ? "G7" : "G1";
+        bool trued = TruedOn(Shown);   // A trued drag is marked so on the card
+        if (trued) kind = Loc.F("Downrange.TruedKind", kind);
         string mass = $"{Format.In(r.Shot.MassKg, mu, mu.Decimals)} {Format.Label(mu)}";
         string air = st.UseAltitude ? Loc.F("Downrange.CondAltitude", Box(Altitude, st.AltitudeM)) : Loc.F("Downrange.CondPressure", Box(Pressure, st.PressurePa));
         var lines = new List<string>
         {
-            r.Shot.Kind == DragKind.Shape ? Loc.F("Downrange.CondShotShape", zero, sight, mass)   // No BC, the shape's curve
+            r.Shot.Kind == DragKind.Shape && trued ? Loc.F("Downrange.CondShotShapeTrued", zero, sight, mass, Format.Number(r.Shot.DragScale, 3))
+            : r.Shot.Kind == DragKind.Shape ? Loc.F("Downrange.CondShotShape", zero, sight, mass)   // No BC, the shape's curve
                 : Loc.F("Downrange.CondShot", zero, sight, kind, Format.Number(r.Shot.Bc, 3), mass),
             Loc.F("Downrange.CondAir", Box(Temperature, st.TemperatureC), air, Format.Number(st.HumidityPct, 0),
                 Box(Wind, st.WindSpeedMs), Format.Number(st.WindDirectionDeg, 0)),

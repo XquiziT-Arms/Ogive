@@ -171,7 +171,8 @@ public sealed partial class DownrangeViewModel : ObservableObject
     public DownrangeBox Direction { get; }
     public DownrangeBox Bc { get; }
     public IReadOnlyList<DownrangeBox> Boxes { get; }
-    public IReadOnlyList<DownrangeChoice> DragChoices { get; }
+    /// <summary>Auto, G1, G7, Shape, and Trued while the load has a trued drag.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<DownrangeChoice> DragChoices { get; }
     public System.Collections.ObjectModel.ObservableCollection<DownrangeChoice> DayChoices { get; } = [];
 
     /// <summary>Ranges and altitude (and air pressure and wind, through RangeDays): the range row.</summary>
@@ -279,6 +280,7 @@ public sealed partial class DownrangeViewModel : ObservableObject
         DragChoices[1].Title = "G1";
         DragChoices[2].Title = "G7";
         DragChoices[3].Title = Loc.T("Downrange.DragShape");
+        RelabelTruing();
         SetHeaders();
         OnPropertyChanged(nameof(ModelNote));
         RelabelSpread();
@@ -392,6 +394,7 @@ public sealed partial class DownrangeViewModel : ObservableObject
         OnPropertyChanged(nameof(HasDraft));
         Fly(s, r, state);
         ShowScope();
+        ShowTruing(s, r);
     }
 
     // ── GMP's wind clock ──────────────────────────────────────────────────────────────────────────
@@ -525,10 +528,18 @@ public sealed partial class DownrangeViewModel : ObservableObject
     /// and the typed BC, else the load's for the table.</summary>
     internal static (DragKind Kind, double Bc) DragOf(LoadDownrange r, LoadBc load)
     {
+        // The trued drag, when it is chosen and kept (else the load's, as Auto)
+        if (r.Drag == Trued && r.Trued is { } t) return t.Drag == Shape ? (DragKind.Shape, 0) : (t.Drag == G7 ? DragKind.G7 : DragKind.G1, t.Value);
         if (r.Drag == Shape) return (DragKind.Shape, 0);   // No BC, the bullet's own curve
         var kind = r.Drag == G1 ? DragKind.G1 : r.Drag == G7 ? DragKind.G7 : load.Auto;
         return (kind, r.Bc > 0 ? r.Bc : load.Of(kind));
     }
+
+    /// <summary>The scale on the shape curve's drag: the trued one when a trued shape drag is chosen, else 1.</summary>
+    internal static double ScaleOf(LoadDownrange r) => r.Drag == Trued && r.Trued is { Drag: Shape } t ? t.Value : 1.0;
+
+    /// <summary>The trued drag is chosen and kept.</summary>
+    static bool TruedOn(LoadDownrange r) => r.Drag == Trued && r.Trued != null;
 
     void Fly(LoadSession? s, LoadDownrange r, BallisticCalcState state)
     {
@@ -539,8 +550,8 @@ public sealed partial class DownrangeViewModel : ObservableObject
         var (kind, bc) = DragOf(r, bcs);
         string none = Loc.T("Downrange.NoBcValue");
         string g1 = bcs.G1 > 0 ? Format.Number(bcs.G1, 3) : none, g7 = bcs.G7 > 0 ? Format.Number(bcs.G7, 3) : none;
-        BcUsed = kind != DragKind.Shape;
-        BcNote = BcUsed ? Loc.F("Downrange.BcOwn", g1, g7) : Loc.T("Downrange.BcShape");
+        BcUsed = kind != DragKind.Shape && !TruedOn(r);
+        BcNote = TruedOn(r) ? TruedLine(r.Trued!) : BcUsed ? Loc.F("Downrange.BcOwn", g1, g7) : Loc.T("Downrange.BcShape");
         Bc.Placeholder = BcUsed && bcs.Of(kind) > 0 ? Format.Editable(Format.Number(bcs.Of(kind), 3)) : "";
         // the muzzle velocity: GMP's engine on the load (run once per load and temperature)
         double? dayT = DayTemp;
@@ -575,7 +586,7 @@ public sealed partial class DownrangeViewModel : ObservableObject
         else if (!(bc > 0)) { ClearResult(Loc.F("Downrange.NoBc", kind.ToString())); return; }
         if (!(mass > 0)) { ClearResult(Loc.T("Downrange.NoMass")); return; }
         if (Core.Downrange.Ranges(state) is not { } ranges) { ClearResult(Loc.F("Downrange.BadRows", Format.Number(Core.Downrange.MaxRows, 0))); return; }
-        var shot = new DownrangeShot(state, kind, bc, v, mass, spin, shape);
+        var shot = new DownrangeShot(state, kind, bc, v, mass, spin, shape, ScaleOf(r));
         var result = Core.Downrange.Solve(shot, ranges);
         if (result == null) { ClearResult(Loc.T("Downrange.NoSolution")); return; }
         Result = result;

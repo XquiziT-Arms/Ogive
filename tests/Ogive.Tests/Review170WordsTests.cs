@@ -109,6 +109,10 @@ public sealed class Review170WordsTests
         ["Downrange.TransonicOnly"] = "0", ["Downrange.VelocityDay"] = "0", ["Downrange.VelocityOwn"] = "0",
         // The load's twist, bullet diameter and length, each a value with its unit
         ["Downrange.AeroJumpFrom"] = "012", ["Downrange.AeroJumpFromEstimate"] = "012",
+        // BC truing's row number ("Row 3"), the date it was trued, the drag table (G1, G7) and the BC bounds
+        ["Downrange.TruingRowBad"] = "0", ["Downrange.TruingSameRange"] = "0", ["Downrange.TruingNotSlower"] = "0", ["Downrange.TruingInsideZero"] = "0",
+        ["Downrange.TruingNotBelow"] = "0", ["Downrange.TruingNoBc"] = "012", ["Downrange.TruingNoScale"] = "012", ["Downrange.BcTruedSpeeds"] = "1",
+        ["Downrange.BcTruedDrops"] = "1", ["Downrange.TruingFor"] = "0", ["Downrange.TruedKind"] = "0",
         ["Explain.Spoken"] = "0", ["Explain.Title"] = "0", ["Explorer.CsvFileName"] = "0", ["Explorer.FromYou"] = "1",
         ["Explorer.OpenRowName"] = "0", ["Explorer.Opened"] = "0", ["Explorer.Seek.CeilingFirst"] = "01",
         ["Explorer.Seek.ChargeForPressure"] = "0", ["Explorer.Seek.ChargeForVelocity"] = "0",

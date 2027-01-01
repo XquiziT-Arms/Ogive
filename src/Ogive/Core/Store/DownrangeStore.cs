@@ -48,6 +48,36 @@ public sealed class LoadDownrange : SideRecord
     /// <summary>The barrel's rifling turns to the left (GMP's "Right-hand twist" unticked); false, GMP's default, is
     /// a right-hand twist, so a file without it reads as right-hand.</summary>
     public bool LeftTwist { get; set; }
+    /// <summary>The drag trued from the user's own speeds or drops (null: none). Kept here, with the load's
+    /// downrange inputs; the load and the database keep their own BC. <see cref="Drag"/> = <see cref="DownrangeStore.Trued"/>
+    /// flies it.</summary>
+    public TruedDrag? Trued { get; set; }
+}
+
+/// <summary>A drag trued from what was measured. <see cref="Drag"/> is the table it is for
+/// (<see cref="DownrangeStore.G1"/>, <see cref="DownrangeStore.G7"/> or <see cref="DownrangeStore.Shape"/>) and
+/// <see cref="Value"/> its BC (lb/in²), or for a shape curve the scale on its drag. <see cref="Method"/> is
+/// <see cref="DownrangeStore.Speeds"/> or <see cref="DownrangeStore.Drops"/>, <see cref="Date"/> the day it was found
+/// (yyyy-MM-dd). The points it came from are kept to show again: distance (m) and speed (m/s), or range (m) and drop (an
+/// angle in radians for <see cref="Unit"/> moa or mil, else m under the line of sight); <see cref="MuzzleVelocity"/> is the
+/// speed a drop truing was flown from (m/s; 0 for speeds). <see cref="Day"/> is the range day chosen when it was found.</summary>
+public sealed class TruedDrag
+{
+    public string Drag { get; set; } = "";
+    public double Value { get; set; }
+    public string Method { get; set; } = "";
+    public string Date { get; set; } = "";
+    public string Unit { get; set; } = "";
+    public double MuzzleVelocity { get; set; }
+    public List<TruedPoint> Points { get; set; } = [];
+    public string Day { get; set; } = "";
+}
+
+/// <summary>One measured point of a trued drag (see <see cref="TruedDrag"/>).</summary>
+public sealed class TruedPoint
+{
+    public double RangeM { get; set; }
+    public double Value { get; set; }
 }
 
 public static class DownrangeStore
@@ -55,6 +85,12 @@ public static class DownrangeStore
     public const string Name = "downrange";
     public const int Schema = 1;
     public const string G1 = "g1", G7 = "g7", Shape = "shape";
+    /// <summary>The drag choice that flies the record's <see cref="LoadDownrange.Trued"/>, and its methods and
+    /// drop units.</summary>
+    public const string Trued = "trued", Speeds = "speeds", Drops = "drops";
+    public static readonly IReadOnlyList<string> DropUnits = ["moa", "mil", "in", "cm"];
+    /// <summary>The most points a truing keeps.</summary>
+    public const int MaxPoints = 10;
     /// <summary>The highest BC kept (lb/in²): a slip is held without overflowing anything.</summary>
     public const double MaxBc = 10;
 
@@ -100,6 +136,30 @@ public static class DownrangeStore
         (to.WindSpeedMs, to.WindFromDeg, to.Drag, to.Bc, to.Day) = (from.WindSpeedMs, from.WindFromDeg, from.Drag, from.Bc, from.Day);
         to.Scope = from.Scope;
         (to.AeroJump, to.LeftTwist) = (from.AeroJump, from.LeftTwist);
+        to.Trued = CopyOf(from.Trued);
+    }
+
+    /// <summary>A trued drag's own copy (null for none).</summary>
+    public static TruedDrag? CopyOf(TruedDrag? t) => t == null ? null : new()
+    {
+        Drag = t.Drag, Value = t.Value, Method = t.Method, Date = t.Date, Unit = t.Unit, MuzzleVelocity = t.MuzzleVelocity,
+        Points = (t.Points ?? []).Where(p => p != null).Select(p => new TruedPoint { RangeM = p.RangeM, Value = p.Value }).ToList(), Day = t.Day,
+    };
+
+    /// <summary>A trued drag as it reads: a known table, a value in range (a BC up to <see cref="MaxBc"/>, a shape
+    /// scale from 0.05 to 20), a known method, and only points that read; else null (none).</summary>
+    public static TruedDrag? Checked(TruedDrag? t)
+    {
+        if (t == null || t.Drag is not (G1 or G7 or Shape) || t.Method is not (Speeds or Drops)) return null;
+        if (!double.IsFinite(t.Value) || !(t.Value > 0) || t.Value > (t.Drag == Shape ? 20 : MaxBc) || t.Drag == Shape && t.Value < 0.05) return null;
+        var c = CopyOf(t)!;
+        c.Date ??= "";
+        c.Day ??= "";
+        c.Unit = c.Method == Drops && DropUnits.Contains(c.Unit ?? "") ? c.Unit! : c.Method == Drops ? "moa" : "";
+        c.MuzzleVelocity = double.IsFinite(c.MuzzleVelocity) && c.MuzzleVelocity > 0 && c.MuzzleVelocity < 3000 ? c.MuzzleVelocity : 0;
+        c.Points = c.Points.Where(p => double.IsFinite(p.RangeM) && p.RangeM >= 0 && p.RangeM <= 5000 && double.IsFinite(p.Value)
+            && Math.Abs(p.Value) < 5000).Take(MaxPoints).ToList();
+        return c;
     }
 
     public static LoadDownrange Copy(LoadDownrange r)
@@ -123,7 +183,8 @@ public static class DownrangeStore
             (l.SightHeightM, l.ZeroRangeM, l.RangeStartM, l.RangeStepM, l.RangeMaxM) = (s.SightHeightM, s.ZeroRangeM, s.RangeStartM, s.RangeStepM, s.RangeMaxM);
             (l.TemperatureC, l.PressurePa, l.AltitudeM, l.HumidityPct) = (s.TemperatureC, s.PressurePa, s.AltitudeM, s.HumidityPct);
             (l.WindSpeedMs, l.WindFromDeg) = (s.WindSpeedMs, s.WindDirectionDeg);
-            l.Drag = l.Drag is G1 or G7 or Shape ? l.Drag : "";
+            l.Trued = Checked(l.Trued);
+            l.Drag = l.Drag is G1 or G7 or Shape || l.Drag == Trued && l.Trued != null ? l.Drag : "";
             l.Bc = double.IsFinite(l.Bc) && l.Bc > 0 && l.Bc <= MaxBc ? l.Bc : 0;
             l.Day ??= "";
             l.Scope ??= "";
@@ -175,6 +236,7 @@ public static class DownrangeStore
                     case "scope": l.Scope = p.Value.GetString() ?? ""; break;
                     case "aeroJump": l.AeroJump = p.Value.GetBoolean(); break;
                     case "leftTwist": l.LeftTwist = p.Value.GetBoolean(); break;
+                    case "trued": l.Trued = p.Value.Deserialize<TruedDrag>(SideStore.Json); break;
                 }
             }
             catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or OverflowException) { }

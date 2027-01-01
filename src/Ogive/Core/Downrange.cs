@@ -28,9 +28,11 @@ public sealed record LoadBc(double G1, double G7)
 /// <summary>One shot to fly: the conditions (GMP's own <see cref="BallisticCalcState"/>: sight height, zero, rows, air,
 /// wind, and the aerodynamic jump and twist hand), the drag table and BC, the muzzle velocity (m/s), the bullet's mass
 /// (kg) and the bullet and twist GMP's aerodynamic jump needs (null: the load has none, or the jump is off).
-/// With <see cref="DragKind.Shape"/> the shot flies <paramref name="Shape"/> and its BC is not used.</summary>
+/// With <see cref="DragKind.Shape"/> the shot flies <paramref name="Shape"/> and its BC is not used.
+/// <paramref name="DragScale"/> scales the drag (GMP's ShotInputs.DragScale): a shape curve trued from measured
+/// speeds or drops; 1, the default, leaves the flight exactly as before.</summary>
 public sealed record DownrangeShot(BallisticCalcState Conditions, DragKind Kind, double Bc, double MuzzleVelocity, double MassKg,
-    DownrangeSpin? Spin = null, ShapeDrag? Shape = null);
+    DownrangeSpin? Spin = null, ShapeDrag? Shape = null, double DragScale = 1.0);
 
 /// <summary>What GMP's ballistic calculator gives its exterior solver for the bullet's spin, from the
 /// load as its boxes default to it: the bullet's diameter (GMP's dbul), the barrel's twist (one turn in twistlen) and the
@@ -133,6 +135,7 @@ public static class Downrange
             EnableAeroJump = false,
             EnableCoriolis = false,
         };
+        if (shot.DragScale != 1.0) inputs = inputs with { DragScale = inputs.DragScale * shot.DragScale };
         if (!s.AeroJump) return inputs;
         return inputs with
         {
@@ -222,10 +225,10 @@ public static class Downrange
     };
 
     /// <summary>GMP's integrator for the shot, built as its Solver builds it for level fire: GMP's drag table, air and wind,
-    /// level gravity, no Coriolis, and GMP's ShotInputs' default drag scale and time step.</summary>
+    /// level gravity, no Coriolis, and GMP's ShotInputs' default drag scale (times the shot's own) and time step.</summary>
     public static Ext.PointMassIntegrator Integrator(DownrangeShot shot) =>
         new(Drag(shot), Air(shot.Conditions), Wind(shot.Conditions), null, new Ext.Vec3(0.0, -9.80665, 0.0),
-            GmpDefaults.DragScale, GmpDefaults.TimeStep);
+            GmpDefaults.DragScale * shot.DragScale, GmpDefaults.TimeStep);
 
     /// <summary>Flies <paramref name="mv"/> at the fixed bore angle <paramref name="thetaRad"/> with GMP's integrator and
     /// samples each range (ascending) as GMP's Solver samples its rows. Ranges not reached within <paramref name="maxTime"/>

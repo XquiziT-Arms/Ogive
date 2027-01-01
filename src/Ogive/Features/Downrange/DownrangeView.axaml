@@ -272,6 +272,75 @@
               </WrapPanel>
             </StackPanel>
 
+            <!-- BC truing from the user's own speeds or drops; a value kept is the drag choice Trued -->
+            <Border x:Name="TruingSection" Classes="card" Padding="16,14" IsVisible="{Binding !HasLoadNote}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="micro" Text="{l:T Downrange.TruingCaps}" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Downrange.TruingIntro}" />
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding TruingFor}" />
+                <WrapPanel Orientation="Horizontal">
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,14,4" AutomationProperties.Name="{l:T Downrange.TruingCaps}">
+                    <ItemsControl ItemsSource="{Binding TruingMethods}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:DownrangeChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" Padding="12,0" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).ChooseTruingMethodCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                  <c:SegGroup Classes="segments" HorizontalAlignment="Left" Margin="0,0,0,4" IsVisible="{Binding ByDrops}" AutomationProperties.Name="{Binding TruingValueHead}">
+                    <ItemsControl ItemsSource="{Binding TruingUnits}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:DownrangeChoice">
+                          <c:SegButton Classes="o seg" IsOn="{Binding On}" Padding="12,0" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                       Command="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).ChooseTruingUnitCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </c:SegGroup>
+                </WrapPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding ByDrops}">
+                  <TextBlock Classes="micro" Text="{l:T Downrange.TruingMv}" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBox Classes="field" Width="120" Text="{Binding TruingMv}" PlaceholderText="{Binding TruingMvPlaceholder}"
+                             AutomationProperties.Name="{l:T Downrange.TruingMv}" ToolTip.Tip="{l:T Downrange.TruingMvHint}" AutomationProperties.HelpText="{l:T Downrange.TruingMvHint}" />
+                    <TextBlock Classes="small muted" Text="{Binding TruingMvUnit}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T Downrange.TruingMvHint}" />
+                  <TextBlock Classes="small" TextWrapping="Wrap" Text="{l:T Downrange.TruingDropsWarn}" />
+                </StackPanel>
+                <Grid x:Name="TruingTable" ColumnDefinitions="150,150,150" HorizontalAlignment="Left">
+                  <TextBlock Classes="micro" Text="{Binding TruingRangeHead}" Margin="0,0,14,4" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Classes="micro" Text="{Binding TruingValueHead}" Margin="0,0,14,4" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="2" Classes="micro" Text="{Binding TruingModelHead}" Margin="0,0,14,4" TextWrapping="Wrap" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding TruingRows}" Margin="0,-4,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="n:TruingRow">
+                      <Grid ColumnDefinitions="150,150,150" HorizontalAlignment="Left" Margin="0,0,0,6">
+                        <TextBox Classes="field" Classes.bad="{Binding Bad}" Margin="0,0,14,0" Text="{Binding Range}"
+                                 AutomationProperties.Name="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).TruingRangeHead}" />
+                        <TextBox Grid.Column="1" Classes="field" Classes.bad="{Binding Bad}" Margin="0,0,14,0" Text="{Binding Value}"
+                                 AutomationProperties.Name="{Binding $parent[UserControl].((n:DownrangeViewModel)DataContext).TruingValueHead}" />
+                        <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding Model}" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="o primary" Margin="0,0,8,6" Command="{Binding FindTruingCommand}" Content="{l:T Downrange.TruingFind}" />
+                  <Button Classes="o" Margin="0,0,8,6" Command="{Binding KeepTruingCommand}" IsEnabled="{Binding CanKeepTruing}" Content="{l:T Downrange.TruingKeep}"
+                          ToolTip.Tip="{l:T Downrange.TruingKeepTip}" AutomationProperties.HelpText="{l:T Downrange.TruingKeepTip}" />
+                  <Button Classes="o soft" Margin="0,0,8,6" Command="{Binding RemoveTruingCommand}" IsVisible="{Binding HasTrued}" IsEnabled="{Binding CanEdit}" Content="{l:T Downrange.TruingRemove}" />
+                </WrapPanel>
+                <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding TruingText}" IsVisible="{Binding HasTruingText}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{Binding TruedText}" IsVisible="{Binding HasTruedText}" />
+              </StackPanel>
+            </Border>
+
             <!-- the vertical spread: Monte Carlo of the muzzle velocity, flown down range -->
             <Border x:Name="SpreadSection" Classes="card" Padding="16,14">
               <StackPanel Spacing="8">

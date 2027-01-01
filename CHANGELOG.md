@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 13.38.0 (beta)
+
+- True the BC: a new card on the Downrange sheet finds the BC that matches your own shots, from speeds at two or
+  more distances (a chronograph near the muzzle and a second one or a radar further out) or from drops measured past
+  the zero (MOA, mil, inches or cm), in the sheet's air and wind (a range day's too). With the bullet's shape chosen
+  it trues a factor on the shape curve's drag. One point is matched exactly, several by least squares. Keep it stores
+  the value with the load's downrange settings, marked trued with the date and method, as a new drag choice, Trued;
+  the load's BC and the database are never changed, and Auto, G1, G7 and Shape fly exactly as before. A drop truing
+  also takes in any error in the muzzle velocity, the zero or the scope's clicks, so get the muzzle velocity right
+  first. Suggested by Scotty-B.
+
 ## 13.37.0 (beta)
 
 - Built on GMP 1.1.78; About shows GMP engine 1.1.78. GMP 1.1.78's change is to GMP's own report designer, which
