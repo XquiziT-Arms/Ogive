@@ -55,15 +55,17 @@ The apps are not signed or notarised, so Windows and macOS warn the first time.
   1. Unzip it with Finder (double-click the zip) and put the `Ogive` folder where you want to keep it. Other unzip
      tools can leave parts out, and macOS then says Ogive.app is damaged.
   2. Open **Terminal** (press Cmd+Space, type `Terminal`, press Return).
-  3. Type this, with a space at the end, and **don't press Return yet**:
+  3. Drag the file `Unblock Ogive.command` from that folder onto the Terminal window, then press Return. Terminal
+     says "Done: Ogive is unblocked." (Double-clicking that file doesn't work: macOS blocks it too.)
+  4. Double-click `Ogive.app`.
 
-     ```
-     xattr -dr com.apple.quarantine 
-     ```
+  Or by hand, in place of step 3: type this, with a space at the end, and **don't press Return yet**:
 
-  4. Drag the `Ogive` folder from Finder onto the Terminal window, then press Return. If it worked, Terminal shows
-     no message.
-  5. Double-click `Ogive.app`.
+  ```
+  xattr -dr com.apple.quarantine 
+  ```
+
+  then drag the `Ogive` folder onto the Terminal window and press Return. If it worked, Terminal shows no message.
 
   This tells macOS that you trust this download; it doesn't change any other macOS setting. If you skip it, macOS may
   say that it can't check the app or that the app is damaged. If you see that message, choose Cancel or Done, not Move

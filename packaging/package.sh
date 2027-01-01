@@ -115,6 +115,8 @@ case "$rid" in
     sed "s/@VERSION@/$version/g" "$here/mac/Info.plist" >"$bundle/Info.plist" && plutil -lint -s "$bundle/Info.plist" || exit 1
     cp "$here/Ogive.icns" "$bundle/Resources/Ogive.icns" || exit 1
     cp "$here/mac/OgiveSelfTest" "$stage/Ogive/OgiveSelfTest" && chmod 755 "$stage/Ogive/OgiveSelfTest" "$bundle/MacOS/Ogive" || exit 1
+    # beside Ogive.app: dragged onto Terminal, it clears the download block from this Ogive folder only (READ ME.txt)
+    cp "$here/mac/Unblock Ogive.command" "$stage/Ogive/Unblock Ogive.command" && chmod 755 "$stage/Ogive/Unblock Ogive.command" || exit 1
     if [ -n "$sign_id" ] || [ "$sign_test" = 1 ]; then
       # Inside out, never --deep: each file in Contents/MacOS but the apphost (the dylibs are Mach-O; codesign
       # keeps the .dll and .json files' signatures in extended attributes, as --deep did), then the bundle, which signs
@@ -184,9 +186,17 @@ list=$(unzip -Z1 "$out/$name.zip") || { rm -f "$out/$name.zip"; exit 1; }
 case "$rid" in
   osx-*) needs=(Ogive/Ogive.app/Contents/Info.plist Ogive/Ogive.app/Contents/MacOS/Ogive Ogive/Ogive.app/Contents/MacOS/Ogive.dll
       Ogive/Ogive.app/Contents/MacOS/Ogive.runtimeconfig.json Ogive/Ogive.app/Contents/Resources/Ogive.icns
-      Ogive/Ogive.app/Contents/_CodeSignature/CodeResources Ogive/OgiveSelfTest) ;;
+      Ogive/Ogive.app/Contents/_CodeSignature/CodeResources Ogive/OgiveSelfTest "Ogive/Unblock Ogive.command") ;;
   linux-*) needs=(Ogive/Ogive Ogive/Ogive.dll Ogive/Ogive.runtimeconfig.json Ogive/OgiveSelfTest Ogive/install.sh Ogive/Ogive.png) ;;
   *) needs=(Ogive/Ogive.exe Ogive/Ogive.dll Ogive/OgiveSelfTest.exe Ogive/Ogive.runtimeconfig.json) ;;
+esac
+# the Mac's scripts beside Ogive.app must keep their run bit in the zip (Finder's unzip and ditto put it back)
+case "$rid" in
+  osx-*)
+    for script in Ogive/OgiveSelfTest "Ogive/Unblock Ogive.command"; do
+      unzip -Z "$out/$name.zip" "$script" 2>/dev/null | grep -q '^-rwx' || { echo "package: $script is not executable in the zip" >&2; rm -f "$out/$name.zip"; exit 1; }
+    done
+    ;;
 esac
 # GMP's Database folder, exactly: its files and no others, where this system's program looks for it
 case "$rid" in osx-*) db_in=Ogive/Ogive.app/Contents/MacOS/Database/ ;; *) db_in=Ogive/Database/ ;; esac

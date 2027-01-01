@@ -169,6 +169,59 @@ public sealed class Round81PlatformTests
         }
     }
 
+    static (int Code, string Said) Sh(string script, string folder)
+    {
+        var start = new ProcessStartInfo("/bin/sh") { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = folder };
+        start.ArgumentList.Add(script);
+        using var run = Process.Start(start)!;
+        string said = run.StandardOutput.ReadToEnd() + run.StandardError.ReadToEnd();
+        run.WaitForExit();
+        return (run.ExitCode, said);
+    }
+
+    static string Xattr(params string[] args)
+    {
+        var start = new ProcessStartInfo("/usr/bin/xattr") { RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in args) start.ArgumentList.Add(a);
+        using var run = Process.Start(start)!;
+        string said = run.StandardOutput.ReadToEnd();
+        run.StandardError.ReadToEnd();
+        run.WaitForExit();
+        return said;
+    }
+
+    [Fact]
+    public void The_Mac_unblock_script_clears_the_download_block_from_its_own_Ogive_folder_only()
+    {
+        string script = Read("packaging", "mac", "Unblock Ogive.command");
+        Assert.StartsWith("#!/bin/sh\n", script);
+        Assert.DoesNotContain("sudo", script);
+        Assert.DoesNotContain("com.apple.provenance", script);
+        Assert.Contains("xattr -dr com.apple.quarantine \"$dir\"", script);
+        Assert.Contains("Done: Ogive is unblocked.", script);
+        if (!OperatingSystem.IsWindows())
+            Assert.Equal((UnixFileMode)0b111_101_101, File.GetUnixFileMode(Path.Combine(Root(), "packaging", "mac", "Unblock Ogive.command")) & (UnixFileMode)0b111_111_111);
+        if (!OperatingSystem.IsMacOS() || !File.Exists("/usr/bin/xattr")) { Assert.Skip("macOS's xattr"); return; }
+        // an unzipped Ogive folder, in a folder with a space in its name, marked as a download the way Safari marks it
+        string folder = Path.Combine(TestHome.NewFolder("r81-unblock"), "my downloads", "Ogive");
+        Put(Path.Combine(folder, "Ogive.app", "Contents", "MacOS", "Ogive"), "program", true);
+        Put(Path.Combine(folder, "Unblock Ogive.command"), script, true);
+        Xattr("-rw", "com.apple.quarantine", "0083;6770a000;Safari;", folder);
+        Assert.Contains("com.apple.quarantine", Xattr("-lr", folder));
+        var (code, said) = Sh(Path.Combine(folder, "Unblock Ogive.command"), Path.GetTempPath());
+        Assert.Equal(0, code);
+        Assert.Contains("Done: Ogive is unblocked.", said);
+        Assert.DoesNotContain("com.apple.quarantine", Xattr("-lr", folder));
+        // away from Ogive.app it refuses and leaves everything as it was
+        string alone = TestHome.NewFolder("r81-unblock-alone");
+        Put(Path.Combine(alone, "Unblock Ogive.command"), script, true);
+        Xattr("-rw", "com.apple.quarantine", "0083;6770a000;Safari;", alone);
+        (code, said) = Sh(Path.Combine(alone, "Unblock Ogive.command"), alone);
+        Assert.Equal(1, code);
+        Assert.Contains("next to Ogive.app", said);
+        Assert.Contains("com.apple.quarantine", Xattr("-lr", alone));
+    }
+
     // ── package.sh per system ───────────────────────────────────────────────────────────────────────────────────
 
     static string MustNot()
@@ -244,8 +297,12 @@ public sealed class Round81PlatformTests
         Assert.Contains("case \"$rid\" in win-x64|osx-arm64|osx-x64|linux-x64) ;; *)", package);
         Assert.Contains("rid=\"${1:-win-x64}\"", package);   // no argument: the Windows build, as before
         foreach (var need in new[] { "Ogive/Ogive.app/Contents/Info.plist", "Ogive/Ogive.app/Contents/MacOS/Ogive", "Ogive/Ogive.app/Contents/Resources/Ogive.icns",
-                     "Ogive/Ogive.app/Contents/_CodeSignature/CodeResources", "Ogive/OgiveSelfTest", "Ogive/install.sh", "Ogive/Ogive.png", "Ogive/OgiveSelfTest.exe" })
+                     "Ogive/Ogive.app/Contents/_CodeSignature/CodeResources", "Ogive/OgiveSelfTest", "Ogive/install.sh", "Ogive/Ogive.png", "Ogive/OgiveSelfTest.exe",
+                     "Ogive/Unblock Ogive.command" })
             Assert.Contains(need, package);
+        // the unblock script goes beside Ogive.app, runnable, and the zip check refuses a zip where it lost the bit
+        Assert.Contains("cp \"$here/mac/Unblock Ogive.command\" \"$stage/Ogive/Unblock Ogive.command\" && chmod 755 \"$stage/Ogive/Unblock Ogive.command\"", package);
+        Assert.Contains("grep -q '^-rwx'", package);
         Assert.Contains("codesign --force --deep --sign - \"$stage/Ogive/Ogive.app\"", package);
         Assert.Contains("codesign --verify --deep --strict \"$stage/Ogive/Ogive.app\"", package);
         // the signatures of the .dll and .json files in Contents/MacOS are extended attributes: the zip keeps them as Finder does
@@ -375,7 +432,8 @@ public sealed class Round81PlatformTests
         Assert.DoesNotContain("no Mac or Linux build", english["Readme.Platforms"]);
         Assert.Contains("fonts-noto-cjk", english["Readme.Linux.Platforms"]);   // a minimal Linux has no CJK font: the self-test fails ja, zh and ko without one
         string[] kept = ["Ogive.app", "OgiveSelfTest", "xattr -dr com.apple.quarantine", "~/Library/Application Support/Ogive", "./install.sh", "./install.sh --uninstall",
-            "~/.config/Ogive", "$XDG_CONFIG_HOME/Ogive", "osx-arm64", "osx-x64", "x86_64", "libfontconfig1", "libicu74", "libx11-6", "libice6", "libsm6", "fonts-noto-cjk", "Noto Sans CJK", "ditto -x -k"];
+            "~/.config/Ogive", "$XDG_CONFIG_HOME/Ogive", "osx-arm64", "osx-x64", "x86_64", "libfontconfig1", "libicu74", "libx11-6", "libice6", "libsm6", "fonts-noto-cjk", "Noto Sans CJK", "ditto -x -k",
+            "Unblock Ogive.command", "Done: Ogive is unblocked."];
         foreach (var langFile in Directory.GetFiles(Path.Combine(Root(), "src", "Ogive", "Lang"), "*.json"))
         {
             string code = Path.GetFileNameWithoutExtension(langFile);

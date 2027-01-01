@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 13.34.1 (beta)
+
+- The macOS zips have an `Unblock Ogive.command` script beside Ogive.app. Open Terminal, drag the script onto it and
+  press Return: it clears the download block from that Ogive folder only (no password, no other macOS setting), so
+  you no longer type the xattr command. READ ME.txt keeps the typed command as a fallback. Suggested by MarcoB.
+- Built on GMP 1.1.73, as 13.34.0; results are unchanged.
+
 ## 13.34.0 (beta)
 
 - Built on GMP 1.1.73; About shows GMP engine 1.1.73. Results are unchanged.
