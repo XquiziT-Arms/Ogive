@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 13.37.0 (beta)
+
+- Built on GMP 1.1.78; About shows GMP engine 1.1.78. GMP 1.1.78's change is to GMP's own report designer, which
+  Ogive doesn't use; Ogive's workup report prints as before. Results are unchanged.
+
 ## 13.36.0 (beta)
 
 - Caldwell app .csv import: Import on the Measure page now reads the .csv the current Caldwell app exports (one
