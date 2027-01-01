@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 13.34.0 (beta)
+
+- Built on GMP 1.1.73; About shows GMP engine 1.1.73. Results are unchanged.
+
 ## 13.33.0 (beta)
 
 - Ogive now runs on .NET 10 (was .NET 8, whose support ended in November 2026); the zips carry .NET 10.0.16, and
