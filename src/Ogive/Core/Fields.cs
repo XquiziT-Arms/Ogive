@@ -90,7 +90,10 @@ public static class Fields
 
     public static readonly FieldDef Ba = Plain("propellant", "Ba", "Fields.BurnRateBa", "Fields.CombustionCoefficientHowFastThe", 0.005) with { TypedMin = 0.1, TypedMax = 15 };
     public static readonly FieldDef K = Plain("propellant", "k", "Fields.HeatRatioK", "Fields.IsentropicExponentOfThePowder", 0.001) with { TypedMin = 1.0001, TypedMax = 1.5 };
-    public static readonly FieldDef Qex = Plain("propellant", "Qex", "Fields.HeatOfExplosionQex", "Fields.EnergyReleasedPerMassOf", 10) with { PlainUnit = "kJ/kg" };
+    /// <summary>Qex has GMP's SpecificEnergy quantity, so a click on its unit shows J/g (the same
+    /// number); the file keeps kJ/kg. PlainUnit stays for the places that name its stored unit.</summary>
+    public static readonly FieldDef Qex = new("propellant", "Qex", "Fields.HeatOfExplosionQex", Quantity.SpecificEnergy, "kJ/kg", "Fields.EnergyReleasedPerMassOf")
+        { Step = 10, PlainUnit = "kJ/kg" };
     public static readonly FieldDef Eta = Plain("propellant", "eta", "Fields.CovolumeEta", "Fields.VolumeTheGasMoleculesThemselves", 0.01) with { PlainUnit = "cm³/g" };
     public static readonly FieldDef A0 = Plain("propellant", "a0", "Fields.ProgressivityA0", "Fields.BurnProgressionFactorAtThe", 0.01, -100);
     public static readonly FieldDef A1 = Plain("propellant", "a1", "Fields.ProgressivityA1", "Fields.BurnProgressionFactorSecondPart", 0.01, -100);

@@ -155,6 +155,7 @@ public class FieldUnitsTests
         Assert.True(shell.OpenPath(Load(0)));
         shell.SetAllUnits(false);
         shell.SwitchFieldUnit(Fields.Charge);          // gr, the rest metric
+        shell.SwitchFieldUnit(Fields.SolidDensity);    // g/cm³ (next after kg/m³)
         shell.SwitchFieldUnit(Fields.SolidDensity);    // lb/ft³ for Pc only
 
         shell.SetAllUnits(true);

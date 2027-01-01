@@ -90,6 +90,9 @@ public sealed partial class LoadSession : IDisposable
     /// inputs to verify, GMP's "User entered" mark. One undo step.</summary>
     public void SetTyped(FieldDef f, double value) => LoadEdit.SetTyped(Doc, f, value);
 
+    /// <summary><see cref="SetTyped"/> for a value in the unit shown (<see cref="LoadEdit.SetTypedShown"/>).</summary>
+    public void SetTypedShown(FieldDef f, double shown, UnitDef unit) => LoadEdit.SetTypedShown(Doc, f, shown, unit);
+
     /// <summary>GMP's ✓: the input's value as it is now is verified by the user (one undo step).</summary>
     public void Confirm(FieldDef f) { if (Verify.Applies(f)) Measured.Confirm(Doc, f.Section, f.Name); }
 

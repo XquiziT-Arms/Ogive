@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 13.35.0 (beta)
+
+- More units to pick by clicking a value's unit, as in GMP 1.1.76: heat of explosion (Qex) in J/g as well as kJ/kg,
+  grain density (Pc) and bulk density (Pcd) in g/cm³ and gr/in³ as well as kg/m³ and lb/ft³, and the bore
+  cross-section (Aeff) in cm² as well as mm² and in². Only the display changes: loads still keep Qex in kJ/kg, Pc and
+  Pcd in kg/m³ and Aeff in mm², as Gordon's Reloading Tool reads them. There is no J/gr, as it would mix metric and
+  imperial units. Suggested by George (ZA).
+- Built on GMP 1.1.76; About shows GMP engine 1.1.76. Results are unchanged.
+
 ## 13.34.1 (beta)
 
 - The macOS zips have an `Unblock Ogive.command` script beside Ogive.app. Open Terminal, drag the script onto it and

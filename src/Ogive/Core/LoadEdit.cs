@@ -57,6 +57,23 @@ public static class LoadEdit
         }
     }
 
+    /// <summary><see cref="SetTyped"/> for a value in the unit shown: the stored number is GMP's
+    /// <see cref="UnitCatalog.Convert"/> of it (as GMP's typing), not a trip through the base unit, so a value
+    /// typed in the stored unit is kept as typed and one in a unit a power of ten away (g/cm³, cm², J/g) is exactly the
+    /// number typing it in the stored unit gives.</summary>
+    public static void SetTypedShown(LoadDocument doc, FieldDef f, double shown, UnitDef shownUnit)
+    {
+        if (double.IsNaN(shown) || double.IsInfinity(shown)) return;
+        if (StoredUnit(doc, f) is not { } unit || unit.Quantity != shownUnit.Quantity) { SetTyped(doc, f, shownUnit.ToBase(shown)); return; }
+        double stored = UnitCatalog.Convert(shown, shownUnit, unit);
+        using (doc.UndoStep())
+        {
+            bool comparatorOal = f == Fields.Oal && ComparatorSet(doc);
+            Write(doc, f, stored, unit.ToBase(stored), unit, keepMark: false, typed: true);
+            if (Measured.Applies(f.Section, f.Name) && !comparatorOal) Measured.Enter(doc, f.Section, f.Name);
+        }
+    }
+
     static void Write(LoadDocument doc, FieldDef f, double stored, double value, UnitDef? unit, bool keepMark = true, bool typed = false)
     {
         using (doc.UndoStep())

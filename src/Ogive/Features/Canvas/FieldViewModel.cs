@@ -152,8 +152,9 @@ public sealed partial class FieldViewModel(FieldDef def, LoadSession session, Un
         ("psi", _) => 100, ("bar", _) => 10,
         ("grain H2O", _) => 0.1, ("cm3", _) => 0.01,
         ("kg", _) => 0.05, ("lb", _) => 0.1,
-        ("mm2", _) => 0.01, ("in2", _) => 0.0001,
-        ("kg/m3", _) => 5, ("lb/ft3", _) => 0.5,
+        ("mm2", _) => 0.01, ("cm2", _) => 0.0001, ("in2", _) => 0.0001,
+        ("kg/m3", _) => 5, ("g/cm3", _) => 0.005, ("lb/ft3", _) => 0.5, ("gr/in3", _) => 1,
+        ("kJ/kg" or "J/g", _) => 10,
         (_, "pt") => 1,
         _ => Math.Pow(10, -_unit.Decimals),
     };
@@ -235,10 +236,14 @@ public sealed partial class FieldViewModel(FieldDef def, LoadSession session, Un
     void Write(double display)
     {
         double value = _unit is { } u ? u.ToBase(display) : display;
-        if (def.Quantity != Quantity.Temperature && value < def.Min) value = def.Min;
-        if (value > def.Max) value = def.Max;
+        bool clamped = false;
+        if (def.Quantity != Quantity.Temperature && value < def.Min) (value, clamped) = (def.Min, true);
+        if (value > def.Max) (value, clamped) = (def.Max, true);
         // Typed, stepped or dragged by hand, the value is the user's own (GMP's "User entered")
-        session.SetTyped(def, value);
+        // In the unit shown, converted as GMP converts a typed value (UnitCatalog.Convert): 1.005 g/cm³
+        // is stored as exactly the 1005 kg/m³ typing 1005 gives, and a value in the stored unit is kept as typed
+        if (!clamped && _unit is { } shown) session.SetTypedShown(def, display, shown);
+        else session.SetTyped(def, value);
     }
 
     /// <summary>Told when a drag on this number starts (true) and ends (false).</summary>

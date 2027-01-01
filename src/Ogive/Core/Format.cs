@@ -17,7 +17,7 @@ public static class Format
     /// <summary>The unit's label with proper superscripts and "gr" for grains.</summary>
     public static string Label(UnitDef u) => u.Symbol switch
     {
-        "mm2" => "mm²", "in2" => "in²", "cm3" => "cm³", "kg/m3" => "kg/m³", "lb/ft3" => "lb/ft³", "Cel" => "°C",
+        "mm2" => "mm²", "cm2" => "cm²", "in2" => "in²", "cm3" => "cm³", "kg/m3" => "kg/m³", "g/cm3" => "g/cm³", "lb/ft3" => "lb/ft³", "gr/in3" => "gr/in³", "Cel" => "°C",
         "grain" => "gr", "grain H2O" => "gr H₂O", "g H2O" => "g H₂O", "mm3" => "mm³", "in3" => "in³", "lbsec" => "lbf·s",
         var s => s,
     };
