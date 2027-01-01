@@ -223,6 +223,26 @@ public sealed partial class GroupViewModel : ObservableObject
         IsOpen = true;
     }
 
+    /// <summary>The units changed while the sheet is open: the figures, the shot list, the rings and what is typed
+    /// but not yet used follow.</summary>
+    public void SetUnits(UnitSet units)
+    {
+        bool imperial = UnitRows.LengthImperial(units), rangeImperial = Core.Store.RangeDays.Imperial(units);
+        if (!IsOpen || (imperial == _imperial && rangeImperial == _rangeImperial)) return;
+        if (imperial != _imperial)
+        {
+            double k = imperial ? 1 / MmPerInch : MmPerInch;
+            string Typed(string text) => Format.TryParse(text, out double v) && double.IsFinite(v) ? (v * k).ToString("0.###", Loc.Culture) : text;
+            (RefDistanceText, RightText, UpText) = (Typed(RefDistanceText), Typed(RightText), Typed(UpText));
+        }
+        _imperial = imperial;
+        _rangeImperial = rangeImperial;
+        _showing = true;
+        RingText = RingLength(Prefs?.GroupRingMm ?? 10);   // shown again, never written back rounded
+        _showing = false;
+        Show();
+    }
+
     [RelayCommand]
     public void Close()
     {
@@ -591,17 +611,28 @@ public sealed partial class GroupViewModel : ObservableObject
         int epoch = _epoch;
         long id = _id;
         bool fresh = Sheet == null;
-        if (await read() is not var (pic, error)) return;
-        if (epoch != _epoch || !IsOpen || id != _id || (Sheet == null) != fresh || _session is not { } s) return;   // a late result never writes
-        if (pic == null) { Problem = Loc.T(error ?? "Group.PhotoUnreadable"); return; }
-        // all the load's photos together must leave a load GMP and Ogive can open again
-        if (!ShotGroups.Fits(s.Doc, Sheet ?? Fresh(), pic)) { Problem = Loc.T("Group.LoadTooBig"); return; }
-        PoaMode = ReferenceMode = false;
-        using (s.Doc.UndoStep())
+        // the view does not wait for a drop or a paste, so a failure is said on the sheet here
+        try { await ReadAndPutAsync(); }
+        catch (Exception e) when (e is not OutOfMemoryException)
         {
-            if (fresh) NewSheet();
-            if (Sheet is { } sheet && Commit(ShotGroups.WithPhoto(sheet, pic)))
-                ReferenceMode = true;   // the next step: tell the program how far apart two points are
+            Trouble.Log("a target photo", e);
+            Problem = Loc.T("Group.PhotoUnreadable");
+        }
+
+        async Task ReadAndPutAsync()
+        {
+            if (await read() is not var (pic, error)) return;
+            if (epoch != _epoch || !IsOpen || id != _id || (Sheet == null) != fresh || _session is not { } s) return;   // a late result never writes
+            if (pic == null) { Problem = Loc.T(error ?? "Group.PhotoUnreadable"); return; }
+            // all the load's photos together must leave a load GMP and Ogive can open again
+            if (!ShotGroups.Fits(s.Doc, Sheet ?? Fresh(), pic)) { Problem = Loc.T("Group.LoadTooBig"); return; }
+            PoaMode = ReferenceMode = false;
+            using (s.Doc.UndoStep())
+            {
+                if (fresh) NewSheet();
+                if (Sheet is { } sheet && Commit(ShotGroups.WithPhoto(sheet, pic)))
+                    ReferenceMode = true;   // the next step: tell the program how far apart two points are
+            }
         }
     }
 

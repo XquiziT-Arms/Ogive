@@ -50,15 +50,23 @@ public sealed record DragBullet(string Name, double MassKg, double DiameterM, do
     }
 
     /// <summary>McDrag's input from the shape kept for this bullet (<see cref="BulletLots.SetShape"/>), as the drag sheet
-    /// fills its boxes from it: no meplat is a sharp point, no head shape a tangent ogive, the sheet's default boundary
-    /// layer. Null when there is no nose length, or the kept nose or meplat doesn't fit this bullet.</summary>
+    /// fills its boxes from it: no meplat is a sharp point, no head shape a tangent ogive, no layer the sheet's default
+    /// boundary layer. Null when there is no nose length, or the kept nose or meplat doesn't fit this bullet.</summary>
     public McDragInput? Kept(BulletShapeNote note)
     {
         if (note.NoseM is not { } nose || !NoseFits(nose)) return null;
         double meplat = note.MeplatM ?? 0, rtr = note.RtR ?? 1;
         if (!MeplatFits(meplat) || !double.IsFinite(rtr) || rtr < 0 || rtr > 1) return null;
-        return Input(nose, meplat, rtr);
+        return Input(nose, meplat, rtr, LayerOf(note.Layer));
     }
+
+    /// <summary>The boundary layer a kept number (and the sheet's choice index) stands for.</summary>
+    public static BoundaryLayer LayerOf(int? layer) => layer switch
+    {
+        1 => BoundaryLayer.LaminarLaminar,
+        2 => BoundaryLayer.TurbulentTurbulent,
+        _ => BoundaryLayer.LaminarTurbulent,
+    };
 
     /// <summary>The shape kept for this bullet in <paramref name="bullets"/>, or null.</summary>
     public BulletShapeNote? NoteIn(BulletFile? bullets) => bullets == null ? null : BulletLots.ShapeOf(bullets, Name, DiameterM);

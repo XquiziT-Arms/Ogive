@@ -129,7 +129,7 @@ public sealed partial class LadderViewModel : ObservableObject
         Select(-1);
         CountText = Loc.T("Ladder.NoSteps");
     }
-    readonly Dictionary<LadderAxis, (double From, double To, double Step)> _kept = [];
+    readonly Dictionary<LadderAxis, (double From, double To, double Step, string Unit)> _kept = [];
 
     public LadderViewModel()
     {
@@ -217,7 +217,7 @@ public sealed partial class LadderViewModel : ObservableObject
 
     partial void OnAxisChanging(LadderAxis value)
     {
-        if (_rangeIsMine) _kept[Axis] = (_from, _to, _step);
+        if (_rangeIsMine) _kept[Axis] = (_from, _to, _step, Unit.Symbol);
     }
 
     partial void OnAxisChanged(LadderAxis value)
@@ -229,13 +229,13 @@ public sealed partial class LadderViewModel : ObservableObject
         Chart = LadderChartModel.Empty;
         Selected = -1;
         Select(-1);
-        _rangeIsMine = _kept.TryGetValue(value, out var kept) && Unit.Symbol == _keptUnit;
-        if (_rangeIsMine) { (_from, _to, _step) = kept; RefreshRange(); }
+        // a kept range stands only while its axis is still in the units it was set in
+        _rangeIsMine = _kept.TryGetValue(value, out var kept) && Unit.Symbol == kept.Unit;
+        if (_rangeIsMine) { (_from, _to, _step) = (kept.From, kept.To, kept.Step); RefreshRange(); }
         else { _kept.Remove(value); DefaultRange(); }
         Refresh();
     }
 
-    string? _keptUnit;
     FieldDef Field => LadderSweep.Field(Axis);
     UnitDef Unit => LadderExport.AxisUnit(Axis, _units);
     string UnitLabel => Format.Label(Unit);
@@ -308,9 +308,9 @@ public sealed partial class LadderViewModel : ObservableObject
         var old = Unit;
         _units = units;
         double Convert(double v) => Math.Round(Unit.FromBase(old.ToBase(v)) / Grid) * Grid;
-        (_from, _to, _step) = (Convert(_from), Convert(_to), Math.Max(Grid, Convert(_step)));
-        _kept.Clear();   // the other ladders' ranges were in the old units: they start over
-        _keptUnit = Unit.Symbol;
+        // a unit of something else (pressure, say) leaves the range as typed
+        if (Unit.Symbol != old.Symbol)
+            (_from, _to, _step) = (Convert(_from), Convert(_to), Math.Max(Grid, Convert(_step)));
         RefreshRange();
         if (_sweep != null) Show(_sweep);
         TwoWay.SetUnits(units);
@@ -322,7 +322,6 @@ public sealed partial class LadderViewModel : ObservableObject
     /// (100 mm) either side in steps of 1 in (25 mm).</summary>
     void DefaultRange()
     {
-        _keptUnit = Unit.Symbol;
         double c = LoadValue;
         if (!(c > 0)) return;
         if (Axis == LadderAxis.Charge && _session is { } s && ShowSaved(LadderSweep.SavedCharges(s.Doc.Snapshot()))) return;

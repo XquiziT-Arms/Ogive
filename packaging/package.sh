@@ -72,7 +72,10 @@ rm -rf "$stage" "$out/$name.zip" || exit 1
 mkdir -p "$stage" || exit 1
 # OgiveSelfTestExamples=false, so the release carries none of GMP's validation loads (the self-test's
 # development examples, src/Ogive/SelfTest/Examples.targets); the source zip's build agrees (its Directory.Build.props says false)
-dotnet publish "$root/src/Ogive" -c Release -r "$rid" --self-contained "-p:GmpRoot=$GmpRoot" -p:OgiveSelfTestExamples=false -p:DebugType=none -p:DebugSymbols=false -o "$stage/Ogive" -v q --nologo || exit 1
+# The .NET runtime bundled into each zip: the newest 8.0 patch, not the one the SDK knows (8.0.33 had a CVE). The
+# same pin as GMP's packaging/grtmultiplatform/package.sh.
+net_runtime="${NET_RUNTIME:-8.0.34}"
+dotnet publish "$root/src/Ogive" -c Release -r "$rid" --self-contained -p:RuntimeFrameworkVersion="$net_runtime" "-p:GmpRoot=$GmpRoot" -p:OgiveSelfTestExamples=false -p:DebugType=none -p:DebugSymbols=false -o "$stage/Ogive" -v q --nologo || exit 1
 # and the program is checked: no example load or its stored results in Ogive.dll's resources (their names are plain ASCII there)
 LC_ALL=C grep -a -q -E 'Ogive\.SelfTest\.(Example [0-9]|engine-expected)' "$stage/Ogive/Ogive.dll" && { echo "package: Ogive.dll carries the self-test's example loads" >&2; exit 1; }
 mkdir -p "$stage/Ogive/Loads" || exit 1

@@ -144,6 +144,7 @@ public sealed partial class BulletDragViewModel : ObservableObject
                 if (kept.NoseM is { } n) NoseText = Show(n);
                 if (kept.MeplatM is { } m) MeplatText = Show(m);
                 if (kept.RtR is { } r) RtrText = r.ToString("0.###", Loc.Culture);
+                if (kept.Layer is 1 or 2) LayerIndex = kept.Layer.Value;
             }
         }
         _filling = false;
@@ -245,14 +246,15 @@ public sealed partial class BulletDragViewModel : ObservableObject
 
     partial void OnSavedTextChanged(string value) => OnPropertyChanged(nameof(HasSaved));
 
-    /// <summary>Keeps the nose length, meplat and head shape with the bullet in Ogive's bullets file.</summary>
+    /// <summary>Keeps the nose length, meplat, head shape and boundary layer with the bullet in Ogive's bullets file.</summary>
     [RelayCommand]
     public void Save()
     {
         if (!CanSave || _book?.Invoke() is not { } book) return;
         double nose = Nose()!.Value, meplat = Meplat()!.Value, rtr = Rtr()!.Value;
         string date = EntryDates.Stored(DateTime.Now);
-        bool done = book.Change(f => BulletLots.SetShape(f, _bullet, _diameterM, nose, meplat, Math.Abs(rtr - 1) < 1e-9 ? null : rtr, date), out var problem);
+        bool done = book.Change(f => BulletLots.SetShape(f, _bullet, _diameterM, nose, meplat, Math.Abs(rtr - 1) < 1e-9 ? null : rtr, date,
+            LayerIndex is 1 or 2 ? LayerIndex : null), out var problem);
         if (!done) { SayProblem?.Invoke(Loc.T("BulletDrag.NotSaved"), problem); return; }
         SavedText = Loc.F("BulletDrag.Saved", BulletTitle);
         Say?.Invoke(SavedText);
@@ -260,7 +262,7 @@ public sealed partial class BulletDragViewModel : ObservableObject
 
     // One builder with Downrange's shape curve (DragBullet), so the two can't drift
     McDragInput Input(double nose, double meplat, double rtr) =>
-        _drag!.Input(nose, meplat, rtr, LayerIndex switch { 1 => BoundaryLayer.LaminarLaminar, 2 => BoundaryLayer.TurbulentTurbulent, _ => BoundaryLayer.LaminarTurbulent });
+        _drag!.Input(nose, meplat, rtr, DragBullet.LayerOf(LayerIndex));
 
     // the boxes in m; null when not a usable size
     static double? Num(string text) => Format.TryParse(text, out double v) && double.IsFinite(v) ? v : null;

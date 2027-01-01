@@ -618,8 +618,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Handguns.SetUnits(Units);
         Find.SetUnits(Units);
         Optics.SetUnits(Units);
-        Batch.SetUnits(Units);
-        Manual.SetUnits(Units);
+        Group.SetUnits(Units);
         YourData.SetUnits(Units);
         GroupStats.SetUnits(Units);
         FlatSpots.SetUnits(Units);

@@ -13,7 +13,7 @@ It follows the rules every side file shares (see [side-files.md](side-files.md))
 ## Version history
 
 - Version 1 (round 31): first written.
-  - Round 93 added `shapes` (each bullet's nose length, meplat and head shape from the drag sheet) without a version change: a file without it reads as no notes.
+  - Round 93 added `shapes` (each bullet's nose length, meplat and head shape from the drag sheet) without a version change: a file without it reads as no notes. Its `layer` (the boundary layer: 1 laminar-laminar, 2 turbulent-turbulent) was added later, also without a change: absent reads as laminar-turbulent.
 
 ## Fields
 
@@ -64,6 +64,7 @@ A field not listed here is kept as it is.
 | `noseM` | number or null |
 | `meplatM` | number or null |
 | `rtR` | number or null |
+| `layer` | whole number or null |
 | `date` | text |
 
 A field not listed here is kept as it is.

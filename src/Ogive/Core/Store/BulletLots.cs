@@ -24,6 +24,9 @@ public sealed class BulletShapeNote : SideRecord
     public double? MeplatM { get; set; }
     /// <summary>The head shape: the tangent ogive's radius over the real one (1 tangent, 0 cone); null for tangent.</summary>
     public double? RtR { get; set; }
+    /// <summary>The boundary layer picked on the sheet: 1 laminar-laminar, 2 turbulent-turbulent; null for the
+    /// default, laminar-turbulent.</summary>
+    public int? Layer { get; set; }
     /// <summary>"yyyy-MM-dd", the day it was last typed.</summary>
     public string Date { get; set; } = "";
 }
@@ -243,13 +246,13 @@ public static class BulletLots
         return f.Shapes.LastOrDefault(n => ShapeKey(n) == key);
     }
 
-    /// <summary>Keeps the bullet's nose length, meplat and head shape (null clears one); a note with none of them goes.</summary>
-    public static void SetShape(BulletFile f, string bullet, double diameterM, double? noseM, double? meplatM, double? rtr, string date)
+    /// <summary>Keeps the bullet's nose length, meplat, head shape and boundary layer (null clears one); a note with none of them goes.</summary>
+    public static void SetShape(BulletFile f, string bullet, double diameterM, double? noseM, double? meplatM, double? rtr, string date, int? layer = null)
     {
         string key = ShapeKey(bullet, diameterM);
         f.Shapes.RemoveAll(n => ShapeKey(n) == key);
         if (noseM == null && meplatM == null && rtr == null) return;
-        f.Shapes.Add(new BulletShapeNote { Bullet = bullet.Trim(), DiameterM = diameterM, NoseM = noseM, MeplatM = meplatM, RtR = rtr, Date = date });
+        f.Shapes.Add(new BulletShapeNote { Bullet = bullet.Trim(), DiameterM = diameterM, NoseM = noseM, MeplatM = meplatM, RtR = rtr, Layer = layer, Date = date });
         if (f.Shapes.Count > MaxShapes) f.Shapes.RemoveRange(0, f.Shapes.Count - MaxShapes);
     }
 }

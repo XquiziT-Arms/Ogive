@@ -3,7 +3,7 @@
        data-version file reader (src/Grt.Apply/VersionState.cs), compiled here from GMP's own source files. Ogive only
        reads them: it never applies an update and never checks a package's signature (it only lists the rows it touches). -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <Compile Include="$(GmpRoot)src/Grt.Apply/VersionState.cs" Link="src/VersionState.cs" />
   </ItemGroup>
 </Project>

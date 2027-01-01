@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 13.32.0 (beta)
+
+- Labradar LX downrange columns with a decimal distance, such as V9.14, are kept on import again (only the muzzle
+  speed was kept). LX files saved with tabs between the columns import too.
+- Garmin Xero files with ";" between the columns and a thousands point, such as "2.835,8", now import.
+- Bullet drag: Save keeps the boundary layer you picked too, and the sheet and Downrange use it.
+- Shot group follows a units change while it is open (figures, shot list, rings and numbers typed but not yet used).
+- Ladder: clicking a unit the ladder does not use (pressure, say) leaves the ranges you typed as they are; before,
+  the other ladders' ranges started over.
+- A target photo that can't be read says so on the Shot group sheet, instead of nothing happening.
+- A units change updates each sheet once (two sheets were told twice).
+- Security: the zips bundle .NET runtime 8.0.34, and Microsoft.Data.Sqlite is 10.0.16, both for published security
+  fixes.
+- A correction to the 13.31.0 and 13.31.1 entries: they spoke of track diagrams. Ogive does not show any: a Labradar
+  LX folder's shot tracks are kept in the load, and GMP shows them.
+- Built on GMP 1.1.70; the ballistics engine is unchanged, so every result stays the same.
+
 ## 13.31.3 (beta)
 
 - A Labradar LX set to another language, such as French, writes its headings in that language; Import Labradar file

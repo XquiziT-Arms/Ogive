@@ -78,6 +78,9 @@ public sealed class Round81MacMenuUiTests
             try
             {
                 var menu = MacApp.AppMenu(shell);
+                // a held clock: a slow machine must not turn one press into two
+                long now = 0;
+                shell.PressClock = () => now;
                 // the window's key, then the Mac menu's key equivalent of the same press: open, and still open
                 window.KeyPressQwerty(PhysicalKey.Comma, Cmd);
                 window.KeyReleaseQwerty(PhysicalKey.Comma, Cmd);
@@ -87,8 +90,7 @@ public sealed class Round81MacMenuUiTests
                 // the other order (the menu first) is one press too
                 shell.Yours.Close();
                 Settle();
-                long now = 0;
-                shell.PressClock = () => now;
+                now += 1000;
                 Click(menu.Yours);
                 now += 20;
                 window.KeyPressQwerty(PhysicalKey.Comma, Cmd);

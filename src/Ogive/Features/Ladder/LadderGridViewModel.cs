@@ -217,6 +217,13 @@ public sealed partial class LadderGridViewModel : ObservableObject
     {
         var (oldA, oldD) = (AcrossUnit, DownUnit);
         _units = units;
+        // a unit of neither input (pressure, say): the boxes and the grid's rows stand, only what is shown changes
+        if (AcrossUnit.Symbol == oldA.Symbol && DownUnit.Symbol == oldD.Symbol)
+        {
+            RefreshRanges();
+            ShowGrid();
+            return;
+        }
         double A(double v) => Math.Round(AcrossUnit.FromBase(oldA.ToBase(v)) / AcrossGrid) * AcrossGrid;
         double D(double v) => Math.Round(DownUnit.FromBase(oldD.ToBase(v)) / DownGrid) * DownGrid;
         // a step is a difference: a temperature step is scaled, never shifted (10 °F is not −12 °C)
