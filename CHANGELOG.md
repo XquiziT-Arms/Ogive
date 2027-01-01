@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 13.36.0 (beta)
+
+- Caldwell app .csv import: Import on the Measure page now reads the .csv the current Caldwell app exports (one
+  header row naming the columns, as from a VelociRadar), also when the file is dropped on Ogive. One series per
+  string, named as in the app, shots in shot order, velocities from the m/s column (else ft/s); a shot marked Exclude
+  Shot is kept but left out of the summary. Older Caldwell files read as before.
+- Built on GMP 1.1.77; About shows GMP engine 1.1.77. Results are unchanged.
+
 ## 13.35.0 (beta)
 
 - More units to pick by clicking a value's unit, as in GMP 1.1.76: heat of explosion (Qex) in J/g as well as kJ/kg,

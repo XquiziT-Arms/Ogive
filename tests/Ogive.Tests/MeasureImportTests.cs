@@ -733,4 +733,36 @@ public sealed class MeasureImportTests
         Assert.Null(MeasureImport.Guess([Path.Combine(TestHome.NewFolder("import-gone"), "gone.csv")], out var gone));
         Assert.Contains("gone.csv", gone);   // a file that cannot be read says why, not "unknown device"
     }
+
+    /// <summary>The Caldwell app's newer .csv export (a header row naming its columns, no "#" rows) is read
+    /// through GMP's Caldwell reader: dropped, it is found as Caldwell; read, one series per string, shots in shot
+    /// number order, the MPS column (else FPS converted), an excluded shot kept but not counted. Made-up values.</summary>
+    [Fact]
+    public void The_Caldwell_app_csv_export_is_found_and_read()
+    {
+        const string header = "\"String Name\",\"Shot ID\",\"Shot Timestamp\",\"Device Type\",\"Shot Number\",\"Time\",\"Velocity (FPS)\",\"Velocity (MPS)\",\"Exclude Shot\",\"G1 BC\",\"Shot Notes\",\"Firearm Name\"";
+        static string Row(string s, int n, string fps, string mps, bool ex = false) =>
+            $"\"{s}\",\"id{n}\",\"1.7E9\",\"Velociradar\",\"{n}\",\"01/02/2027 10:0{n} AM\",\"{fps}\",\"{mps}\",\"{(ex ? "true" : "false")}\",\"0.3\",\"\",\"Test Rifle\"";
+        string file = Path.Combine(TestHome.NewFolder("import-caldwell-app"), "Caldwell export.csv");
+        File.WriteAllText(file, "\uFEFF" + string.Join("\r\n", header,
+            Row("String A", 3, "2800", "853.4"), Row("String A", 2, "2790", "850.4", ex: true), Row("String A", 1, "2810", "856.5"),
+            Row("Load B", 1, "2700", "")));
+
+        Assert.Equal(ImportDevice.Caldwell, MeasureImport.Guess([file], out var problem));
+        Assert.Null(problem);
+        var plan = MeasureImport.Read(Doc(), ImportDevice.Caldwell, [file]);
+        Assert.Equal(2, plan.Charges.Count);
+        var a = plan.Charges[0].Elements().Select(s => double.Parse(s.Attribute("velocity")!.Value, Inv)).ToArray();
+        Assert.Equal([856.5, 850.4, 853.4], a);
+        Assert.Equal("true", plan.Charges[0].Elements().ElementAt(1).Attribute("excludefromsummary")?.Value);
+        var b = Assert.Single(plan.Charges[1].Elements());
+        Assert.Equal(2700 * 0.3048, double.Parse(b.Attribute("velocity")!.Value, Inv), 9);
+        Assert.Equal([3, 1], plan.Rows.Select(r => r.Shots));
+        Assert.Equal(2, plan.Rows[0].Counted);
+
+        // the other chronographs' .csv files are still their own, not Caldwell's
+        var fix = Fixtures();
+        foreach (var label in new[] { "MagnetoSpeed", "ProChrono", "GarminXero", "FxConnect" })
+            Assert.NotEqual(ImportDevice.Caldwell, MeasureImport.Guess(fix.First(f => f.Label == label).Files));
+    }
 }
