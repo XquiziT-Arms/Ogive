@@ -101,7 +101,11 @@ public class Round17DownrangeTests
     public void Ogives_recipe_is_still_the_one_GMPs_calculator_uses()
     {
         string vm = File.ReadAllText(Path.Combine(GmpLoads.Root, "src", "Grt.App", "ViewModels", "BallisticViewModel.cs"));
-        Assert.Contains("new Ext.Atmosphere(Ext.Units.CelsiusToKelvin(s.TemperatureC), s.StationPressurePa, s.HumidityPct / 100)", vm);
+        // GMP's calculator builds its air in Air(s) (the same three numbers as before) and its shot in Shot(...), which
+        // its BC truing flies too
+        Assert.Contains("static Ext.Atmosphere Air(BallisticCalcState s) =>", vm);
+        Assert.Contains("new(Ext.Units.CelsiusToKelvin(s.TemperatureC), s.StationPressurePa, s.HumidityPct / 100);", vm);
+        Assert.Contains("air = Air(s);", vm);
         Assert.Contains("Wind = new Ext.Vec3(-s.WindSpeedMs * Math.Cos(dir), 0, -s.WindSpeedMs * Math.Sin(dir))", vm);
         Assert.Contains("double dir = s.WindDirectionDeg * Math.PI / 180;", vm);
         Assert.Contains("UseG7 ? Ext.StandardDrag.G7(bc.Value.Value) : Ext.StandardDrag.G1(bc.Value.Value)", vm);
