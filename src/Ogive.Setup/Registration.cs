@@ -144,10 +144,10 @@ public static class Registration
             yield return k;
     }
 
-    /// <summary>True when a .NET runtime the handlers can run on (8 or later; they roll forward to the newest) is in the
+    /// <summary>True when a .NET runtime the handlers can run on (10 or later; they roll forward to the newest) is in the
     /// shared framework folder: the folder names are its versions.</summary>
     public static bool RuntimeFound(IEnumerable<string> versions) =>
-        versions.Any(v => Version.TryParse(v.Split('-')[0], out var x) && x.Major >= 8);
+        versions.Any(v => Version.TryParse(v.Split('-')[0], out var x) && x.Major >= 10);
 
     /// <summary>The runtime versions installed for 64-bit programs: DOTNET_ROOT(_X64) if set, else Program Files\dotnet.</summary>
     public static IEnumerable<string> RuntimeVersions(string? dotnetRoot)

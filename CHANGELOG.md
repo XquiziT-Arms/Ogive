@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 13.33.0 (beta)
+
+- Ogive now runs on .NET 10 (was .NET 8, whose support ended in November 2026); the zips carry .NET 10.0.16, and
+  results are unchanged: every load gives the same numbers, to the bit, as on .NET 8.
+- On a Mac it needs macOS 12 (Monterey) or later, as before: .NET 10 asks for the same.
+- Built on GMP 1.1.71; the ballistics engine is unchanged, so every result stays the same.
+
 ## 13.32.0 (beta)
 
 - Labradar LX downrange columns with a decimal distance, such as V9.14, are kept on import again (only the muzzle

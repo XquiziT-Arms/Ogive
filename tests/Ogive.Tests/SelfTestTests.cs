@@ -180,7 +180,7 @@ public class SelfTestTests
         string folder = TestHome.NewFolder("selftest"), temp = TestHome.NewFolder("selftest-temp");
         string report = Path.Combine(folder, "report.txt");
         string config = AppContext.BaseDirectory.Contains($"{Path.DirectorySeparatorChar}Release{Path.DirectorySeparatorChar}", StringComparison.Ordinal) ? "Release" : "Debug";
-        string dll = Path.Combine(Root(), "src", "Ogive", "bin", config, "net8.0", "Ogive.dll");
+        string dll = Path.Combine(Root(), "src", "Ogive", "bin", config, "net10.0", "Ogive.dll");
         Assert.True(File.Exists(dll), dll);
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
         {
@@ -486,7 +486,7 @@ public class SelfTestTests
     static string Dll()
     {
         string config = AppContext.BaseDirectory.Contains($"{Path.DirectorySeparatorChar}Release{Path.DirectorySeparatorChar}", StringComparison.Ordinal) ? "Release" : "Debug";
-        string dll = Path.Combine(Root(), "src", "Ogive", "bin", config, "net8.0", "Ogive.dll");
+        string dll = Path.Combine(Root(), "src", "Ogive", "bin", config, "net10.0", "Ogive.dll");
         Assert.True(File.Exists(dll), dll);
         return dll;
     }

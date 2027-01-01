@@ -275,7 +275,7 @@ public sealed class Round81PlatformTests
         Assert.Equal("Ogive.icns", Value("CFBundleIconFile"));
         Assert.Equal("@VERSION@", Value("CFBundleShortVersionString"));
         Assert.Equal("@VERSION@", Value("CFBundleVersion"));
-        Assert.Equal("12.0", Value("LSMinimumSystemVersion"));   // .NET 8's oldest macOS
+        Assert.Equal("12.0", Value("LSMinimumSystemVersion"));   // .NET 10's oldest macOS
         Assert.True(File.Exists(Path.Combine(Root(), "packaging", "Ogive.icns")));
         // the load types Windows registers (Open with, never taking the default: LSHandlerRank Alternate)
         string text = Read("packaging", "mac", "Info.plist");

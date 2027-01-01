@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Explorer's thumbnails and preview pane for load files. A COM server (Explorer loads it
        through Ogive.ShellEx.comhost.dll), so it is built for Windows x64 and framework-dependent: the .NET SDK does not
-       host COM self-contained (NETSDK1128). Setup registers it only when a .NET 8 or later x64 runtime is there; without
+       host COM self-contained (NETSDK1128). Setup registers it only when a .NET 10 or later x64 runtime is there; without
        one, Explorer shows its own icons as before. Elsewhere (the tests, the shots) it is a plain library. -->
   <PropertyGroup>
     <AssemblyName>Ogive.ShellEx</AssemblyName>

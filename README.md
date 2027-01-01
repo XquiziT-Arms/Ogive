@@ -103,7 +103,7 @@ Designed by Claude.
 Ogive compiles GMP's engine and core from GMP's own source, so its numbers are GMP's. Check out
 [GRTMultiPlatform](https://github.com/XquiziT-Arms/GRTMultiPlatform) next to this repo (as `../GRTMultiPlatform`),
 or point at another copy with `-p:GmpRoot=/path/to/GRTMultiPlatform/`. You need the .NET 10 SDK (`global.json` pins
-10.0.100); the app itself targets net8.0.
+10.0.100); the app itself targets net10.0.
 
 ```
 dotnet build Ogive.sln

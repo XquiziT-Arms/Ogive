@@ -485,7 +485,7 @@ public class Round24WindowsTests
     {
         string root = TestHome.NewFolder("setup");
         string dotnet = Path.Combine(root, "dotnet");
-        if (runtime) Directory.CreateDirectory(Path.Combine(dotnet, "shared", "Microsoft.NETCore.App", "8.0.11"));
+        if (runtime) Directory.CreateDirectory(Path.Combine(dotnet, "shared", "Microsoft.NETCore.App", "10.0.2"));
         return new(root, SetupPaths.Under(root, dotnet), new MemoryRegistry(), new FakeUi(), new FakeDesktop());
     }
 
@@ -524,8 +524,10 @@ public class Round24WindowsTests
         Assert.False(InstallList.Read(rig.Paths.Folder)!.ShellEx);
         Assert.DoesNotContain(rig.Reg.Keys, Handler);
         Assert.Equal(Registration.ProgId, rig.Reg.Get(@"Software\Classes\.grtload", ""));
-        Assert.True(Registration.RuntimeFound(["6.0.36", "8.0.11"]));
+        Assert.True(Registration.RuntimeFound(["8.0.11", "10.0.2"]));
         Assert.True(Registration.RuntimeFound(["10.0.0-rc.1"]));
+        Assert.True(Registration.RuntimeFound(["11.0.1"]));
+        Assert.False(Registration.RuntimeFound(["6.0.36", "8.0.11", "9.0.5"]));   // the handlers are built for .NET 10
         Assert.False(Registration.RuntimeFound(["6.0.36", "junk", ""]));
         Assert.Empty(Registration.RuntimeVersions(null));
     }

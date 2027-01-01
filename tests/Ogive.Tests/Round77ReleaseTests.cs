@@ -64,7 +64,7 @@ public class Round77ReleaseTests
     {
         string root = TestHome.NewFolder("r77-setup");
         string dotnet = Path.Combine(root, "dotnet");
-        Directory.CreateDirectory(Path.Combine(dotnet, "shared", "Microsoft.NETCore.App", "8.0.11"));
+        Directory.CreateDirectory(Path.Combine(dotnet, "shared", "Microsoft.NETCore.App", "10.0.2"));
         var paths = SetupPaths.Under(root, dotnet);
         var ui = new FakeUi();
         return (new Installer(new MemoryRegistry(), ui, new FakeDesktop(), En, paths) { InUse = _ => false }, paths, ui, root);
@@ -227,7 +227,7 @@ public class Round77ReleaseTests
     public void The_notices_are_made_from_the_builds_own_packages_with_their_licences()
     {
         string config = AppContext.BaseDirectory.Contains($"{Path.DirectorySeparatorChar}Release{Path.DirectorySeparatorChar}", StringComparison.Ordinal) ? "Release" : "Debug";
-        string deps = Path.Combine(Root(), "src", "Ogive", "bin", config, "net8.0", "Ogive.deps.json");
+        string deps = Path.Combine(Root(), "src", "Ogive", "bin", config, "net10.0", "Ogive.deps.json");
         string cache = Environment.GetEnvironmentVariable("NUGET_PACKAGES") is { Length: > 0 } c ? c
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
         if (!File.Exists(deps) || !Directory.Exists(cache)) { Assert.Skip("no built deps.json or package cache"); return; }

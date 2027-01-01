@@ -113,7 +113,7 @@ What you need
     and its self-test (Ogive.exe --selftest) reports the examples as missing (Skip lines, not failures).
 
 Build the program (what packaging/package.sh runs for the Windows zip)
-  dotnet publish src/Ogive -c Release -r win-x64 --self-contained -p:RuntimeFrameworkVersion=8.0.34 -p:OgiveSelfTestExamples=false -p:DebugType=none -p:DebugSymbols=false -o out/Ogive
+  dotnet publish src/Ogive -c Release -r win-x64 --self-contained -p:RuntimeFrameworkVersion=10.0.16 -p:OgiveSelfTestExamples=false -p:DebugType=none -p:DebugSymbols=false -o out/Ogive
 
 The Mac and Linux zips
   packaging/package.sh osx-arm64 (or osx-x64, linux-x64): the same publish for that system, then Ogive.app (Mac; needs

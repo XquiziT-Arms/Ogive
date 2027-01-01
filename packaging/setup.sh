@@ -35,7 +35,7 @@ find "$work/Ogive/Explorer" \( -name '*.pdb' -o -name '*.db' -o -name '*.secret'
 python3 "$here/notices.py" "$work/Ogive/THIRD-PARTY-NOTICES.txt" "$work/Ogive/Ogive.deps.json" "$work/Ogive/Explorer/Ogive.ShellEx.deps.json" \
   || fail "the notices could not be made"
 # 3. the installer program: one file, the runtime inside
-dotnet publish "$root/src/Ogive.Setup" -c Release -r win-x64 --self-contained -p:RuntimeFrameworkVersion="${NET_RUNTIME:-8.0.34}" -p:PublishSingleFile=true \
+dotnet publish "$root/src/Ogive.Setup" -c Release -r win-x64 --self-contained -p:RuntimeFrameworkVersion="${NET_RUNTIME:-10.0.16}" -p:PublishSingleFile=true \
   -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false \
   -o "$work/setup" -v q --nologo || fail "OgiveSetup did not build"
 [ -f "$work/setup/OgiveSetup.exe" ] || { echo "setup: OgiveSetup.exe was not made" >&2; exit 1; }
