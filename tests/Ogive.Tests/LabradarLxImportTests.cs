@@ -148,4 +148,46 @@ public sealed class LabradarLxImportTests
         var shots = charge.Elements().Where(e => e.Name.LocalName == "shot").ToList();
         Assert.Equal(["true", ""], shots.Select(s => (string?)s.Attribute("showtrackdiagraminreport") ?? ""));
     }
+
+    // a newer LX firmware's series file: no units row under the header, V-columns with decimals and no unit, spare
+    // -1.00 columns; the velocity unit is on the Stats lines above the table (made-up values)
+    const string NoUnitsRowSeries = """
+        sep=;
+        Device ID;LLXA0000000;;
+
+        Series No;005;;
+        Total number of shots;0002;;
+
+        Stats - Average;901.50;m/s;
+        Stats - Max;902.00;m/s;
+
+        Shot ID;V0;V10.00;V-1.00;V-1.00;Ke0;Ke10.00;Ke-1.00;Ke-1.00;PF10.00;Proj. Weight;Date;Time
+        0001;901.00;890.50;-1.00;-1.00;3550.00;3470.00;0.00;0.00;400.00;140.00;2026-12-20;11:02;
+        0002;902.00;891.25;-1.00;-1.00;3560.00;3480.00;0.00;0.00;401.00;140.00;2026-12-20;11:03;
+        """;
+
+    [Fact]
+    public void An_LX_series_file_without_a_units_row_imports_in_metres_per_second()
+    {
+        string dir = TestHome.NewFolder("import-lx-nounits");
+        string lx = Path.Combine(dir, "LX");
+        Directory.CreateDirectory(lx);
+        File.WriteAllText(Path.Combine(lx, "series5.csv"), NoUnitsRowSeries);
+
+        var files = MeasureImport.FolderFiles(dir, out var problem);
+        Assert.Null(problem);
+        Assert.Equal([Path.Combine(lx, "series5.csv")], files);
+
+        var doc = GrtLoadFile.Open(GmpLoads.Path_(GmpLoads.Examples[0]));
+        var plan = MeasureImport.Read(doc, ImportDevice.LabradarFile, files);
+        var file = Assert.Single(plan.Files);
+        Assert.Null(file.Problem);
+        Assert.Equal((1, 2), (file.Charges, file.Shots));
+        var charge = Assert.Single(plan.Charges);
+        Assert.Equal(("V0;V10", "m"), (Uri.UnescapeDataString((string?)charge.Attribute("menu") ?? ""), (string?)charge.Attribute("menuunit")));
+        var v = charge.Elements().Where(e => e.Name.LocalName == "shot")
+            .Select(s => double.Parse(Uri.UnescapeDataString((string?)s.Attribute("velocity") ?? "0"), System.Globalization.CultureInfo.InvariantCulture)).ToList();
+        Assert.Equal(2, v.Count);
+        Assert.InRange(v[0], 900.9, 901.1);   // stored in m/s as the Stats lines say
+    }
 }

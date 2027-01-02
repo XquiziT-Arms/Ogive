@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 13.39.1 (beta)
+
+- Built on GMP 1.1.84. Measurements: each charge's summary setting is read where Gordon's keeps it, so old Gordon's
+  files show each charge's summary the way Gordon's does.
+- LabRadar LX: series files from newer firmware (no units row under the header) now import.
+- The engine is unchanged, so every result stays the same.
+
 ## 13.39.0 (beta)
 
 - Load ranking: Group statistics in ladder mode ranks the ladder's charges by how steady they shot. Each charge's
