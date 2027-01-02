@@ -40,7 +40,7 @@ public sealed record SizeLine(string Shots, string EsMid, string EsRange, string
 /// of the sheet's own undo; the load is never changed. Records and uncertainty only: no screen names a charge to load.</summary>
 public sealed partial class GroupStatsViewModel : ObservableObject
 {
-    public const int One = 0, Together = 1, Ladder = 2;
+    public const int One = 0, Together = 1, Ladder = 2;   // and ShotMarker = 3 (GroupStatsViewModel.ShotMarker.cs)
     /// <summary>The shots the size ranges always show.</summary>
     public static readonly int[] DefaultShots = [3, 5, 10];
 
@@ -87,7 +87,7 @@ public sealed partial class GroupStatsViewModel : ObservableObject
     public bool IsTogether => Mode == Together;
     public bool IsLadder => Mode == Ladder;
     /// <summary>The figures and size ranges are shown (one group or groups together, with groups to show).</summary>
-    public bool ShowsSpread => HasGroups && Mode != Ladder;
+    public bool ShowsSpread => HasGroups && Mode is One or Together;
     public bool HasFileNote => FileNote.Length > 0;
     public bool HasLoadNote => LoadNote.Length > 0;
     public bool HasSpreadNote => SpreadNote.Length > 0;
@@ -155,6 +155,7 @@ public sealed partial class GroupStatsViewModel : ObservableObject
         ];
         RelabelLadder();
         RelabelRanking();
+        RelabelShotMarker();
     }
 
     [RelayCommand] void ShowOne() { Commit(); Mode = One; Show(); }
@@ -357,6 +358,7 @@ public sealed partial class GroupStatsViewModel : ObservableObject
         Sizes = [];
         SpreadNote = FewNote = SpreadTitle = SizeSetup = CentreNote = "";
         if (Mode == Ladder) { ShowLadderRead(); ShowRanking(); HasSpread = HasSizes = false; return; }
+        if (Mode == ShotMarker) { ShowShotMarkerString(); HasSpread = HasSizes = false; return; }
         var groups = Mode == One
             ? (Selected is { } g ? [g.Shots] : new List<GroupShots>())
             : Groups.Where(i => i.On).Select(i => i.Shots).ToList();

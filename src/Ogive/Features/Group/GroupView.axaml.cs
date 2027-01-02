@@ -48,11 +48,19 @@ public sealed partial class GroupView : UserControl
         }, handledEventsToo: true);
         DataContextChanged += (_, _) =>
         {
-            if (_vm != null) _vm.Shots.CollectionChanged -= OnShotsChanged;
+            if (_vm != null) { _vm.Shots.CollectionChanged -= OnShotsChanged; _vm.Sheets.CollectionChanged -= OnSheetsChanged; }
             _vm = DataContext as GroupViewModel;
-            if (_vm != null) _vm.Shots.CollectionChanged += OnShotsChanged;
+            if (_vm != null) { _vm.Shots.CollectionChanged += OnShotsChanged; _vm.Sheets.CollectionChanged += OnSheetsChanged; }
         };
     }
+
+    /// <summary>The sheet row scrolls (many ShotMarker strings, a sheet each), so the sheet shown is scrolled
+    /// into sight once the row is rebuilt.</summary>
+    void OnSheetsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_vm?.Sheets.FirstOrDefault(t => t.On) is { } on && SheetTabs.ContainerFromItem(on) is Control tab) tab.BringIntoView();
+        }, DispatcherPriority.Background);
 
     // a load file is left to the window, which opens it
     static string? DroppedPicture(DragEventArgs e)

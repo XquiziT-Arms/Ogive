@@ -6,6 +6,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(GmpSrc)Data/*.csv" LogicalName="Grt.Core.Data.%(Filename)%(Extension)" Link="src/Data/%(Filename)%(Extension)" />
+    <!-- ShotMarker's target faces, as GMP embeds them (its ShotMarker import finds no face without them) -->
+    <EmbeddedResource Include="$(GmpSrc)Import/ShotMarker/targetfaces.json.gz" LogicalName="Grt.Core.Import.ShotMarker.targetfaces.json.gz" Link="src/Import/ShotMarker/targetfaces.json.gz" />
     <Compile Include="$(GmpRoot)src/Shared/SqliteImage.cs" Link="src/SqliteImage.cs" />
   </ItemGroup>
 </Project>

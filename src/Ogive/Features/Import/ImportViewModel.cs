@@ -353,7 +353,8 @@ public sealed partial class ImportViewModel : ObservableObject
                 r.AverageMs is { } v ? Loc.F("Import.AverageSpeed", Format.Velocity(v, _units) + " " + speedUnit) : ""));
         foreach (var f in plan.Files.Where(f => f.Problem != null))
             FileRows.Add(new(f.Name, "", f.Problem!, true));
-        Summary = plan.CanAdd ? Loc.F("Measure.ChargesAndShots", plan.Rows.Count, plan.Shots) : Loc.T("Import.Nothing");
+        Summary = plan.CanAdd ? Loc.F("Measure.ChargesAndShots", plan.Rows.Count, plan.Shots)
+            + (plan.Groups.Count > 0 ? " · " + Loc.F("Import.GroupTabs", plan.Groups.Count) : "") : Loc.T("Import.Nothing");
         Hint = plan.AskGarmin && GarminMs == null ? Loc.T("Import.AnswerFirst") : "";
         Notify();
         // a file that could not be read at all gets a calm notice naming why, once for this set of files (a re-read for
@@ -377,6 +378,6 @@ public sealed partial class ImportViewModel : ObservableObject
         int charges = plan.Rows.Count;
         Close();
         Added?.Invoke(id);
-        Say?.Invoke(Loc.F("Import.Added", charges));
+        Say?.Invoke(plan.Groups.Count > 0 ? Loc.F("Import.AddedWithGroups", charges, plan.Groups.Count) : Loc.F("Import.Added", charges));
     }
 }

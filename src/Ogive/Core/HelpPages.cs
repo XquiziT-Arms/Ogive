@@ -95,7 +95,7 @@ public static class HelpPages
         // The sheets to 75, grouped; every one is mapped in OpenSheetHelpPage
         new("bench", "bullet", "HelpR79.bench.Cbto"),
         new("gear", "sliders"),
-        new("atrange", "target", "HelpR77.atrange.Group", "HelpR1339.atrange.Ranking"),   // and the load ranking
+        new("atrange", "target", "HelpR77.atrange.Group", "HelpR1339.atrange.Ranking", "HelpR1340.atrange.ShotMarker"),   // and the load ranking
         new("model", "wave", "HelpR77.model.Synth"),
         new("yourfiles", "folder"),
         // Charlie's tribute to Gordon, English in every language; just above Safety, which stays last

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using Grt.Core;
 using Grt.Core.Import;
+using Grt.Core.Import.ShotMarker;
 
 namespace Ogive.Core;
 
@@ -22,6 +23,9 @@ public sealed record ImportCharge(string Name, double MassKg, int Shots, int Cou
 /// &lt;charge&gt; elements, appended as they are.</summary>
 public sealed record ImportPlan(ImportDevice Device, IReadOnlyList<ImportFile> Files, IReadOnlyList<XElement> Charges, IReadOnlyList<ImportCharge> Rows)
 {
+    /// <summary>ShotMarker: each string's Shot group tab (its target, hits and scores, as GMP's import adds it), added with
+    /// the charges in the same undo step. Empty for every other device.</summary>
+    public IReadOnlyList<XElement> Groups { get; init; } = [];
     public int Shots => Rows.Sum(r => r.Shots);
     public bool CanAdd => Charges.Count > 0;
     public bool AskGarmin => Device == ImportDevice.GarminXero && Files.Any(f => f.LabelledFps);
@@ -44,6 +48,7 @@ public static class MeasureImport
         new(ImportDevice.GarminXero, "Import.GarminXero", "Garmin Xero", ["xlsx", "xls", "csv"]),
         new(ImportDevice.FxConnect, "Import.FxConnect", "CSV", ["csv"]),
         new(ImportDevice.Athlon, "Import.Athlon", "Excel", ["xlsx"]),
+        new(ImportDevice.ShotMarker, "Import.ShotMarker", "ShotMarker", ["csv", "tar"]),
         new(ImportDevice.GRTrace, "Import.GRTrace", "GRTrace", ["grtrace"]),
         new(ImportDevice.PressureTrace, "Import.PressureTrace", "PressureTrace II", ["ptc"]),
     ];
@@ -84,7 +89,10 @@ public static class MeasureImport
         if (Mixed(paths)) { problem = Loc.T("Import.Mixed"); return null; }
         if (ext == "ptc") return ImportDevice.PressureTrace;
         if (ext == "grtrace") return ImportDevice.GRTrace;
-        foreach (var k in Kinds.Where(k => !k.Folder && k.Device is not (ImportDevice.PressureTrace or ImportDevice.GRTrace)
+        if (ext == "tar") return ImportDevice.ShotMarker;
+        // a ShotMarker shot log is told by its own column row (x mm, y mm), which no chronograph's file has: tried first
+        if (ext == "csv" && LooksLikeShotMarker(paths[0])) return ImportDevice.ShotMarker;
+        foreach (var k in Kinds.Where(k => !k.Folder && k.Device is not (ImportDevice.PressureTrace or ImportDevice.GRTrace or ImportDevice.ShotMarker)
                      && k.Extensions.Contains(ext, StringComparer.OrdinalIgnoreCase)))
         {
             try
@@ -107,6 +115,24 @@ public static class MeasureImport
             }
         }
         return null;
+    }
+
+    /// <summary>Whether a .csv is a ShotMarker shot log: its first lines name ShotMarker or carry its column row. Reads
+    /// the start of the file only; false when it cannot be read.</summary>
+    static bool LooksLikeShotMarker(string path)
+    {
+        try
+        {
+            using var r = new StreamReader(path);
+            for (int i = 0; i < 12 && r.ReadLine() is { } line; i++)
+            {
+                if (line.StartsWith("ShotMarker", StringComparison.OrdinalIgnoreCase)) return true;
+                var cells = line.Split(',').Select(c => c.Trim()).ToList();
+                if (cells.Contains("x mm", StringComparer.OrdinalIgnoreCase) && cells.Contains("y mm", StringComparer.OrdinalIgnoreCase)) return true;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+        return false;
     }
 
     /// <summary>The reports of a LabRadar folder (GMP's <see cref="LabradarImport.FindReports"/>); a calm problem text in
@@ -132,6 +158,7 @@ public static class MeasureImport
     /// Never throws for a bad file: that file's problem is in the plan and the others still read.</summary>
     public static ImportPlan Read(LoadDocument doc, ImportDevice device, IReadOnlyList<string> files, bool proChronoMetric = false, bool garminMs = false)
     {
+        if (device == ImportDevice.ShotMarker) return ReadShotMarker(doc, files);
         (string Name, ImportResult? Result, string? Error) One(string file, bool ms)
         {
             string name = Path.GetFileName(file);
@@ -164,13 +191,70 @@ public static class MeasureImport
         return new(device, outcomes, charges, Rows(charges));
     }
 
+    /// <summary>A ShotMarker export (.csv shot log or .tar backup), as GMP's ShotMarker import adds it with its strings
+    /// ticked as they start (<c>ShotMarkerTabs.ImportAsync</c>): the strings of no firing point or of the shooter's
+    /// (<see cref="ShotMarkerImport.DefaultFiringPoint"/>, over every file), each one charge of its velocities
+    /// (<see cref="ShotMarkerImport.Charge"/>) with the ladder's masses in order across the files, and a Shot group tab of
+    /// its target drawn as GMP draws it. Ogive adds the charges to one Measured sheet, as for every other device.</summary>
+    static ImportPlan ReadShotMarker(LoadDocument doc, IReadOnlyList<string> files)
+    {
+        var perFile = new List<(string Name, IReadOnlyList<SmString> Strings, string? Error)>();
+        foreach (string file in files)
+        {
+            string name = Path.GetFileName(file);
+            var log = new List<string>();
+            try { perFile.Add((name, ShotMarkerImport.Read(file, log), log.Count > 0 ? log[^1] : null)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
+            { Trouble.Log("import", e); perFile.Add((name, [], Trouble.Reason(e))); }
+        }
+        string? mine = ShotMarkerImport.DefaultFiringPoint([.. perFile.SelectMany(f => f.Strings)]);
+        double bulletMm = doc.GetNumber("projectile", "Dbul");
+        var charges = new List<XElement>();
+        var groups = new List<XElement>();
+        var outcomes = new List<ImportFile>();
+        foreach (var (name, strings, error) in perFile)
+        {
+            if (strings.Count == 0)
+            {
+                outcomes.Add(error != null ? new(name, 0, 0, Loc.F("Import.Failed", name, error), false, true) : new(name, 0, 0, Loc.F("Import.NothingFound", name)));
+                continue;
+            }
+            int before = charges.Count;
+            foreach (var s in strings.Where(s => ShotMarkerImport.Ticked(s, mine)))
+            {
+                if (ShotMarkerImport.Charge(s) is { } charge) charges.Add(charge);
+                if (ShotGroup(s, bulletMm) is { } tab) groups.Add(tab);
+            }
+            var read = charges.Skip(before).ToList();
+            outcomes.Add(new(name, read.Count, read.Sum(c => c.Elements().Count(e => e.Name.LocalName == "shot")),
+                read.Count == 0 ? Loc.F("Import.NothingFound", name) : null));
+        }
+        // the ladder's masses, in the order of the strings, as GMP's ShotMarker import gives them
+        ImportMass.Apply(charges, ImportMass.Masses(doc.Snapshot()));
+        return new(ImportDevice.ShotMarker, outcomes, charges, Rows(charges)) { Groups = groups };
+    }
+
+    /// <summary>A string's Shot group tab as GMP's ShotMarker import makes it, or null when no hit but a sighter has a
+    /// position or the target cannot be drawn (the velocities still come in).</summary>
+    static XElement? ShotGroup(SmString s, double bulletMm)
+    {
+        if (!s.Shots.Any(sh => sh.IsImported)) return null;
+        try
+        {
+            var face = ShotMarkerImport.Face(s);
+            return ShotMarkerImport.ShotGroupTab(s, face, Grt.App.Services.ShotMarkerRenderer.Render(s, face, RenderOptions.ForGrt),
+                double.IsFinite(bulletMm) ? bulletMm : 0);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException) { Trouble.Log("import-shotmarker", e); return null; }
+    }
+
     /// <summary>The devices whose series get no ladder mass per file (GMP's list at <c>MeasurementTabViewModel.cs:1078</c>,
     /// pinned against GMP's source by the tests): LabRadar and the traces.</summary>
     public static bool KeepsOwnMasses(ImportDevice device) =>
         device is ImportDevice.LabradarFile or ImportDevice.LabradarFolder or ImportDevice.PressureTrace or ImportDevice.GRTrace;
 
     /// <summary>The plan's charges as GMP's reader of a measurement tab sees them (the same parse the sheet uses once added).</summary>
-    static IReadOnlyList<ImportCharge> Rows(IReadOnlyList<XElement> charges)
+    public static IReadOnlyList<ImportCharge> Rows(IReadOnlyList<XElement> charges)
     {
         if (charges.Count == 0) return [];
         var tab = (MeasurementTab)LoadAppendix.Parse(MeasurementEdit.AppendCharges(MeasurementEdit.NewTab(), charges));
@@ -183,10 +267,32 @@ public static class MeasureImport
 
     /// <summary>Adds the plan's charges after the last charge of a sheet: one undo step. False when the sheet is gone or
     /// the load is locked.</summary>
-    public static bool AddTo(LoadDocument doc, long sheetId, ImportPlan plan) =>
-        plan.CanAdd && !doc.Locked && Measurements.Edit(doc, sheetId, t => MeasurementEdit.AppendCharges(t, plan.Charges));
+    public static bool AddTo(LoadDocument doc, long sheetId, ImportPlan plan)
+    {
+        if (!plan.CanAdd || doc.Locked) return false;
+        using (doc.UndoStep())
+        {
+            if (!Measurements.Edit(doc, sheetId, t => MeasurementEdit.AppendCharges(t, plan.Charges))) return false;
+            AddGroups(doc, plan);
+            return true;
+        }
+    }
 
     /// <summary>Adds them as a new sheet (GMP's AddImportTabAsync): one undo step; its ID, or 0 with nothing to add or a locked load.</summary>
-    public static long AddAsNewSheet(LoadDocument doc, ImportPlan plan, string title) =>
-        plan.CanAdd && !doc.Locked ? doc.AddAppendixTab(MeasurementEdit.SetTitle(MeasurementEdit.AppendCharges(MeasurementEdit.NewTab(), plan.Charges), title)) : 0;
+    public static long AddAsNewSheet(LoadDocument doc, ImportPlan plan, string title)
+    {
+        if (!plan.CanAdd || doc.Locked) return 0;
+        using (doc.UndoStep())
+        {
+            long id = doc.AddAppendixTab(MeasurementEdit.SetTitle(MeasurementEdit.AppendCharges(MeasurementEdit.NewTab(), plan.Charges), title));
+            AddGroups(doc, plan);
+            return id;
+        }
+    }
+
+    /// <summary>ShotMarker's Shot group tabs, after the charges (in the caller's undo step).</summary>
+    static void AddGroups(LoadDocument doc, ImportPlan plan)
+    {
+        foreach (var g in plan.Groups) doc.AddAppendixTab(new XElement(g));
+    }
 }

@@ -183,6 +183,25 @@ public sealed partial class SpreadChart
     }
 }
 
+public sealed partial class VelocityVerticalChart
+{
+    protected override object? DataKey => Model;
+
+    protected override ChartTable BuildTable()
+    {
+        var m = Model;
+        if (m.Points.Count == 0) return ChartTable.Empty;
+        int xd = CW.Places(m.Points.Select(p => p.X), 1), yd = CW.Places(m.Points.Select(p => p.Y), 2);
+        var rows = m.Points.Select((p, i) => (IReadOnlyList<string>)new List<string>
+        {
+            i < m.Labels.Count ? m.Labels[i] : (i + 1).ToString(Loc.Culture), CW.Value(p.X, xd, m.XUnit), CW.Value(p.Y, yd, m.YUnit),
+        }).ToList();
+        var words = new List<string> { Loc.F("Access.Words.Points", m.Points.Count) };
+        if (m.LineWords.Length > 0) words.Add(CW.Pair(m.LineName, m.LineWords));
+        return CW.Table([Loc.T("Access.Col.Item"), m.XName, m.YName], rows, words);
+    }
+}
+
 public sealed partial class ShotChart
 {
     protected override object? DataKey => Model;

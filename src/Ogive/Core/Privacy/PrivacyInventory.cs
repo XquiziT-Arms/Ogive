@@ -52,6 +52,9 @@ public static class PrivacyInventory
         new("photo-entry", PrivacySection.ComesIn, "Privacy.In.EntryPicture", PhotoIn, null, "ShellViewModel.cs:Entries.PickPicture"),
         new("measurements", PrivacySection.ComesIn, "Import.Title", ReadIn, null, "ShellViewModel.Import.cs:Imports.Pick",
             "ShellViewModel.Import.cs:PickFolderAsync", "ShellViewModel.Import.cs:PickOpenFilesAsync"),
+        // Group statistics' ShotMarker view reads one export and keeps it in memory only
+        new("shotmarker-in", PrivacySection.ComesIn, "GroupStats.SmOpen", ReadIn, null,
+            "ShellViewModel.GroupStats.cs:GroupStats.PickShotMarker", "ShellViewModel.GroupStats.cs:PickOpenFilesAsync"),
         new("traces", PrivacySection.ComesIn, "Traces.Title", ReadIn, null, "ShellViewModel.Traces.cs:Traces.PickOpen"),
         new("weather", PrivacySection.ComesIn, "Weather.ImportAction", ReadIn, null, "ShellViewModel.Weather.cs:Weather.PickOpen"),
         new("batch-in", PrivacySection.ComesIn, "Batch.ImportCsv", ReadIn, null, "ShellViewModel.Batch.cs:Batch.PickOpen"),

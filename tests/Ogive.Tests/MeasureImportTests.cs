@@ -178,7 +178,7 @@ public sealed class MeasureImportTests
     public void The_menu_is_GMPs_devices_in_GMPs_order()
     {
         Assert.Equal([ImportDevice.Caldwell, ImportDevice.LabradarFile, ImportDevice.LabradarFolder, ImportDevice.MagnetoSpeed, ImportDevice.ProChrono,
-            ImportDevice.GarminXero, ImportDevice.FxConnect, ImportDevice.Athlon, ImportDevice.GRTrace, ImportDevice.PressureTrace],
+            ImportDevice.GarminXero, ImportDevice.FxConnect, ImportDevice.Athlon, ImportDevice.ShotMarker, ImportDevice.GRTrace, ImportDevice.PressureTrace],
             MeasureImport.Kinds.Select(k => k.Device));
         Assert.All(MeasureImport.Kinds, k => Assert.True(Loc.Has(k.NameKey)));
         Assert.Equal(Enum.GetValues<ImportDevice>().Order(), MeasureImport.Kinds.Select(k => k.Device).Order());

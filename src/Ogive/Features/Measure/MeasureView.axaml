@@ -26,7 +26,7 @@
       <Grid RowDefinitions="Auto,Auto,*,Auto">
         <!-- the load's measurement tabs -->
         <Grid x:Name="MeasureTabs" ColumnDefinitions="*,Auto">
-          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <c:SegGroup Classes="segments" AutomationProperties.Name="{l:T Measure.MeasurementSheets}">
                 <ItemsControl ItemsSource="{Binding Sheets}">

@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 13.40.0 (beta)
+
+- Built on GMP 1.1.88. ShotMarker import: "Import chronograph readings…" on the Measured page reads ShotMarker
+  exports (the .csv shot log and the .tar backup) as GMP does. Each string with velocities becomes a measured charge
+  and gets its own shot group tab with the target and the shots; every line of the string's note shows.
+- ShotMarker on Group statistics: open an export (read only) to see, per string, each shot's velocity against its
+  vertical impact with a least-squares line, its slope (in per 100 fps, or mm per m/s), r² and the shot count. Below
+  8 shots or with r² under 0.3 it says plainly that the string shows no clear link. A table lists each shot's
+  velocity, vertical impact, yaw and pitch, with the mean and SD of yaw and pitch (from the .csv shot log).
+- Shot groups: the row of sheets scrolls with a scroll bar that stays in sight once there are more sheets than fit,
+  and the sheet shown is scrolled into sight.
+- The engine is unchanged, so every result stays the same.
+
 ## 13.39.1 (beta)
 
 - Built on GMP 1.1.84. Measurements: each charge's summary setting is read where Gordon's keeps it, so old Gordon's

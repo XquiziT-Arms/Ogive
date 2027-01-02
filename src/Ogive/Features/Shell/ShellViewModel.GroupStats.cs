@@ -19,7 +19,16 @@ public sealed partial class ShellViewModel
         GroupStats.Say = Say;
         GroupStats.SayProblem = (text, e) => SayProblem(text, e);
         GroupStats.CurrentLoad = () => Session;
+        GroupStats.PickShotMarker = PickShotMarkerAsync;
         GroupStats.Open(Units);
+    }
+
+    /// <summary>Group statistics' ShotMarker view: one export, a .csv shot log or a .tar backup.</summary>
+    async Task<string?> PickShotMarkerAsync()
+    {
+        if (Host is not { } host) return null;
+        var picked = await host.PickOpenFilesAsync(Loc.T("GroupStats.SmOpen"), "ShotMarker", ["csv", "tar"]);
+        return picked.Count > 0 ? picked[0] : null;
     }
 
     /// <summary>The search box's action for it: open Group statistics (with a load open).</summary>
