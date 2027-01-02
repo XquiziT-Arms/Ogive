@@ -26,6 +26,15 @@ public sealed class GroupCharge : SideRecord
     public double ChargeKg { get; set; }
 }
 
+/// <summary>The weights set by hand for the load ranking (each 0 to <see cref="GroupStatsStore.MaxWeight"/>).</summary>
+public sealed class RankWeightSet : SideRecord
+{
+    public double MeanRadius { get; set; }
+    public double Vertical { get; set; }
+    public double VelocitySd { get; set; }
+    public double Flat { get; set; }
+}
+
 public sealed class LoadGroupStats : SideRecord
 {
     public LoadLink Load { get; set; } = new();
@@ -38,6 +47,10 @@ public sealed class LoadGroupStats : SideRecord
     /// <summary>The ladder's sheet, by its title ("" for none chosen).</summary>
     public string LadderSheet { get; set; } = "";
     public List<GroupCharge> Charges { get; set; } = [];
+    /// <summary>The load ranking's target distance (m; null: not set, the default is used).</summary>
+    public double? RankTargetM { get; set; }
+    /// <summary>The load ranking's weights set by hand; null: the distance-based score.</summary>
+    public RankWeightSet? RankWeights { get; set; }
 }
 
 public static class GroupStatsStore
@@ -49,12 +62,21 @@ public static class GroupStatsStore
     public const int MaxText = 500;
     /// <summary>The highest charge kept (kg).</summary>
     public const double MaxChargeKg = 1;
+    /// <summary>The highest weight kept for the load ranking.</summary>
+    public const double MaxWeight = 100;
 
     public static readonly SideKind<GroupStatsFile> Kind = new(Name, Schema, Tidy, Salvage);
 
     public static SideBook<GroupStatsFile> Open(SideStore store) => new(store, Kind);
 
     static string Clip(string? s) => s is null ? "" : s.Length > MaxText ? s[..MaxText] : s;
+
+    static bool WeightOk(double w) => double.IsFinite(w) && w >= 0 && w <= MaxWeight;
+
+    /// <summary>Each weight in range and at least one above 0.</summary>
+    public static bool WeightsOk(RankWeightSet w) =>
+        WeightOk(w.MeanRadius) && WeightOk(w.Vertical) && WeightOk(w.VelocitySd) && WeightOk(w.Flat)
+        && w.MeanRadius + w.Vertical + w.VelocitySd + w.Flat > 0;
 
     public static bool ChargeOk(double kg) => double.IsFinite(kg) && kg > 0 && kg <= MaxChargeKg;
 
@@ -79,6 +101,8 @@ public static class GroupStatsStore
             foreach (var c in l.Charges) { c.Sheet = Clip(c.Sheet); c.Group = Clip(c.Group); }
             l.Charges = l.Charges.Where(c => ChargeOk(c.ChargeKg))
                 .GroupBy(c => (c.Sheet, c.Group)).Select(g => g.Last()).ToList();
+            if (l.RankTargetM is { } t && !LoadRanking.TargetOk(t)) l.RankTargetM = null;
+            if (l.RankWeights is { } w && !WeightsOk(w)) l.RankWeights = null;
         }
         f.Loads = f.Loads.Where(l => l.Load.Path.Length > 0)
             .GroupBy(l => l.Load.Path, BrassLots.PathComparer).Select(g => g.Last()).ToList();
@@ -116,6 +140,8 @@ public static class GroupStatsStore
                     case "shots": l.Shots = p.Value.GetInt32(); break;
                     case "ladderSheet": l.LadderSheet = p.Value.GetString() ?? ""; break;
                     case "charges": l.Charges = Each<GroupCharge>(p.Value); break;
+                    case "rankTargetM": l.RankTargetM = p.Value.ValueKind == JsonValueKind.Null ? null : p.Value.GetDouble(); break;
+                    case "rankWeights": l.RankWeights = p.Value.Deserialize<RankWeightSet>(SideStore.Json); break;
                 }
             }
             catch (Exception e) when (Bad(e)) { }
@@ -154,6 +180,8 @@ public static class GroupStatsStore
         Shots = r.Shots,
         LadderSheet = r.LadderSheet,
         Charges = r.Charges.Select(c => new GroupCharge { Sheet = c.Sheet, Group = c.Group, ChargeKg = c.ChargeKg }).ToList(),
+        RankTargetM = r.RankTargetM,
+        RankWeights = r.RankWeights is { } w ? new RankWeightSet { MeanRadius = w.MeanRadius, Vertical = w.Vertical, VelocitySd = w.VelocitySd, Flat = w.Flat } : null,
     };
 
     /// <summary>The record to change for a load (inside SideBook.Change), made new when there is none; a copy of a load still

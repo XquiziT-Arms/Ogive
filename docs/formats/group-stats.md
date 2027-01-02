@@ -13,7 +13,7 @@ It follows the rules every side file shares (see [side-files.md](side-files.md))
 ## Version history
 
 - Version 1 (round 42): first written.
-  - No field has been added or removed since.
+  - 13.39.0 added `rankTargetM` (the load ranking's target distance, m) and `rankWeights` (the weights set by hand for the load ranking, each 0 to 100, at least one above 0) without a version change: a file without them reads as the default distance and the distance-based score. A target out of range or weights that do not hold are dropped; neither is written while unset.
 
 ## Fields
 
@@ -40,6 +40,8 @@ A field not listed here is kept as it is.
 | `shots` | whole number |
 | `ladderSheet` | text |
 | `charges` | list of `GroupCharge` |
+| `rankTargetM` | number or null |
+| `rankWeights` | `RankWeightSet` |
 
 A field not listed here is kept as it is.
 
@@ -72,6 +74,17 @@ A field not listed here is kept as it is.
 | `sheet` | text |
 | `group` | text |
 | `chargeKg` | number |
+
+A field not listed here is kept as it is.
+
+### `RankWeightSet`
+
+| Field | Type |
+|---|---|
+| `meanRadius` | number |
+| `vertical` | number |
+| `velocitySd` | number |
+| `flat` | number |
 
 A field not listed here is kept as it is.
 

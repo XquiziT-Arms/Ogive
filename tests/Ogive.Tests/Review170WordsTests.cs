@@ -31,6 +31,7 @@ public sealed class Review170WordsTests
         ("Measure.Stats.RowSpoken", 1), ("Spreads.TooFew", 0), ("Stock.How.Brass", 2), ("Spreads.RefusedNote", 0),
         ("Spreads.OutOfRangeNote", 0), ("Spreads.Dist.PastLeftOut", 0), ("Spreads.ChargeTooHighNote", 0),
         ("Stock.Used", 0), ("Brass.FiredLeftShort", 0),
+        ("GroupStats.RankOfShots", 0), ("GroupStats.RankLeftOut", 0), ("GroupStats.RankFew", 0),
     ];
 
     [Fact]

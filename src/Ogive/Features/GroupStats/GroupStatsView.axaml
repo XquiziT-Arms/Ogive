@@ -233,6 +233,83 @@
                 </StackPanel>
               </Border>
               <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding LadderNote}" IsVisible="{Binding HasLadderNote}" />
+
+              <!-- the load ranking: the ladder's charges by how steady they shot -->
+              <Border x:Name="RankSection" Classes="card" Padding="16,14" IsVisible="{Binding HasLadder}">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="micro" Text="{l:T GroupStats.RankCaps}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T GroupStats.RankIntro}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,6" IsVisible="{Binding ShowsDistanceScore}">
+                      <TextBlock Classes="small" Text="{l:T GroupStats.RankTarget}" VerticalAlignment="Center" />
+                      <TextBox x:Name="RankTargetBox" Classes="field" Classes.bad="{Binding TargetBad}" Width="90" Text="{Binding TargetText}"
+                               PlaceholderText="{Binding TargetPlaceholder}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{l:T GroupStats.RankTarget}" />
+                      <TextBlock Classes="small muted" Text="{Binding TargetUnit}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button x:Name="RankWeightsButton" Classes="o" Margin="0,0,8,6" Command="{Binding SetWeightsCommand}" IsVisible="{Binding ShowsDistanceScore}"
+                            IsEnabled="{Binding CanEdit}" Content="{l:T GroupStats.RankWeightsButton}" />
+                    <Button x:Name="RankBackButton" Classes="o" Margin="0,0,8,6" Command="{Binding BackToDistanceCommand}" IsVisible="{Binding ByWeights}"
+                            IsEnabled="{Binding CanEdit}" Content="{l:T GroupStats.RankBack}" />
+                  </WrapPanel>
+                  <StackPanel Spacing="6" IsVisible="{Binding ByWeights}">
+                    <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T GroupStats.RankWeightsIntro}" />
+                    <WrapPanel Orientation="Horizontal">
+                      <StackPanel Width="170" Margin="0,0,14,6" Spacing="4">
+                        <TextBlock Classes="micro" Text="{l:T GroupStats.RankWMr}" TextWrapping="Wrap" />
+                        <TextBox x:Name="RankWeightMr" Classes="field" Classes.bad="{Binding WeightsBad}" Text="{Binding WeightMrText}" IsEnabled="{Binding CanEdit}"
+                                 AutomationProperties.Name="{l:T GroupStats.RankWMr}" />
+                      </StackPanel>
+                      <StackPanel Width="170" Margin="0,0,14,6" Spacing="4">
+                        <TextBlock Classes="micro" Text="{l:T GroupStats.RankWVert}" TextWrapping="Wrap" />
+                        <TextBox Classes="field" Classes.bad="{Binding WeightsBad}" Text="{Binding WeightVerticalText}" IsEnabled="{Binding CanEdit}"
+                                 AutomationProperties.Name="{l:T GroupStats.RankWVert}" />
+                      </StackPanel>
+                      <StackPanel Width="170" Margin="0,0,14,6" Spacing="4">
+                        <TextBlock Classes="micro" Text="{l:T GroupStats.RankWVel}" TextWrapping="Wrap" />
+                        <TextBox Classes="field" Classes.bad="{Binding WeightsBad}" Text="{Binding WeightVelocityText}" IsEnabled="{Binding CanEdit}"
+                                 AutomationProperties.Name="{l:T GroupStats.RankWVel}" />
+                      </StackPanel>
+                      <StackPanel Width="170" Margin="0,0,14,6" Spacing="4">
+                        <TextBlock Classes="micro" Text="{l:T GroupStats.RankWFlat}" TextWrapping="Wrap" />
+                        <TextBox Classes="field" Classes.bad="{Binding WeightsBad}" Text="{Binding WeightFlatText}" IsEnabled="{Binding CanEdit}"
+                                 AutomationProperties.Name="{l:T GroupStats.RankWFlat}" />
+                      </StackPanel>
+                    </WrapPanel>
+                  </StackPanel>
+                  <StackPanel x:Name="RankTable" IsVisible="{Binding HasRanking}">
+                    <Border BorderBrush="{DynamicResource Ogive.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,4">
+                      <ItemsControl ItemsSource="{Binding RankHeaders}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="8" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Classes="small muted" FontWeight="SemiBold" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" VerticalAlignment="Bottom" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding RankLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="n:RankLine">
+                          <Border BorderBrush="{DynamicResource Ogive.Border}" BorderThickness="0,0,0,1" Padding="0,4" AutomationProperties.Name="{Binding Spoken}">
+                            <ItemsControl ItemsSource="{Binding Cells}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="8" UseLayoutRounding="False" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <TextBlock Classes="small" Text="{Binding}" TextAlignment="Right" TextWrapping="Wrap" Margin="2,0,6,0" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                  <TextBlock Classes="small" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding RankVerdict}" IsVisible="{Binding HasRanking}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RankNote}" IsVisible="{Binding HasRankNote}" />
+                  <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding RankFlat}" IsVisible="{Binding HasRanking}" />
+                  <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T GroupStats.RankNotAdvice}" />
+                </StackPanel>
+              </Border>
             </StackPanel>
 
             <TextBlock Classes="small faint" TextWrapping="Wrap" Text="{l:T GroupStats.NotAdvice}" />

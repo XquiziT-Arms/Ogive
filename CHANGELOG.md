@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 13.39.0 (beta)
+
+- Load ranking: Group statistics in ladder mode ranks the ladder's charges by how steady they shot. Each charge's
+  mean radius, its vertical spread and the vertical spread its velocity SD adds (from the Downrange sheet's solver)
+  are put as one length at a target distance and added root-sum-square, with a 90 % range from the shot counts.
+  Charges whose ranges overlap the first show as "Can't tell apart", and then no charge is named. Weights can be set
+  by hand instead (a flat stretch included), with a way back to the distance-based score. It ranks only the loads you
+  tested and gives no charge advice. The target and the weights are kept per load in group-stats.json. The engine is
+  unchanged.
+
 ## 13.38.1 (beta)
 
 - Built on GMP 1.1.79; About shows GMP engine 1.1.79. A load whose BC was trued in GMP keeps its trued BC when Ogive

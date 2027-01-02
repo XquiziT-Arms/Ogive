@@ -93,7 +93,7 @@ public sealed partial class GroupStatsViewModel : ObservableObject
     public bool HasSpreadNote => SpreadNote.Length > 0;
     public bool HasFewNote => FewNote.Length > 0;
     /// <summary>A box is typed and not yet written (the quit check asks about it).</summary>
-    public bool HasDraft => IsOpen && (ShotsText != _shotsStored || Charges.Any(b => b.Text != b.Stored));
+    public bool HasDraft => IsOpen && (ShotsText != _shotsStored || Charges.Any(b => b.Text != b.Stored) || RankDraft);
     public string File => _book?.File ?? "";
     /// <summary>The data as it is now (tests).</summary>
     public GroupStatsFile? Data => _book?.Data;
@@ -154,6 +154,7 @@ public sealed partial class GroupStatsViewModel : ObservableObject
             Loc.T("GroupStats.ColMrMid"), Loc.T("GroupStats.ColMrRange"),
         ];
         RelabelLadder();
+        RelabelRanking();
     }
 
     [RelayCommand] void ShowOne() { Commit(); Mode = One; Show(); }
@@ -205,8 +206,8 @@ public sealed partial class GroupStatsViewModel : ObservableObject
     {
         bool shots = ShotsText != _shotsStored;
         var charges = Charges.Where(b => b.Text != b.Stored).ToList();
-        if (!shots && charges.Count == 0) return true;
-        if (CurrentLoad() == null) { ShotsText = _shotsStored; foreach (var b in charges) b.Text = b.Stored; return true; }
+        if (!shots && charges.Count == 0 && !RankDraft) return true;
+        if (CurrentLoad() == null) { ShotsText = _shotsStored; foreach (var b in charges) b.Text = b.Stored; ResetRankBoxes(); return true; }
         int? n = null;
         if (shots)
         {
@@ -219,10 +220,13 @@ public sealed partial class GroupStatsViewModel : ObservableObject
             if (!b.Reads(out var kg)) { b.Bad = true; return false; }
             values.Add((b, kg));
         }
+        if (!ReadRankBoxes(out var rank)) return false;
+        if (!shots && values.Count == 0 && rank == null) return true;
         return Edit(r =>
         {
             if (n is { } v) r.Shots = v;
             foreach (var (box, kg) in values) GroupStatsStore.SetCharge(r, box.Sheet, box.Group, kg);
+            rank?.Invoke(r);
         });
     }
 
@@ -250,6 +254,7 @@ public sealed partial class GroupStatsViewModel : ObservableObject
             _shotsStored = shots;
             ShotsBad = false;
             FillLadder(s, r, force);
+            FillRanking(r, force);
         }
         finally { _quiet = false; }
         LoadNote = s == null ? Loc.T("GroupStats.NoLoad")
@@ -351,7 +356,7 @@ public sealed partial class GroupStatsViewModel : ObservableObject
         Spread = null;
         Sizes = [];
         SpreadNote = FewNote = SpreadTitle = SizeSetup = CentreNote = "";
-        if (Mode == Ladder) { ShowLadderRead(); HasSpread = HasSizes = false; return; }
+        if (Mode == Ladder) { ShowLadderRead(); ShowRanking(); HasSpread = HasSizes = false; return; }
         var groups = Mode == One
             ? (Selected is { } g ? [g.Shots] : new List<GroupShots>())
             : Groups.Where(i => i.On).Select(i => i.Shots).ToList();
