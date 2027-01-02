@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 13.40.1 (beta)
+
+- Built on GMP 1.1.90. ShotMarker: a .tar backup whose strings list their shots directly, with no groups, now
+  imports: each string's record shots become its charge and its shot group, and the shots marked as sighters are left
+  out. The ShotMarker view on Group statistics reads such files the same way.
+- Shot groups: a shot group sheet that a Gordon's file names <ShotGroup> (capital letters) shows like any other sheet.
+- The engine is unchanged, so every result stays the same.
+
 ## 13.40.0 (beta)
 
 - Built on GMP 1.1.88. ShotMarker import: "Import chronograph readings…" on the Measured page reads ShotMarker

@@ -1,3 +1,7 @@
+using System.Formats.Tar;
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using Grt.Core;
 using Grt.Core.Import;
@@ -228,6 +232,54 @@ public sealed class ShotMarkerTests
         Assert.False(plan.CanAdd);
         Assert.Equal(2, plan.Files.Count);
         Assert.Empty(plan.Groups);
+    }
+
+    /// <summary>A .tar whose string lists its shots as plain objects in its own "shots" array, with no groups and
+    /// "sighter": true on the sighters (GMP's reader takes that layout): Ogive's import and its ShotMarker view both
+    /// count the three record shots and leave the sighters and the rejected shots out. Made-up numbers.</summary>
+    [Fact]
+    public void A_tar_with_plain_shots_and_no_groups_imports_its_record_shots()
+    {
+        JsonObject Shot(long ts, double x, double y, double v, bool sighter, object text, string? error = null)
+        {
+            var o = new JsonObject { ["ts"] = ts, ["v"] = v, ["x"] = x, ["y"] = y, ["temp"] = 8.5, ["score"] = 4 };
+            if (sighter) o["sighter"] = true;
+            o["display_text"] = text is int n ? JsonValue.Create(n) : JsonValue.Create((string)text);
+            if (error is not null) o["error"] = error;
+            return o;
+        }
+        var body = new JsonObject
+        {
+            ["name"] = "synthetic-plain", ["ts"] = 1700000000000, ["face_id"] = "X", ["dist"] = 300, ["dist_unit"] = "m",
+            ["width"] = 800, ["height"] = 800,
+            ["shots"] = new JsonArray(
+                Shot(1700000001000, 1.0, 100.0, 640.0, true, "S1"),
+                Shot(1700000002000, 10.0, 80.0, 650.0, true, "S2"),
+                Shot(1700000003000, -10.0, 90.0, 651.0, false, 1),
+                Shot(1700000004000, -20.0, 91.0, 652.0, false, 2),
+                Shot(1700000005000, 5.0, 95.0, 653.0, false, 3)),
+            ["shots_invalid"] = new JsonArray(
+                Shot(1700000000500, -4000.0, -6000.0, 665.0, true, "", "off target"),
+                Shot(1700000003500, -3800.0, -5500.0, 674.0, false, "", "off target")),
+            ["groups"] = 0,
+        };
+        string path = Path.Combine(TestHome.NewFolder("sm-plain"), "plain.tar");
+        using (var file = File.Create(path))
+        using (var writer = new TarWriter(file, TarEntryFormat.Pax))
+        {
+            using var compressed = new MemoryStream();
+            using (var z = new ZLibStream(compressed, CompressionLevel.Fastest, leaveOpen: true))
+                z.Write(Encoding.UTF8.GetBytes(body.ToJsonString()));
+            writer.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, "string-6666666666666.z")
+                { DataStream = new MemoryStream(compressed.ToArray()) });
+        }
+
+        var plan = MeasureImport.Read(Doc(), ImportDevice.ShotMarker, [path]);
+        Assert.True(plan.CanAdd);
+        Assert.Equal(3, Assert.Single(plan.Rows).Shots);
+
+        var read = Assert.Single(ShotMarkerExtras.Read(path, new List<string>()));
+        Assert.Equal(new[] { 651.0, 652.0, 653.0 }, read.Shots.Select(s => s.VelocityMs));
     }
 
     // ── the Group statistics view ───────────────────────────────────────────────────────────────────────────────
